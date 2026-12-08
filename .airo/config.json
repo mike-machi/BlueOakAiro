@@ -1,0 +1,16 @@
+{
+  "runtime": {
+    "dev": {
+      "command": "npm start"
+    },
+    "build": {
+      "command": "NODE_ENV=production npm run build"
+    },
+    "serve": {
+      "command": "npm start"
+    },
+    "packageManager": "npm"
+  },
+  "productId": "aab-v1",
+  "cleanAppDirBeforeExtract": true
+}
