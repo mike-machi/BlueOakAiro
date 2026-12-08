@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@source "../";
+
+@theme {
+  /* Blue Oak Primary Colors */
+  --color-oak-blue: #2B6CB0;
+  --color-oak-blue-dark: #1E4D7B;
+  --color-oak-blue-light: #4A90C4;
+  --color-oak-teal: #2C7A7B;
+  --color-oak-teal-dark: #1D5E5F;
+  --color-oak-teal-light: #4FD1C5;
+  --color-oak-green: #48752C;
+  --color-oak-green-light: #68A844;
+  --color-oak-green-pale: #E8F5E0;
+  --color-oak-gold: #D4A843;
+  --color-oak-gold-light: #F6E8C1;
+  --color-oak-cream: #FDF8F0;
+  --color-oak-warm: #FAF5EB;
+  --color-oak-sand: #F5EDD8;
+
+  /* Font families */
+  --font-heading: 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Animation */
+  --animate-fade-in: fade-in 0.2s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Global base styles */
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* Short introductions need room to breathe; long-form body copy keeps its own widths. */
+@layer components {
+  .section-intro,
+  .section-subtitle {
+    width: 100%;
+    max-width: 68rem;
+    margin-inline: auto;
+  }
+
+  .section-intro > p,
+  .section-subtitle {
+    text-wrap: balance;
+  }
+
+  .page-subtitle {
+    width: 100%;
+    max-width: 68rem;
+    text-wrap: pretty;
+  }
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-oak-cream);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-oak-blue-light);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-oak-blue);
+}

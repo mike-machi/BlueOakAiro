@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "duplicates": [
+    {
+      "path": "public/docs/calendars/Bell-Schedule-2025-26.pdf",
+      "source": "public/docs/calendar/Bell-Schedule-2025-26.pdf",
+      "sha256": "5fc2ef74f837692232d9637dd1d5082385fc9c9559f4b327bf0983ee7dfcfd3b"
+    },
+    {
+      "path": "public/docs/calendars/School-Calendar-2025-26.pdf",
+      "source": "public/docs/calendar/School-Calendar-2025-26.pdf",
+      "sha256": "3b8f0def7606eac4432fb5dbd950e9a69bb63b6120e417c1c7420a3f13423523"
+    },
+    {
+      "path": "public/docs/calendars/School-Calendar-2026-27.pdf",
+      "source": "public/docs/calendar/School-Calendar-2026-27.pdf",
+      "sha256": "56c3f8cd92ada47bd04b1064a0d8cab71ce4e56fb915757a6fd36e538502a407"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-0100-Vision-and-Philosophy-2.pdf",
+      "source": "public/docs/policies/BP-0100-Vision-Philosophy.pdf",
+      "sha256": "7f2ec602b0d29fa08022a03f494dfea9e4402824b03c5ba8e0ba855dec02dbae"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-1312.1-Whistleblower-2.pdf",
+      "source": "public/docs/policies/BP-1312.1-Whistleblower.pdf",
+      "sha256": "b818d12d1a464b4cf444dfa26af82b3241fc9927ab21adeeb170d83d3ebd6e91"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-1312.4-General-Complaint-2.pdf",
+      "source": "public/docs/policies/BP-1312.4-General-Complaint.pdf",
+      "sha256": "5ffc6c81aeb0df6c46ea322de61fbcac465c0ad911ec51cbc06c3c4e0d872b24"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4020-Substance-Abuse-1.pdf",
+      "source": "public/docs/policies/BP-4020-Substance-Abuse.pdf",
+      "sha256": "3b501c81cbac65c1e1179c081e7c9a9a762d5af5a1f4af67c4abde5afc64a839"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4030-Nondiscrimination-in-Employment-1.pdf",
+      "source": "public/docs/policies/BP-4030-Nondiscrimination.pdf",
+      "sha256": "c98a24e2aa57f17bdb99488865a52302776dcc15c50779e891bdda283ab6988d"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4112.4-Health-Examinations-1.pdf",
+      "source": "public/docs/policies/BP-4112.4-Health-Exams.pdf",
+      "sha256": "1c3a92e9d66b01f6ba367f26510f64d4929046d6c553717b660ba73ae42df41b"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4112.5-Criminal-Record-Check-1.pdf",
+      "source": "public/docs/policies/BP-4112.5-Criminal-Record.pdf",
+      "sha256": "f9294aed947af9409030aa49492927788bf6ca49d078ed2b1778fca8aac9782d"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4112.8-Anti-Nepotism-1.pdf",
+      "source": "public/docs/policies/BP-4112.8-Anti-Nepotism.pdf",
+      "sha256": "7a89eb1e5b0f33cab3f7b37202efd909be9215209955e94cc4d2eeb634723b9e"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4113-Employee-Assignment-5.pdf",
+      "source": "public/docs/policies/BP-4113-Employee-Assignment.pdf",
+      "sha256": "05ef129b16162ad4d157d4e299e36326b7e5073db9ceb186eb83db44add67cf4"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4115-Evaluations-1.pdf",
+      "source": "public/docs/policies/BP-4115-Evaluations.pdf",
+      "sha256": "b0b66ae8559fdd5348f7b4ce740f8cae11bb20c81c3831978b6d8df8c5b26176"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4117.2-Resignation-1.pdf",
+      "source": "public/docs/policies/BP-4117.2-Resignation.pdf",
+      "sha256": "72c80b6e26ffb012f9d20f2891097d35310450a60099418a2edbb06b7ab4aa84"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4119.11-Harassment-1.pdf",
+      "source": "public/docs/policies/BP-4119.11-Harassment.pdf",
+      "sha256": "398d5ac33b29bb3afaceddc8a130f0f758c24005ce24b659e57178575af52cc7"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4119.22-Dress-Code-1.pdf",
+      "source": "public/docs/policies/BP-4119.22-Dress-Code.pdf",
+      "sha256": "f5c3fd8bafda586960228180c27cc375aa0c1cf71dc899f22bae4e64d6dcdc5f"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4119.23-Confidentiality-1.pdf",
+      "source": "public/docs/policies/BP-4119.23-Confidentiality.pdf",
+      "sha256": "dc84e362651da0df11ada0819d19fb57d48c1212c1f4e6a9a7b86c23538191d3"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4144-Complaints-2.pdf",
+      "source": "public/docs/policies/BP-4144-Complaints.pdf",
+      "sha256": "e00be83f14b9ee410a9bf4f68525e78233a32572d3e45593a23e93e0ba7d1f5d"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4151-Overtime-1.pdf",
+      "source": "public/docs/policies/BP-4151-Overtime.pdf",
+      "sha256": "1ef3aa692574c5877f23ca7737eb299bc1b4d1d136a0f018c6bfe0082ae3fa4a"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4154-Health-and-Welfare-Benefits-1.pdf",
+      "source": "public/docs/policies/BP-4154-Benefits.pdf",
+      "sha256": "67faee39414f32d56fe2c5787556b2c9af06d6c66bfc22d34fed0b5c65dfedd6"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4157-Employee-Safety-1.pdf",
+      "source": "public/docs/policies/BP-4157-Employee-Safety.pdf",
+      "sha256": "4472cf4d6a4796cd8e15643ae75e88d281a32675a6d9aa462d99007eaeddb0f4"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4161-Leaves-4.pdf",
+      "source": "public/docs/policies/BP-4161-Leaves.pdf",
+      "sha256": "1355f0c0bdd3edb90299ff8180c276ca8e612ddee38c6760784b654681a243d6"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4362-Holidays-4.pdf",
+      "source": "public/docs/policies/BP-4362-Holidays.pdf",
+      "sha256": "06d4b9827f7e452103c95ad8d7bed883780678d0a870b7f93cb8a5a6767b11cf"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-4780-Final-Pay-2.pdf",
+      "source": "public/docs/policies/BP-4780-Final-Pay.pdf",
+      "sha256": "30f258781009048063f0576bbecfb438d6b18a1ccce2039f69aa1bb257e5c9f9"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-5113.1-Chronic-Absence-and-Truancy-4.pdf",
+      "source": "public/docs/policies/BP-5113.1-Chronic-Absence.pdf",
+      "sha256": "b0f98a45948b90c5efb373ca74310f7a2fe7c383b10f9d80b818d5a5fe50ba5e"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-5121-Annual-Narrative-Grading-2.pdf",
+      "source": "public/docs/policies/BP-5121-Grading.pdf",
+      "sha256": "ded893c719e52a8612bd9c69e34e0fdfd2b4ab4f3a12af44882e4c310e6ed288"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-5131.2-Title-IX-Harassment-Intimidation-Discrimination-and-Bullying-2.pdf",
+      "source": "public/docs/policies/BP-5131.2-Title-IX-Harassment.pdf",
+      "sha256": "1d942b5a75313a54bb634fefc822b18a00650900857e4c391385c78cd10a123c"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-5131.6-Tobacco-Policy-1.pdf",
+      "source": "public/docs/policies/BP-5131.6-Tobacco-Free.pdf",
+      "sha256": "6436696326e2eeacd79cef4432b1863bea0e8a4997693df05451a98dfd68287a"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-5141.4-Child-Abuse-Prevention-and-Reporting-4.pdf",
+      "source": "public/docs/policies/BP-5141.4-Child-Abuse.pdf",
+      "sha256": "ba222a58844d0097d50b008870353ea47d95b0a11ac4733678c48def6a4fc7b4"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-5141.52-Youth-Suicide-Prevention-1.pdf",
+      "source": "public/docs/policies/BP-5141.52-Youth-Suicide-Prevention.pdf",
+      "sha256": "bb724332e9723f9530a334678f7e6dbb2dba6a5cd129ddadf36086ed67202f20"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-5145.7-Sexual-Harrassment-1.pdf",
+      "source": "public/docs/policies/BP-5145.7-Sexual-Harassment.pdf",
+      "sha256": "7a72c4bc78c2358989c916a3e3bc83dcf4fd20d84067bba4fa7305ddb98478b6"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-6154-Homework.pdf",
+      "source": "public/docs/policies/BP-6154-Homework.pdf",
+      "sha256": "30ceb11426932bda91d07de0092df87a9fe3228b36551c1429d7f85ab34a5f70"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-6158-Independent-Study.pdf",
+      "source": "public/docs/policies/BP-6158-Independent-Study.pdf",
+      "sha256": "f71c365af036304623936759945f6044f4ba9b78750dbb2629edcd37283d739f"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-6162.7-Use-of-Technology-In-Instruction-Board-Policy-1.pdf",
+      "source": "public/docs/policies/BP-6162.7-Technology.pdf",
+      "sha256": "67602bafbb0ecad4e6b643de675ffb9a05350c9321614daf43b256a570b43168"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-6173-Education-for-Homeless-Children-and-Youth-Board-Policy.docx-1.pdf",
+      "source": "public/docs/policies/BP-6173-Homeless-Education.pdf",
+      "sha256": "d255e29d189957b3feda7e0c019c398f12e4e98b9190aa2efe22a81b6f5ef4c5"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-8005-Board-Governance-Standards.docx-2.pdf",
+      "source": "public/docs/policies/BP-8005-Board-Governance.pdf",
+      "sha256": "9e6d64cbb8f56554ca076e94071291e0ded68dca78f82c9a4788b51f4594cdba"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy_-8270-Conflict-of-Interest-Code.docx-2.pdf",
+      "source": "public/docs/policies/BP-8270-Conflict-of-Interest.pdf",
+      "sha256": "e6d5fe98879bf80d50c4c1e1674155ac57ea61263b84d95223aa1e7b197c5dce"
+    },
+    {
+      "path": "public/docs/reports/2022-10_Board-Policy-3515.7-Firearms-On-Student-Grounds-2.pdf",
+      "source": "public/docs/policies/BP-3515.7-Firearms.pdf",
+      "sha256": "34f6d854d08c68922b620e8c7f2677fa4458381fb4d2b33ed007f101cc0f9fcc"
+    },
+    {
+      "path": "public/docs/reports/2023-03_Board-Policy_-3350-Travel-Expense-Policy-3.pdf",
+      "source": "public/docs/policies/BP-3350-Travel-Expense.pdf",
+      "sha256": "7439be6d76ca71294b1f0e572eccb05abef32f194b03a5907c6d0d8dd9d92e61"
+    },
+    {
+      "path": "public/docs/reports/2023-04_Board-Policy_-5141-Health-Care-Emergencies.pdf",
+      "source": "public/docs/policies/BP-5141-Health-Emergencies.pdf",
+      "sha256": "0766b95516ff20bccdf9276350a8109c301b89d78e687115011b9a6636e07f22"
+    },
+    {
+      "path": "public/docs/reports/2023-04_Board-Policy_-5141.22-Communicable-and-Infectious-Diseases.pdf",
+      "source": "public/docs/policies/BP-5141.22-Communicable-Diseases.pdf",
+      "sha256": "bbca0957a52761021f00664231ea5e16c916beba3c01da282a22d1e9e5e81575"
+    },
+    {
+      "path": "public/docs/reports/general/Community-Schools-Implementation-Plan.pdf",
+      "source": "public/docs/reports/2025-02_Attachment-III-Caren-Lehe.pdf",
+      "sha256": "65fe087bd51f1a534baeafa8008c4cb6c9ce5c0fc80201cb4ee0939ead7a723e"
+    },
+    {
+      "path": "public/docs/reports/general/ED-Report-August-2024.pdf",
+      "source": "public/docs/reports/2024-11_Executive-Directors-Charter-Council-report-August-2024.pdf",
+      "sha256": "8e570aecd7a24acc6a787105d2ae27d09b632f8e0d0bc389e25a78257839e102"
+    },
+    {
+      "path": "public/docs/reports/general/ED-Report-November-2024.pdf",
+      "source": "public/docs/reports/2024-11_Directors-Charter-Council-report-November-2024.pdf",
+      "sha256": "7e63486cba83b819175e50b3d0906c2e85b67236e90c14e4ffe7818c2dae1aff"
+    },
+    {
+      "path": "public/docs/reports/general/ED-Report-September-2024.pdf",
+      "source": "public/docs/reports/2024-11_Directors-Charter-Council-report-September-2024.pdf",
+      "sha256": "e4bc754a622c56ab568fed6d46fe8fc9870d42241d6d659a8d20742e8695835b"
+    },
+    {
+      "path": "public/docs/reports/general/Fiscal-Policies-Procedures.pdf",
+      "source": "public/docs/reports/2024-02_Fiscal-Policies-and-Procedures.docx.pdf",
+      "sha256": "ce4ae2ca7ce11b79e25b46f7d10c29daa1766f04ede1f6dfe4763fb94e1c22c0"
+    },
+    {
+      "path": "public/docs/reports/general/Safety-Plan-2021-22.pdf",
+      "source": "public/docs/reports/2022-06_21_22-Comprehensive-School-Safety-Plan-3.pdf",
+      "sha256": "b9cb6768090a9e2dd4be1b65cf375f9bf0ede3a239a9519dcf16ac04d2179345"
+    },
+    {
+      "path": "public/docs/reports/general/Williams-Resolution.pdf",
+      "source": "public/docs/reports/2022-10_Williams-Resolution-2.pdf",
+      "sha256": "3058365675cf9db864f1f1f67fb680cbc55c9a33f347a3d792e10b4e1058bf44"
+    },
+    {
+      "path": "public/docs/reports/sarc/SARC-2019-20.pdf",
+      "source": "public/docs/reports/sarc/SARC-2018-19.pdf",
+      "sha256": "9e59bc30abbf50c6279a7f527fd23e700908bb313b6eb471cef144475721bc82"
+    },
+    {
+      "path": "public/docs/salary-schedules/Administrative-Salary-2026-27.pdf",
+      "source": "public/docs/reports/2026-04_ADMINISTRATIVE-MGMT-PAY-SCALE-2026-1.pdf",
+      "sha256": "bccdc0872fcc4ff86a016377bfa599312bbc1f681acbdc98fdc8d8f6895c0a82"
+    },
+    {
+      "path": "public/docs/salary-schedules/Certificated-Salary-2026-27.pdf",
+      "source": "public/docs/reports/2026-04_CERTIFICATED-PAY-SCALE-2026.pdf",
+      "sha256": "295f070fcd06603e0ff2278d2c3c8e9e65606f68d45295cae59a1b6a51e52155"
+    },
+    {
+      "path": "public/docs/salary-schedules/Classified-Salary-2026-27.pdf",
+      "source": "public/docs/reports/2026-06_Classified-Hourly-Rate-Schedule-6-2026-Updated.pdf",
+      "sha256": "862f72ea29fbbbbc852d2608ed592f88b7567cb73febc94279c41d42a93c77ee"
+    }
+  ]
+}

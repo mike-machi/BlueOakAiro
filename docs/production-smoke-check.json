@@ -1,0 +1,179 @@
+{
+  "note": "HTTP/static responses only; does not validate React render, visual layout, interactive behavior, or remote services.",
+  "results": [
+    {
+      "route": "/",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/about/our-school",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/about/why-choose",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/about/faculty-staff",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/about/reports-policies",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/academics/waldorf-education",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/academics/kindergarten",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/academics/why-kindergarten",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/enrollment/info",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/enrollment/tours",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/community/charter-council",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/community/finance-committee",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/community/parent-council",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/community/councils-committees",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/community/agendas-minutes",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/community/newsletter",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/resources/parents",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/resources/students",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/resources/counseling",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/resources/after-school",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/resources/attendance",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/resources/calendar",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/support/donate",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/contact",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/admin",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/community/agendas-minutes/archive/2024-2025",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/admin/staff",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/admin/announcements",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/admin/meetings",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/admin/newsletter",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "route": "/docs/calendar/School-Calendar-2026-27.pdf",
+      "status": 200,
+      "contentType": "application/pdf",
+      "firstBytes": "%PDF-1.4\n% ���"
+    },
+    {
+      "route": "/docs/calendar/Bell-Schedule-2025-26.pdf",
+      "status": 200,
+      "contentType": "application/pdf",
+      "firstBytes": "%PDF-1.4\n% ���"
+    },
+    {
+      "route": "/images/bocs-logo-blue.png",
+      "status": 200,
+      "contentType": "image/png",
+      "firstBytes": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIH"
+    },
+    {
+      "route": "/docs/archive/2024-07_BOCC-AGENDA-7-23-24.pdf",
+      "status": 200,
+      "contentType": "text/html",
+      "firstBytes": "<!doctype html"
+    }
+  ]
+}

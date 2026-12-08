@@ -1,0 +1,682 @@
+{
+  "reviewedAt": "2026-12-08T21:30:17.093407+00:00",
+  "sourcePage": "https://blueoakcharterschool.org/teachers-and-staff/",
+  "method": "Matched production profile aria-labels by exact staff name. Compared decoded grayscale 64x64 images after EXIF orientation; matched portraits have correlation at least 0.99 and mean absolute difference below 3 on a 0-255 scale. Only missing images and the two different current production portraits were updated. Upload path dates are not treated as capture dates.",
+  "summary": {
+    "activeProfiles": 36,
+    "productionPortraits": 28,
+    "added": 3,
+    "replaced": 2,
+    "retainedMatching": 23,
+    "withoutProductionPortrait": 8
+  },
+  "profiles": [
+    {
+      "id": "staff-administration-0",
+      "name": "Tim Drury",
+      "appImage": "/images/staff/Tim-Drury.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2026/02/TIM-PIC-2-27-26-1-scaled.jpeg",
+      "production": {
+        "width": 1920,
+        "height": 2560,
+        "orientation": 1,
+        "bytes": 772262,
+        "sha256": "853ad09a0cfcb8292f2ed708e464c9dd612386da3a1329e88c8cafb1449f7664"
+      },
+      "app": {
+        "width": 768,
+        "height": 1024,
+        "bytes": 165020,
+        "sha256": "496a6b8efaf00b08e8df38d59ff01cfd8d47b1ae5144ae8cb6b8f460ddc81015"
+      },
+      "meanAbsoluteError": 1.00048828125,
+      "correlation": 0.9996389594091493,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-classroom-teachers-0",
+      "name": "Cheryl Grant",
+      "appImage": "/images/staff/Cheryl-Grant.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Grant-Cheryl.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 322401,
+        "sha256": "cf4b6e4637013602d1f4b3aa106e8b5e9daab664fff84d19276d02e0eb546440"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 299652,
+        "sha256": "39e4e2d613a992e782fc0118a8383850687b1a9514bc7e33760dd1f475b8a52d"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-classroom-teachers-1",
+      "name": "Sheila Moss",
+      "appImage": "/images/staff/Sheila-Moss.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2024/02/MossSheila.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 287737,
+        "sha256": "e50bdfea0e7483cf3cbdaf9ef6ee58b176eb8eb88f0ad6b041e08dc0fa825430"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 264778,
+        "sha256": "a623d033bc9b6feeaeb6de761e9d9b249bfd886cad023507a9ea03de65f8f31f"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-classroom-teachers-5",
+      "name": "Brittany Smith",
+      "appImage": "/images/staff/Brittany-Smith.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/08/BRIT-PIC-1-1-rotated.jpg",
+      "production": {
+        "width": 240,
+        "height": 320,
+        "orientation": 1,
+        "bytes": 99673,
+        "sha256": "a3dcfce08a179024b33d8299e80c237a8dade139854a6bf44a9e5b59709a69cf"
+      },
+      "app": {
+        "width": 225,
+        "height": 300,
+        "bytes": 93906,
+        "sha256": "68bc5390f975c2d08a73056c2b9e9b1fcb5c12ffa0707dd0425ffb2f81d73228"
+      },
+      "meanAbsoluteError": 2.799072265625,
+      "correlation": 0.9940513725686045,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-classroom-teachers-2",
+      "name": "Kate McDonald",
+      "appImage": "/images/staff/Kate-McDonald.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/McDonald-Kate.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 239095,
+        "sha256": "18efa76d54aac84c9be6997eaacd08f98e1b66733fd215894ebc1079af375acb"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 222291,
+        "sha256": "ef26c25f4b9b8fe91b37e11aa9121e835777c9a89c3e8faf60505c3cdea5260c"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-classroom-teachers-sarah-garcia",
+      "name": "Sarah Garcia",
+      "appImage": "",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2026/06/IMG_3823-Sarah-Garcia-scaled.jpeg",
+      "production": {
+        "width": 1920,
+        "height": 2560,
+        "orientation": 1,
+        "bytes": 849830,
+        "sha256": "abbf3772bf7aa5052b26a417c0427c917da7c57c5a001a97e39ede9533bcaa88"
+      },
+      "result": {
+        "image": "/images/staff/Sarah-Garcia.jpg",
+        "sha256": "9ec787e97d0846b9c7257deff32b88845954fc6c89a155b517f7192837b698bb",
+        "bytes": 208979,
+        "width": 768,
+        "height": 1024,
+        "format": "jpeg"
+      },
+      "decision": "added"
+    },
+    {
+      "id": "staff-classroom-teachers-4",
+      "name": "Brittany Simons",
+      "appImage": "/images/staff/Brittany-Jones.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Jones-Brittany.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 237467,
+        "sha256": "a83bceb4de4266c1312cc5c0fcbb776bd844b8080e9a4006ae7478eac2051ccf"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 222210,
+        "sha256": "7e0d8b8c2f9be71da6e5533d13c8fc795c690d2bb7b9fdde3f1fdb1829777cb0"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-classroom-teachers-hannah-hughes",
+      "name": "Hannah Hughes",
+      "appImage": "",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2026/06/IMG_3768-Hannah-Hughes-scaled.jpeg",
+      "production": {
+        "width": 1920,
+        "height": 2560,
+        "orientation": 1,
+        "bytes": 787584,
+        "sha256": "297ee491c745dd93f9a7a63eadc1612e152495e5471c3f1fc2a32bac52d97101"
+      },
+      "result": {
+        "image": "/images/staff/Hannah-Hughes.jpg",
+        "sha256": "bc45018e5bbfe64baec35017a2de3a9c232aad1e007ce19080d3fe6321a27042",
+        "bytes": 173671,
+        "width": 768,
+        "height": 1024,
+        "format": "jpeg"
+      },
+      "decision": "added"
+    },
+    {
+      "id": "staff-classroom-teachers-9",
+      "name": "Sarah Lee",
+      "appImage": "/images/staff/Sarah-Lee.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Lee-Sarah.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 277230,
+        "sha256": "6f7e7366813177e52978715a08aa158cca49ac075488fea2ce97aaf45f64470d"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 257959,
+        "sha256": "98d2aa0d55125e21f6fd5cbd16eb2142497b2c5c8e4b165704a3e065df280340"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-classroom-teachers-7",
+      "name": "August Miller",
+      "appImage": "",
+      "productionUrl": null,
+      "decision": "no-production-portrait"
+    },
+    {
+      "id": "staff-classroom-teachers-8",
+      "name": "Emma Todd",
+      "appImage": "",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2026/08/0183-TODD-1.webp",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 30214,
+        "sha256": "649c064909957f31ee371c8fa37e43bc8d9da4344bfe4241eb4ad688a548bbb6"
+      },
+      "result": {
+        "image": "/images/staff/Emma-Todd.webp",
+        "sha256": "b06d95f64c55850953966deab250219912b053c64765764ed1e7c493e9d26aab",
+        "bytes": 47670,
+        "width": 640,
+        "height": 800,
+        "format": "webp"
+      },
+      "decision": "added"
+    },
+    {
+      "id": "staff-specialty-teachers-0",
+      "name": "Amy HilQuist",
+      "appImage": "/images/staff/Amy-Hilquist.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Hillquist-Amy.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 201303,
+        "sha256": "d49aff13675701b5c225e9237123728bdc7e63a27929bdfe66c18f520c9c1e83"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 185740,
+        "sha256": "0bb3c2b0f173f6d04a78e48d493ba12eb8eafb21ad01f3a2b78500e8037e3364"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-specialty-teachers-1",
+      "name": "Sarah Eblin",
+      "appImage": "/images/staff/Sarah-Eblin.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2024/02/Eblin-Sarah.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 267442,
+        "sha256": "2d805e0a054ef4fdaa4636e42c189d8c9e408883c31522e8f319e95f2b4ddace"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 248899,
+        "sha256": "8012195bf5dca986c1a2e63e1221927500405bbf0e0a87c3d4b516ebe1844a4e"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-specialty-teachers-2",
+      "name": "Abigail Segobia",
+      "appImage": "/images/staff/Abigail-Segobia.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Segobia-Abigail.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 269613,
+        "sha256": "78c35a2c407fd2b157caff95b753e3c74c6af557e07e692d1768438c0d9875dd"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 252350,
+        "sha256": "e392788c12421ea262f9e6a0b9efae5f5c8c94b44ecf6ba125c806e9027d02f7"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-specialty-teachers-3",
+      "name": "Emily Swanson",
+      "appImage": "/images/staff/Emily-Swanson.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Swanson-Emily.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 248697,
+        "sha256": "6f68490737bd557a792342644012d836f9b9c6e9247e9ddd28bd9284f67fa1a2"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 232356,
+        "sha256": "45080e9f48b91a52ff33b5801c19fe444134b61c47def428cc13c93ea48c1ce5"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-special-education-maryjo-cummiskey",
+      "name": "MaryJo Cummiskey",
+      "appImage": "",
+      "productionUrl": null,
+      "decision": "no-production-portrait"
+    },
+    {
+      "id": "staff-special-education-liz-anderson",
+      "name": "Liz Anderson",
+      "appImage": "",
+      "productionUrl": null,
+      "decision": "no-production-portrait"
+    },
+    {
+      "id": "staff-special-education-rosanne-mcculley",
+      "name": "Rosanne McCulley",
+      "appImage": "",
+      "productionUrl": null,
+      "decision": "no-production-portrait"
+    },
+    {
+      "id": "staff-special-education-melissa-hardee",
+      "name": "Melissa Hardee",
+      "appImage": "",
+      "productionUrl": null,
+      "decision": "no-production-portrait"
+    },
+    {
+      "id": "staff-special-education-jessica-martin",
+      "name": "Jessica Martin",
+      "appImage": "",
+      "productionUrl": null,
+      "decision": "no-production-portrait"
+    },
+    {
+      "id": "staff-student-support-0",
+      "name": "Maggie Buckley",
+      "appImage": "/images/staff/Maggie-Buckley.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2026/06/IMG_3820-Maggie-2026-photo-scaled.jpeg",
+      "production": {
+        "width": 1920,
+        "height": 2560,
+        "orientation": 1,
+        "bytes": 1090984,
+        "sha256": "49a16f534c7d023e972693120e7f3b4d462d51d909490e4df4317cd89ff64a3c"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 261721,
+        "sha256": "41b811632b9f42ff5f4c31d9199748ed0a0c9c2a87b127b0217229e80d1400b9"
+      },
+      "meanAbsoluteError": 60.248779296875,
+      "correlation": -0.07124000228445874,
+      "result": {
+        "image": "/images/staff/Maggie-Buckley-2026.jpg",
+        "sha256": "51c31753bd188279417b8bb9c4a01aa1db1f864ab01db29a80bc5ac6ff3119f0",
+        "bytes": 234594,
+        "width": 768,
+        "height": 1024,
+        "format": "jpeg"
+      },
+      "decision": "replaced"
+    },
+    {
+      "id": "staff-student-support-1",
+      "name": "Kelley Chandler",
+      "appImage": "/images/staff/Kelley-Chandler.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Chandler-Kelley.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 243123,
+        "sha256": "a9e3da86293f289a2ca4ebc5a89c091e319f86509ad23921c00bae8acc633ea6"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 243123,
+        "sha256": "a9e3da86293f289a2ca4ebc5a89c091e319f86509ad23921c00bae8acc633ea6"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-student-support-2",
+      "name": "Kellie Machi",
+      "appImage": "/images/staff/Kellie-Machi.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Machi-Kellie.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 245295,
+        "sha256": "42d361ac26d0c622c7f8feba8a294b3de72518f4a26a7bdd89d766c3246d12fc"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 245295,
+        "sha256": "42d361ac26d0c622c7f8feba8a294b3de72518f4a26a7bdd89d766c3246d12fc"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-student-support-3",
+      "name": "Luis Ortega",
+      "appImage": "/images/staff/Luis-Ortega.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2024/02/Ortega-Luis.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 182113,
+        "sha256": "62e1f82e4a3967b2fa256090f161acffb1f808008447a46fda1bcba383873f19"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 182113,
+        "sha256": "62e1f82e4a3967b2fa256090f161acffb1f808008447a46fda1bcba383873f19"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-student-support-4",
+      "name": "Ashley Angel",
+      "appImage": "/images/staff/Ashley-Angel.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Angel-Ashley.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 237899,
+        "sha256": "b967762d98084dc675b697354c02d713301219a7352567bead6e0b38f8f58864"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 237899,
+        "sha256": "b967762d98084dc675b697354c02d713301219a7352567bead6e0b38f8f58864"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-student-support-5",
+      "name": "Kayla Mahanay",
+      "appImage": "/images/staff/Kayla-Mahanay.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2024/02/Majonay-Kayla.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 210200,
+        "sha256": "09e0a08b8e45154e6b442b50df0fb07b92b5f74aa8fdf67ab1f8338f51bb0c52"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 210200,
+        "sha256": "09e0a08b8e45154e6b442b50df0fb07b92b5f74aa8fdf67ab1f8338f51bb0c52"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-student-support-6",
+      "name": "Natalie Wren",
+      "appImage": "/images/staff/Natalie-Wren.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2021/03/Natalie.jpeg",
+      "production": {
+        "width": 399,
+        "height": 400,
+        "orientation": 1,
+        "bytes": 62300,
+        "sha256": "202d7cc73e9f86fd735b9e86ace9f75cce12c6dd5215bfeccfbb4225c17305d2"
+      },
+      "app": {
+        "width": 399,
+        "height": 400,
+        "bytes": 62300,
+        "sha256": "202d7cc73e9f86fd735b9e86ace9f75cce12c6dd5215bfeccfbb4225c17305d2"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-instructional-aides-0",
+      "name": "Shawn Von Rotz",
+      "appImage": "/images/staff/Shawn-VonRotz.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Vonrotz-Shawn.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 254464,
+        "sha256": "047805c8eecb1ed01ba3f3d2a5afcd3790dbd4d36d4b5751d8b4070db29392b0"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 238357,
+        "sha256": "ae3f32d157c5f28567cb6c2fec4cc9f8470d0fc575618448c186244b5ae4b4b4"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-instructional-aides-1",
+      "name": "Cristina Solis-Herrera",
+      "appImage": "/images/staff/Cristina-SolisHerrera.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Solio-errera-Christina.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 223220,
+        "sha256": "f470e7f8ccbf9fc9e93a193987ec401a37200f558c99727ce4e10ecef6b8a9ab"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 209337,
+        "sha256": "6dacef47b5b38d9b760c20e5c01552430ae92a8cc215d01a7152d8ce1269fad6"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-instructional-aides-2",
+      "name": "Elizabeth Nail",
+      "appImage": "/images/staff/Elizabeth-Nail.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2026/09/0176-E-Nail.webp",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 25956,
+        "sha256": "a2246cb3ca6a723cb113656af7b535fd93d8c39e680899ccce89644285868cb2"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 224264,
+        "sha256": "39c51463301681455231f3059afbd599ea30e6de5e1fcc08205bb73979ad7b5d"
+      },
+      "meanAbsoluteError": 45.545654296875,
+      "correlation": 0.32402469432244674,
+      "result": {
+        "image": "/images/staff/Elizabeth-Nail-2026.webp",
+        "sha256": "2c8ec3b412d81de883b1c5c483c2fc764d9e7e4e308f61e8d8e1c3b8407e4855",
+        "bytes": 41010,
+        "width": 640,
+        "height": 800,
+        "format": "webp"
+      },
+      "decision": "replaced"
+    },
+    {
+      "id": "staff-instructional-aides-3",
+      "name": "Michelle Breeze",
+      "appImage": "/images/staff/Michelle-Breeze.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Breeze-Michelle.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 383015,
+        "sha256": "16b33b6ea5bbfc43de0cfa097cb3bcbe86bb30ea6825e152a90781e3523b9297"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 349651,
+        "sha256": "7aae4b5ed696a87eb14353ba376096cb181d7a429f53dad09d24fa2f70985150"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-instructional-aides-jennifer-stough",
+      "name": "Jennifer Stough",
+      "appImage": "",
+      "productionUrl": null,
+      "decision": "no-production-portrait"
+    },
+    {
+      "id": "staff-facilities-0",
+      "name": "Kathy Maddox",
+      "appImage": "/images/staff/Kathy-Maddox.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2025/01/Maddox-Kathy.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 247785,
+        "sha256": "36120144d45485cb88b3d9c5845892aa80607ae132506f1ac0e164ef7e863826"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 247785,
+        "sha256": "36120144d45485cb88b3d9c5845892aa80607ae132506f1ac0e164ef7e863826"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-facilities-1",
+      "name": "Melanie Couch",
+      "appImage": "/images/staff/Melanie-Couch.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2021/03/0208-2.jpg",
+      "production": {
+        "width": 640,
+        "height": 639,
+        "orientation": 1,
+        "bytes": 111845,
+        "sha256": "d83c686dddd7f2c2a4d26b01c4b46c4e9928fac7ac2b4ed29f2f872bc584e91e"
+      },
+      "app": {
+        "width": 640,
+        "height": 639,
+        "bytes": 111845,
+        "sha256": "d83c686dddd7f2c2a4d26b01c4b46c4e9928fac7ac2b4ed29f2f872bc584e91e"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-facilities-2",
+      "name": "Gigi Mettler",
+      "appImage": "/images/staff/Gigi-Mettler.jpg",
+      "productionUrl": "https://blueoakcharterschool.org/wp-content/uploads/2024/02/Mettler-Gigi.jpg",
+      "production": {
+        "width": 640,
+        "height": 800,
+        "bytes": 298493,
+        "sha256": "6659a236818109efdcfdb55e3d93de3ae45ed150a02bdd1bcc77943d3d28f1ef"
+      },
+      "app": {
+        "width": 640,
+        "height": 800,
+        "bytes": 298493,
+        "sha256": "6659a236818109efdcfdb55e3d93de3ae45ed150a02bdd1bcc77943d3d28f1ef"
+      },
+      "meanAbsoluteError": 0,
+      "correlation": 1,
+      "decision": "retained-matching"
+    },
+    {
+      "id": "staff-facilities-eugene-zhidelev",
+      "name": "Eugene Zhidelev",
+      "appImage": "",
+      "productionUrl": null,
+      "decision": "no-production-portrait"
+    }
+  ]
+}

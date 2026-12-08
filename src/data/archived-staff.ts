@@ -1,0 +1,105 @@
+import type { StaffRecord } from "../admin/data/contracts";
+
+// Departed staff retained with their original identities; excluded from the public roster.
+export const archivedStaffData: StaffRecord[] = [
+  {
+    id: "staff-classroom-teachers-3",
+    status: "archived",
+    updated_at: null,
+    category_id: "classroom-teachers",
+    sort_order: 3,
+    name: "Hunter Hamblin",
+    title: "2nd Grade Teacher",
+    bio: "Hunter's admiration for her teachers throughout her educational history and her love of life-long learning guided her decision of becoming a teacher. Hunter has 9 years experience in food service where she would proudly prepare, serve, and educate those around her in facilities including retirement homes, summer camp kitchens, school cafeterias, and the Center for Nutrition and Activity Promotion (CNAP). When Hunter is not at school, she is most likely camping, cooking, baking, coloring, sewing, golfing, pretending she's a mermaid in local creeks, practicing lettering, going on neighborhood walks, reading, and spending time with her partner and best friend.",
+    email: "hhamblin@blueoakcharterschool.org",
+    image: "/images/staff/Hunter-Hamblin.jpg",
+    credentials: "BS in Nutrition and Food Science, CSU Chico; CA Multiple Subjects Teaching Credential, CSU Chico",
+    joinedYear: 2019,
+    phoneExt: ""
+  },
+  {
+    id: "staff-classroom-teachers-6",
+    status: "archived",
+    updated_at: null,
+    category_id: "classroom-teachers",
+    sort_order: 6,
+    name: "Angela Aguilar",
+    title: "5th Grade Teacher",
+    bio: "",
+    email: "aaguilar@blueoakcharterschool.org",
+    image: "",
+    credentials: "",
+    phoneExt: ""
+  },
+  {
+    id: "staff-special-education-0",
+    status: "archived",
+    updated_at: null,
+    category_id: "special-education",
+    sort_order: 0,
+    name: "Joan Ferm",
+    title: "Resource Teacher",
+    bio: "Joan began working in Education as a parent volunteer in her son's Special Education classroom in 2012, then began her professional career in Education in 2017 as a paraprofessional, substitute teacher, and then became an Education Specialist. Joan's hobbies include most forms of creativity (drawing, painting, photography), being outdoors (camping and hiking) and reading. Among the few simple things closest to Joan's heart are learning and spending time with family and friends. Joan has two sons, 3rd and 9th grades, that are her driving force behind her passion for ensuring all students have a positive and well-rounded education.",
+    email: "jferm@blueoakcharterschool.org",
+    image: "/images/staff/Joan-Ferm.jpg",
+    credentials: "Master's in Teaching; Special Education Credential; BA in Psychology",
+    joinedYear: 2022,
+    phoneExt: ""
+  },
+  {
+    id: "staff-special-education-1",
+    status: "archived",
+    updated_at: null,
+    category_id: "special-education",
+    sort_order: 1,
+    name: "Jakob Vojnovic",
+    title: "Resource Teacher",
+    bio: "Jakob, known to his students as \"Mr. V,\" has been teaching special education for two years, and worked as a paraprofessional for two years before that. When he's not teaching, he enjoys spending time with his cats, making art, playing guitar, writing songs, going to concerts, and building scale model kits. He originally went to Chico State University to study audio production and music industry, and grew up in Sacramento.",
+    email: "jvojnovic@blueoakcharterschool.org",
+    image: "/images/staff/Jakob-Vojnovic.jpg",
+    credentials: "",
+    phoneExt: ""
+  },
+  {
+    id: "staff-special-education-2",
+    status: "archived",
+    updated_at: null,
+    category_id: "special-education",
+    sort_order: 2,
+    name: "Jolynn Aanenson",
+    title: "School Psychologist",
+    bio: "",
+    email: "jaanenson@blueoakcharterschool.org",
+    image: "/images/staff/Jolynn-Sullivan.jpg",
+    credentials: "",
+    phoneExt: ""
+  },
+  {
+    id: "staff-special-education-3",
+    status: "archived",
+    updated_at: null,
+    category_id: "special-education",
+    sort_order: 3,
+    name: "Melissa Brinar",
+    title: "Speech Pathologist",
+    bio: "",
+    email: "mbrinar@blueoakcharterschool.org",
+    image: "/images/staff/Melissa-Brinar.jpg",
+    credentials: "",
+    phoneExt: ""
+  },
+  {
+    id: "staff-facilities-3",
+    status: "archived",
+    updated_at: null,
+    category_id: "facilities",
+    sort_order: 3,
+    name: "Nolan Rae",
+    title: "Custodian",
+    bio: "Nolan is a California native born and raised. At the age of 18, he joined the US Air Force. He spent 5 years in the force, obtaining premium janitorial training from the most skilled Airman in the country. He now uses this knowledge to help protect our school from dust and grime.",
+    email: "nrae@blueoakcharterschool.org",
+    image: "/images/staff/Nolan-Rae.jpg",
+    credentials: "",
+    phoneExt: ""
+  }
+];
