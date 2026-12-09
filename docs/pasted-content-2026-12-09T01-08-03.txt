@@ -1,0 +1,183 @@
+Please prepare and complete the MySQL setup for this EXISTING project.
+Reuse the existing implementation rather than rebuilding the integration.
+
+OBJECTIVE
+Configure a secure MySQL connection, initialize the existing schema,
+and import the prepared school content as DRAFTS. Keep the public
+website using bundled content until a separate cutover is approved.
+
+Preserve this project and its existing preview deployment.
+Do not create a replacement ZIP or recreate the project.
+
+PHASE 1 — PREFLIGHT AND SECURE CONNECTION
+
+1. Inspect the current project, including:
+   - server/mysql/connection.mjs
+   - server/mysql/migrate.mjs
+   - server/mysql/migrations/
+   - server/mysql/repository.mjs
+   - server/mysql/bundled-seed.json
+   - scripts/mysql.mjs
+   - package.json
+   - .env.example
+
+   The existing commands are:
+   npm run mysql:check
+   npm run mysql:migrate
+   npm run mysql:import
+
+   If your project differs, report the differences before proceeding.
+
+2. Identify the actual GoDaddy-managed MySQL database and how this
+   application's Node runtime connects to it.
+
+   Confirm:
+   - Database/server version and compatibility with the shipped schema
+     (the initial migration targets MySQL 8.0+).
+   - Whether preview and published deployments share the same database.
+   - Whether this is a dedicated empty database or contains existing data.
+   - Required database permissions and network restrictions.
+
+   Do not assume localhost, a particular port, or an empty database.
+   Do not substitute Supabase, browser storage, SQLite, or another provider.
+
+3. Use GoDaddy's secure configuration/secrets interface for:
+   DB_HOST
+   DB_PORT
+   DB_NAME
+   DB_USER
+   DB_PASSWORD
+
+   Do not ask me to paste passwords into chat. Do not print credentials,
+   connection strings containing passwords, or secret values in logs.
+   Keep database credentials server-side, without a VITE_ prefix.
+   Do not commit real credentials to source control.
+
+4. Verify the database's TLS requirements before connecting.
+
+   In this project's driver, MYSQL_TLS=platform does NOT configure TLS.
+   Do not treat that setting as proof of an encrypted connection.
+
+   Use MYSQL_TLS=required with certificate verification and, if necessary,
+   the provider's trusted CA in MYSQL_SSL_CA.
+
+   Do not disable certificate verification or fall back to plaintext.
+   If GoDaddy requires a different managed transport, explain and verify
+   that protection before proceeding.
+
+5. Keep these settings:
+   CONTENT_SOURCE=bundled
+   MYSQL_MIGRATE_ON_START=false
+
+   Do not run migrations automatically during startup, installation,
+   or builds.
+
+6. Perform read-only connection and compatibility checks first.
+   Confirm negotiated TLS, server version, selected database, and
+   whether application tables already exist.
+
+   Important: the existing mysql:check command reads content_state.
+   It can fail on a new database before migrations. Do not interpret
+   a missing content_state table alone as a connection failure.
+   Use a read-only connection probe if needed; do not create tables
+   merely to make that probe pass.
+
+7. Review the seed's migration_review section and report:
+   - Counts by entity and status
+   - Expected active staff count, currently 36 in the prepared roster
+   - Reconciliation decisions and warnings
+   - Missing/unverified document references
+
+   Importing document metadata does not upload PDFs or verify links.
+
+STOP HERE FOR ONE APPROVAL BEFORE ANY DATABASE WRITES.
+
+Give me a concise report containing:
+- Target database identity, without secrets
+- Whether preview and production share it
+- Verified connection/TLS and compatibility results
+- Existing tables/data
+- Seed counts and reconciliation warnings
+- Backup and recovery plan
+- Exact migration/import commands proposed
+
+Ask me to approve that specific target, migration, and draft import,
+including the shared-database and reconciliation acknowledgements.
+If connection setup needs a dashboard action, give me exact steps
+and stop at that blocker rather than inventing credentials.
+
+PHASE 2 — AFTER MY EXPLICIT APPROVAL
+
+8. Establish a verified backup/recovery point before changing any
+   existing database. For a new empty database, document that baseline.
+
+   Do not drop, truncate, or overwrite existing tables or content.
+   If the database contains unexpected data or incompatible tables,
+   stop and report it.
+
+   MySQL schema changes can commit independently; do not promise
+   that a transaction can undo the entire migration.
+
+9. Run the existing migration runner against the approved database:
+
+   npm run mysql:migrate -- --confirm-shared-database
+
+   Preserve applied migration checksums and history.
+   Do not edit an already-applied migration to force it to pass.
+
+10. Run:
+    npm run mysql:check
+
+11. Import the reviewed seed using the existing draft-only importer:
+
+    npm run mysql:import -- \
+      --file server/mysql/bundled-seed.json \
+      --actor "<approved-operator-id>" \
+      --confirm-shared-database \
+      --accept-reconciliation
+
+    Use the operator identifier approved in Phase 1. This is an audit
+    label for the operator command, not a substitute for Admin login.
+
+    Only use --accept-reconciliation after I have reviewed and
+    acknowledged the seed's reconciliation report.
+
+    Preserve the empty-workspace/idempotency safeguards. If import
+    refuses a non-empty workspace, stop; do not bypass that protection.
+
+PHASE 3 — VALIDATION WITHOUT PUBLIC CUTOVER
+
+12. Read the imported content back through the existing repository
+    and compare it with the approved seed:
+    - Counts, stable identifiers, relationships, and ordering
+    - Staff profiles and category assignments
+    - Announcements, committees, meetings, and document metadata
+    - All active editorial records imported as drafts
+    - Archived records still archived
+    - No published workspace pointer created or changed by this work
+
+    Confirm all 36 expected active staff profiles are present as drafts.
+    Do not mark document references verified or uploaded automatically.
+
+13. Run npm run mysql:check, the existing tests, and npm run build.
+    Report actual results. Separate live database validation from
+    fixture tests and disclose environment-blocked tests.
+
+14. Keep CONTENT_SOURCE=bundled. Do not publish the workspace,
+    switch public reads to MySQL, or bypass publication requirements.
+
+FINAL REPORT
+- What database/configuration/code changes were actually made
+- Migration and import results
+- Read-back counts and draft/publication state
+- Backup/recovery location and procedure, without secrets
+- Test and build results
+- Remaining blockers for authenticated editing and public cutover
+
+BOUNDARIES
+- Do not enable or bypass Administrator authentication.
+- Do not expose database access directly to the browser.
+- Do not weaken document-review or publication gates.
+- Do not change preview authentication or hardcode preview tokens.
+- Do not claim the browser's preview 401 is fixed by database setup.
+- Do not publish or recreate the deployment.
