@@ -5,7 +5,7 @@ import { staffData as bundledStaff } from "../data/staff";
 import { announcements as bundledNews } from "../data/announcements";
 import { committees as bundledCommittees, currentFiscalYear as bundledYear } from "../data/meeting-documents";
 import { archivedYears as bundledArchives } from "../data/archived-meetings";
-import { contentRequest, readContentStatus, assertContentData, type ContentData } from "./content-api";
+import { contentRequest, readContentStatus, assertContentData, type PublicContentData } from "./content-api";
 import { databasePublicViews } from "./public-content-views";
 const bundled = {staffData:bundledStaff,announcements:bundledNews,committees:bundledCommittees,archivedYears:bundledArchives,currentFiscalYear:bundledYear};
 type ContextValue = typeof bundled & { source: "bundled" | "mysql" | null; state: "loading" | "ready" | "error"; error: string | null; retry: () => void };
@@ -13,7 +13,7 @@ const Context = createContext<ContextValue | null>(null);
 export function PublicContentProvider({children}:{children:ReactNode}) {
   const [state,setState]=useState<ContextValue["state"]>("loading");
   const [source,setSource]=useState<ContextValue["source"]>(null);
-  const [data,setData]=useState<ContentData | null>(null);
+  const [data,setData]=useState<PublicContentData | null>(null);
   const [error,setError]=useState<string | null>(null);
   const [attempt,setAttempt]=useState(0);
   useEffect(() => {
@@ -22,7 +22,7 @@ export function PublicContentProvider({children}:{children:ReactNode}) {
     (async()=>{
       try {
         const status=await readContentStatus(); if(!current)return; setSource(status.source);
-        if(status.source === "mysql") { const result=await contentRequest<{data:ContentData}>("/api/public/snapshot"); if(!current)return; setData(assertContentData(result.data)); }
+        if(status.source === "mysql") { const result=await contentRequest<{data:PublicContentData}>("/api/public/snapshot"); if(!current)return; setData(assertContentData(result.data)); }
         else setData(null);
         if(current)setState("ready");
       } catch(e) {if(current){setError(e instanceof Error ? e.message : "Published content is unavailable.");setState("error");}}

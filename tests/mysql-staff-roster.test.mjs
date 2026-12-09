@@ -122,7 +122,9 @@ test('accepted missing optional staff content remains deferred in source, prepar
     }
   }
   for (const original of imported) {
-    assert.deepEqual(projected.find(m => m.id === original.id), original, original.name);
+    const pub = projected.find(m => m.id === original.id);
+    assert.ok(pub, original.name + ' missing from public projection');
+    assert.deepEqual(pub, original, original.name);
   }
 });
 test('public profile details render each recorded extension and omit absent extensions', async () => {

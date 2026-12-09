@@ -1,16 +1,21 @@
-import type { ContentData } from './content-api';
+import type { ContentData, PublicContentData } from './content-api';
 import { committees as bundledCommittees, type Committee } from '../data/meeting-documents';
 import type { ArchivedYear } from '../data/archived-meetings';
 import { displayDate } from '../admin/data/validation';
 const yearStart = (date: string) => Number(date.slice(0,4)) - (Number(date.slice(5,7)) < 7 ? 1 : 0);
 /** Pure mapping of the server's published projection. Never receives private admin drafts. */
-export function databasePublicViews(data: ContentData, now = new Date()) {
+export function databasePublicViews(data: PublicContentData | ContentData, now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles',year:'numeric',month:'numeric'}).formatToParts(now);
   const year = Number(parts.find(p=>p.type==='year')!.value), month = Number(parts.find(p=>p.type==='month')!.value);
   const start = year - (month < 7 ? 1 : 0);
   const groups = [...data.categories].sort((a,b)=>a.sort_order-b.sort_order).map(category=>({
     ...category,
-    members:data.staff.filter(s=>s.category_id===category.id && s.status === 'published').sort((a,b)=>a.sort_order-b.sort_order),
+    members:data.staff
+      .filter(s =>
+        s.category_id === category.id &&
+        (!("status" in s) || s.status === "published")
+      )
+      .sort((a, b) => a.sort_order - b.sort_order),
   }));
   const forYear = (year: number): Committee[] => data.committees.map(c=>({
     name:c.name,abbrev:c.abbreviation,schedule:c.schedule,

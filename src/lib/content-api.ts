@@ -1,6 +1,19 @@
 import type { PreviewSnapshot } from "../admin/data/contracts";
 export type ContentData = Pick<PreviewSnapshot, "categories" | "staff" | "announcements" | "committees" | "meetings">;
 export type DatabaseSnapshot = ContentData & { revision: number };
+type PublicRecord<T> = Omit<T, "status" | "updated_at" | "revision">;
+export interface PublicContentData {
+  categories: ContentData["categories"];
+  committees: ContentData["committees"];
+  staff: PublicRecord<ContentData["staff"][number]>[];
+  announcements: PublicRecord<ContentData["announcements"][number]>[];
+  meetings: (Omit<PublicRecord<ContentData["meetings"][number]>, "documents"> & {
+    documents: Pick<
+      ContentData["meetings"][number]["documents"][number],
+      "id" | "type" | "title" | "part" | "sort_order" | "url"
+    >[];
+  })[];
+}
 export interface ContentStatus { source: "bundled" | "mysql"; authentication_configured: boolean; uploads_enabled: false }
 export class ContentApiError extends Error {
   constructor(public code: string, message: string, public status: number) { super(message); }
@@ -26,7 +39,7 @@ export async function readContentStatus() {
   if (!["bundled", "mysql"].includes(status.source) || typeof status.authentication_configured !== "boolean") throw new Error("Invalid content service status.");
   return status;
 }
-export function assertContentData(value: ContentData) {
+export function assertContentData<T extends ContentData | PublicContentData>(value: T): T {
   if (!value || !["categories", "staff", "announcements", "committees", "meetings"].every(key => Array.isArray(value[key as keyof ContentData]))) throw new Error("The content service returned an invalid snapshot.");
   return value;
 }
