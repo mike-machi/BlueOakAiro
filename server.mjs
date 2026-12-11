@@ -167,6 +167,40 @@ if (
       try { await migrate(repository.getPool()); }
       finally { await repository.close(); }
     }
+    // TEMPORARY PROBE — remove after results are copied
+    (async () => {
+      const probeTag = '[db-probe]';
+      let probePool;
+      try {
+        const { mysqlOptions } = await import('./server/mysql/connection.mjs');
+        const mysql = (await import('mysql2/promise')).default;
+        const opts = mysqlOptions({ ...process.env, MYSQL_TLS: 'required', MYSQL_POOL_LIMIT: '1' });
+        probePool = mysql.createPool(opts);
+        const c = await Promise.race([probePool.getConnection(), new Promise((_,r)=>setTimeout(()=>r(new Error('probe_connect_timeout')),10000))]);
+        try {
+          await c.execute('SELECT 1');
+          const [[vrow]] = await c.execute('SELECT VERSION() AS v, DATABASE() AS d');
+          const [[{Value: cipher}]] = await c.execute("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
+          const [tables] = await c.execute('SHOW TABLES');
+          const tableNames = tables.map(r => Object.values(r)[0]);
+          const dbMatch = vrow.d === process.env.DB_NAME;
+          console.log(probeTag, JSON.stringify({ ok: true, version: vrow.v, db_name_match: dbMatch, tls_cipher: cipher || '(none)', tables: tableNames }));
+        } finally { c.release(); }
+      } catch (err) {
+        const msg = String(err.message || err);
+        const category =
+          /HANDSHAKE|SSL|certificate|TLS|tls/i.test(msg) ? 'TLS_HANDSHAKE_FAILED' :
+          /ECONNREFUSED/.test(msg) ? 'CONNECTION_REFUSED' :
+          /ENOTFOUND|ETIMEDOUT|timeout/i.test(msg) ? 'HOST_UNREACHABLE_OR_TIMEOUT' :
+          /Access denied/i.test(msg) ? 'AUTH_FAILED' :
+          /not configured/.test(msg) ? 'DB_VARS_MISSING' :
+          'UNKNOWN_ERROR';
+        console.log(probeTag, JSON.stringify({ ok: false, category }));
+      } finally {
+        if (probePool) await probePool.end().catch(() => {});
+      }
+    })();
+    // END TEMPORARY PROBE
     const server = await createAppServer();
     server.on("error", (error) => {
       console.error(`Server failed: ${error.message}`);
