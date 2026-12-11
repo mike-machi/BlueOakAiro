@@ -22,7 +22,7 @@ export async function contentRequest<T>(path: string, method = "GET", body?: unk
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), method === "GET" ? 10000 : 30000);
   try {
-    const response = await fetch(path, { method, credentials: path.startsWith("/api/admin/") ? "same-origin" : "omit", cache: "no-store", signal: controller.signal,
+    const response = await fetch(path, { method, credentials: "same-origin", cache: "no-store", signal: controller.signal,
       headers: body === undefined ? { Accept: "application/json" } : { Accept: "application/json", "Content-Type": "application/json" },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     if (!response.headers.get("content-type")?.includes("application/json")) throw new ContentApiError("API_UNAVAILABLE", "The content API is unavailable. Check the hosting connection and try again.", response.status);
