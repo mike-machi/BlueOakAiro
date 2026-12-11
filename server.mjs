@@ -167,60 +167,6 @@ if (
       try { await migrate(repository.getPool()); }
       finally { await repository.close(); }
     }
-    // TEMPORARY BOOTSTRAP — remove after migration confirmed; controlled by MYSQL_MIGRATE_ONCE secret
-    if (process.env.MYSQL_MIGRATE_ONCE === "true") {
-      const migrateTag = '[migrate-once]';
-      const repository = createMysqlRepository();
-      try {
-        const pool = repository.getPool();
-        // Pre-flight: confirm DB_NAME match and empty application tables
-        const c = await pool.getConnection();
-        let dbName, tableCount;
-        try {
-          const [[row]] = await c.execute('SELECT DATABASE() AS d');
-          dbName = row.d;
-          const [tables] = await c.execute('SHOW TABLES');
-          tableCount = tables.length;
-        } finally { c.release(); }
-        if (dbName !== process.env.DB_NAME) {
-          console.error(migrateTag, JSON.stringify({ ok: false, category: 'DB_NAME_MISMATCH', selected: '[redacted]', expected: '[redacted]' }));
-        } else if (tableCount > 0) {
-          console.error(migrateTag, JSON.stringify({ ok: false, category: 'DATABASE_NOT_EMPTY', table_count: tableCount }));
-        } else {
-          await migrate(pool);
-          // Post-migration verification
-          const c2 = await pool.getConnection();
-          try {
-            const [tables] = await c2.execute('SHOW TABLES');
-            const tableNames = tables.map(r => Object.values(r)[0]).sort();
-            const [migRows] = await c2.execute('SELECT name, sha256 FROM schema_migrations ORDER BY name');
-            const [[cs]] = await c2.execute('SELECT revision, draft_revision_id, published_revision_id FROM content_state WHERE id=1');
-            const [staffRows] = await c2.execute('SELECT COUNT(*) AS n FROM staff_members');
-            const [annRows] = await c2.execute('SELECT COUNT(*) AS n FROM announcements');
-            console.log(migrateTag, JSON.stringify({
-              ok: true,
-              tables: tableNames,
-              migrations: migRows,
-              content_state: { revision: Number(cs.revision), draft_revision_id: cs.draft_revision_id, published_revision_id: cs.published_revision_id },
-              editorial_content: { staff_count: Number(staffRows[0].n), announcement_count: Number(annRows[0].n) },
-            }));
-          } finally { c2.release(); }
-        }
-      } catch (err) {
-        const msg = String(err.message || err);
-        const category =
-          /checksum mismatch/i.test(msg) ? 'CHECKSUM_MISMATCH' :
-          /lock/i.test(msg) ? 'LOCK_FAILED' :
-          /HANDSHAKE|SSL|TLS/i.test(msg) ? 'TLS_ERROR' :
-          /Access denied/i.test(msg) ? 'AUTH_FAILED' :
-          /not configured/i.test(msg) ? 'DB_VARS_MISSING' :
-          'MIGRATION_ERROR';
-        console.error(migrateTag, JSON.stringify({ ok: false, category }));
-      } finally {
-        await repository.close().catch(() => {});
-      }
-    }
-    // END TEMPORARY BOOTSTRAP
     const server = await createAppServer();
     server.on("error", (error) => {
       console.error(`Server failed: ${error.message}`);
