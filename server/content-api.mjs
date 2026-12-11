@@ -54,7 +54,7 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
       rateLimit(req,writeMethods.has(req.method));
       if(pathname==='/api/content-status'){
         if(req.method!=='GET')return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET.'}},{Allow:'GET'}),true;
-        send(res,200,{source,authentication_configured:typeof authorize==='function',uploads_enabled:false});return true;
+        const e=process.env;const database_configured=!!(e.DB_HOST&&e.DB_PORT&&e.DB_NAME&&e.DB_USER&&e.DB_PASSWORD);send(res,200,{source,authentication_configured:typeof authorize==='function',uploads_enabled:false,database_configured});return true;
       }
       if(pathname==='/api/public/snapshot'){
         if(req.method!=='GET')return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET.'}},{Allow:'GET'}),true;
