@@ -167,6 +167,103 @@ if (
       try { await migrate(repository.getPool()); }
       finally { await repository.close(); }
     }
+    // TEMPORARY BOOTSTRAP — controlled by MYSQL_IMPORT_ONCE secret.
+    // Runs on every restart while the secret is present.
+    // Safe to re-run: importSnapshot enforces expectedRevision:0 and
+    // rejects on conflict after first successful import.
+    // Remove this block and the secret after import is confirmed.
+    if (process.env.MYSQL_IMPORT_ONCE === "true") {
+      const importTag = '[import-once]';
+      const repository = createMysqlRepository();
+      try {
+        const pool = repository.getPool();
+        // Pre-flight checks
+        const c = await pool.getConnection();
+        let preflightOk = false;
+        try {
+          const [[dbRow]] = await c.execute('SELECT DATABASE() AS d');
+          if (dbRow.d !== process.env.DB_NAME) {
+            console.error(importTag, JSON.stringify({ ok: false, category: 'DB_NAME_MISMATCH' }));
+          } else {
+            const [[cs]] = await c.execute('SELECT revision, draft_revision_id, published_revision_id FROM content_state WHERE id=1');
+            if (Number(cs.revision) !== 0 || cs.draft_revision_id !== null || cs.published_revision_id !== null) {
+              console.error(importTag, JSON.stringify({ ok: false, category: 'WORKSPACE_NOT_EMPTY', revision: Number(cs.revision) }));
+            } else {
+              const [[{n: staffCount}]] = await c.execute('SELECT COUNT(*) AS n FROM staff_members');
+              if (Number(staffCount) !== 0) {
+                console.error(importTag, JSON.stringify({ ok: false, category: 'EDITORIAL_TABLES_NOT_EMPTY', staff_count: Number(staffCount) }));
+              } else {
+                // Verify TLS
+                const [[{Value: cipher}]] = await c.execute("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
+                if (!cipher) {
+                  console.error(importTag, JSON.stringify({ ok: false, category: 'TLS_NOT_ACTIVE' }));
+                } else {
+                  preflightOk = true;
+                }
+              }
+            }
+          }
+        } finally { c.release(); }
+
+        if (preflightOk) {
+          // Load seed and strip migration_review (not a schema key; validateSnapshot rejects unknown keys)
+          const { createRequire } = await import('node:module');
+          const require = createRequire(import.meta.url);
+          const rawSeed = require('./server/mysql/bundled-seed.json');
+          // eslint-disable-next-line no-unused-vars
+          const { migration_review: _mr, ...seedPayload } = rawSeed;
+
+          // Run import — uses existing importSnapshot: asDraft + validateSnapshot + expectedRevision:0 guard
+          await repository.importSnapshot(seedPayload, { actorId: 'michael-machi-initial-import' });
+
+          // Post-import verification
+          const c2 = await pool.getConnection();
+          try {
+            const [[cs2]] = await c2.execute('SELECT revision, draft_revision_id, published_revision_id FROM content_state WHERE id=1');
+            const [[{n: catCount}]] = await c2.execute('SELECT COUNT(*) AS n FROM staff_categories');
+            const [[{n: staffTotal}]] = await c2.execute('SELECT COUNT(*) AS n FROM staff_members');
+            const [[{n: staffDraft}]] = await c2.execute("SELECT COUNT(*) AS n FROM staff_members WHERE status='draft'");
+            const [[{n: staffArchived}]] = await c2.execute("SELECT COUNT(*) AS n FROM staff_members WHERE status='archived'");
+            const [[{n: staffPublished}]] = await c2.execute("SELECT COUNT(*) AS n FROM staff_members WHERE status='published'");
+            const [[{n: annCount}]] = await c2.execute('SELECT COUNT(*) AS n FROM announcements');
+            const [[{n: annDraft}]] = await c2.execute("SELECT COUNT(*) AS n FROM announcements WHERE status='draft'");
+            const [[{n: committeeCount}]] = await c2.execute('SELECT COUNT(*) AS n FROM committees');
+            const [[{n: meetingCount}]] = await c2.execute('SELECT COUNT(*) AS n FROM meetings');
+            const [[{n: meetingDraft}]] = await c2.execute("SELECT COUNT(*) AS n FROM meetings WHERE status='draft'");
+            const [[{n: meetingArchived}]] = await c2.execute("SELECT COUNT(*) AS n FROM meetings WHERE status='archived'");
+            const [[{n: docCount}]] = await c2.execute('SELECT COUNT(*) AS n FROM document_versions');
+            const [[{n: unverifiedDocs}]] = await c2.execute("SELECT COUNT(*) AS n FROM document_versions WHERE verification_state='unverified'");
+            const [[{n: uploadedDocs}]] = await c2.execute("SELECT COUNT(*) AS n FROM document_versions WHERE verification_state NOT IN ('unverified','not_uploaded')");
+            const [revRows] = await c2.execute("SELECT id, action, actor_id FROM content_revisions ORDER BY id DESC LIMIT 1");
+            console.log(importTag, JSON.stringify({
+              ok: true,
+              content_state: { revision: Number(cs2.revision), draft_revision_id: cs2.draft_revision_id, published_revision_id: cs2.published_revision_id },
+              categories: Number(catCount),
+              staff: { total: Number(staffTotal), draft: Number(staffDraft), archived: Number(staffArchived), published: Number(staffPublished) },
+              announcements: { total: Number(annCount), draft: Number(annDraft) },
+              committees: Number(committeeCount),
+              meetings: { total: Number(meetingCount), draft: Number(meetingDraft), archived: Number(meetingArchived) },
+              documents: { total: Number(docCount), unverified: Number(unverifiedDocs), reviewed_or_uploaded: Number(uploadedDocs) },
+              last_revision: revRows[0] ? { id: revRows[0].id, action: revRows[0].action, actor_id: revRows[0].actor_id } : null,
+            }));
+          } finally { c2.release(); }
+        }
+      } catch (err) {
+        const msg = String(err.message || err);
+        const category =
+          /revision.*conflict|CONFLICT|expectedRevision|409/i.test(msg) ? 'REVISION_CONFLICT_ALREADY_IMPORTED' :
+          /INVALID_INPUT|validation/i.test(msg) ? 'VALIDATION_ERROR' :
+          /HANDSHAKE|SSL|TLS/i.test(msg) ? 'TLS_ERROR' :
+          /Access denied/i.test(msg) ? 'AUTH_FAILED' :
+          /not configured/i.test(msg) ? 'DB_VARS_MISSING' :
+          /lock/i.test(msg) ? 'LOCK_FAILED' :
+          'IMPORT_ERROR';
+        console.error(importTag, JSON.stringify({ ok: false, category }));
+      } finally {
+        await repository.close().catch(() => {});
+      }
+    }
+    // END TEMPORARY BOOTSTRAP
     const server = await createAppServer();
     server.on("error", (error) => {
       console.error(`Server failed: ${error.message}`);
