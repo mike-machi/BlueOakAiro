@@ -29,6 +29,8 @@ const typeLabels: Record<string, string> = {
 export default function FinanceCommitteePage() {
   return (
     <>
+      <title>Finance Committee — Blue Oak Charter School</title>
+      <meta name="description" content="Learn about the Blue Oak Charter School Finance Committee, its members, meeting schedule, bylaws, fiscal policies, and how to get involved in school financial oversight." />
       <PageHeader
         title="Finance Committee"
         subtitle="Overseeing the financial health and fiscal responsibility of Blue Oak Charter School."
@@ -117,23 +119,60 @@ export default function FinanceCommitteePage() {
                   Documents
                 </h3>
                 <div className="space-y-2">
-                  {[
-                    "Meeting Schedule",
-                    "Committee Bylaws",
-                    "Charter Petition",
-                    "Conflict of Interest Policy",
-                    "Fiscal Policies Manual",
-                    "Board Policies",
-                  ].map((doc) => (
-                    <a
-                      key={doc}
-                      href="/community/agendas-minutes"
-                      className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
-                    >
-                      <Download className="w-3.5 h-3.5 shrink-0" />
-                      {doc}
-                    </a>
-                  ))}
+                  <a
+                    href="/community/agendas-minutes"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Meeting Schedule
+                  </a>
+                  <a
+                    href="/docs/finance-committee/BOCC-BYLAWS-04.21.20.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Committee Bylaws (opens PDF in new tab)"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Committee Bylaws
+                  </a>
+                  <a
+                    href="/docs/reports/general/Charter-Renewal-Petition-2018-2023.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Charter Petition (opens PDF in new tab)"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Charter Petition
+                  </a>
+                  <a
+                    href="/docs/finance-committee/Conflict-of-Interest-Policy-approved-06.16.2020.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Conflict of Interest Policy (opens PDF in new tab)"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Conflict of Interest Policy
+                  </a>
+                  <a
+                    href="/docs/finance-committee/Fiscal-Policies-and-Procedures-Updated-July-2021.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Fiscal Policies Manual (opens PDF in new tab)"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Fiscal Policies Manual
+                  </a>
+                  <Link
+                    to="/about/reports-policies"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Board Policies
+                  </Link>
                 </div>
               </div>
             </div>

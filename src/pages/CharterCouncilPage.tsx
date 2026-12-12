@@ -28,6 +28,8 @@ const typeLabels: Record<string, string> = {
 export default function CharterCouncilPage() {
   return (
     <>
+      <title>Charter Council — Blue Oak Charter School</title>
+      <meta name="description" content="Learn about the Blue Oak Charter School Charter Council (BOCC), its members, meeting schedule, bylaws, and how to apply to serve on the governing board." />
       <PageHeader
         title="Charter Council"
         subtitle="The governing body of Blue Oak Charter School, dedicated to transparent leadership and community-driven decision making."
@@ -116,22 +118,70 @@ export default function CharterCouncilPage() {
                   Documents
                 </h3>
                 <div className="space-y-2">
-                  {[
-                    "Meeting Dates & Schedule",
-                    "Member Term Lengths",
-                    "Council Bylaws",
-                    "Conflict of Interest Policy",
-                    "Council Application",
-                  ].map((doc) => (
-                    <a
-                      key={doc}
-                      href="/community/agendas-minutes"
-                      className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
-                    >
-                      <Download className="w-3.5 h-3.5 shrink-0" />
-                      {doc}
-                    </a>
-                  ))}
+                  <a
+                    href="/community/agendas-minutes"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Meeting Dates &amp; Schedule
+                  </a>
+                  <a
+                    href="/docs/charter-council/BOCC-24-25-Terms.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Member Term Lengths (opens PDF in new tab)"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Member Term Lengths
+                  </a>
+                  <a
+                    href="/docs/charter-council/BOCC-BYLAWS-Updated-04.21.20.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Council Bylaws (opens PDF in new tab)"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Council Bylaws
+                  </a>
+                  <a
+                    href="/docs/charter-council/Board-Policy_-8270-Conflict-of-Interest-Code.docx-2.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Conflict of Interest Policy (opens PDF in new tab)"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Conflict of Interest Policy
+                  </a>
+                  <a
+                    href="/docs/policies/BP-1312.3-Uniform-Complaint.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Uniform Complaint Form (opens PDF in new tab)"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Uniform Complaint Form
+                  </a>
+                  <Link
+                    to="/about/reports-policies"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Board Policies
+                  </Link>
+                  <a
+                    href="/docs/charter-council/Charter-Council-Application-4.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Council Application (opens PDF in new tab)"
+                    className="flex items-center gap-2 text-sm text-gray-600 hover:text-oak-blue transition-colors py-1"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Council Application
+                  </a>
                 </div>
               </div>
             </div>
@@ -225,7 +275,10 @@ export default function CharterCouncilPage() {
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <a
-              href="/community/charter-council"
+              href="/docs/charter-council/Charter-Council-Application-4.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Download Application (opens PDF in new tab)"
               className="inline-flex items-center justify-center gap-2 bg-oak-blue hover:bg-oak-blue-dark text-white font-semibold px-8 py-3.5 rounded-xl transition-all shadow-md hover:shadow-lg"
             >
               <Download className="w-4 h-4" />
