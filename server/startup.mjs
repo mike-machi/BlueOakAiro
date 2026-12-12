@@ -53,6 +53,7 @@ import { migrate as defaultMigrate } from './mysql/migrate.mjs';
 import { createMysqlPool } from './mysql/connection.mjs';
 import { createIfMissing as defaultCreateIfMissing } from './mysql/auth-repository.mjs';
 import { validatePasswordStrength, hashPassword } from './password.mjs';
+import { runPreflight } from './preflight.mjs';
 
 // ---------------------------------------------------------------------------
 // Internal validators
@@ -135,6 +136,13 @@ export async function runStartupTasks({
       throw new Error('TEMP_ADMIN_SETUP_CONFIRM_SHARED_DATABASE must be "true" or "false".');
     }
 
+    if (
+      env.MYSQL_PREFLIGHT_ON_START !== undefined &&
+      !['true', 'false'].includes(env.MYSQL_PREFLIGHT_ON_START)
+    ) {
+      throw new Error('MYSQL_PREFLIGHT_ON_START must be "true" or "false".');
+    }
+
     // Single-flag partial enable is a configuration error.
     if (
       env.TEMP_ADMIN_SETUP_ON_START === 'true' &&
@@ -150,6 +158,13 @@ export async function runStartupTasks({
     const doSetup =
       env.TEMP_ADMIN_SETUP_ON_START === 'true' &&
       env.TEMP_ADMIN_SETUP_CONFIRM_SHARED_DATABASE === 'true';
+    const doPreflight = env.MYSQL_PREFLIGHT_ON_START === 'true';
+
+    // Preflight runs before the fast-exit gate so it can operate even when
+    // neither write flag is set. It owns its own pool and closes it internally.
+    if (doPreflight) {
+      await runPreflight({ env, poolFactory, logger });
+    }
 
     // Fast exit — no pool is created, no database is contacted.
     // The outer finally still runs and cleans up (no-op when nothing was set).
