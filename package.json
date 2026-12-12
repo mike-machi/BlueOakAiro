@@ -13,7 +13,7 @@
     "test:hosting": "node --test scripts/hosting.test.mjs",
     "test:mysql": "node --test tests/mysql-*.test.mjs",
     "test:admin": "node scripts/test-admin.mjs",
-    "test": "npm run test:authorization && npm run test:mysql && npm run test:hosting && npm run test:admin && npm run test:testimonials",
+    "test": "npm run test:authorization && npm run test:mysql && npm run test:hosting && npm run test:admin && npm run test:testimonials && npm run test:startup",
     "test:authorization": "node --test tests/admin-policy.test.mjs tests/admin-boundary.test.mjs",
     "test:testimonials": "node --test tests/testimonials.test.mjs",
     "test:startup": "node --test tests/startup.test.mjs",

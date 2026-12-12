@@ -1,26 +1,32 @@
 /**
  * Startup task runner for server.mjs.
  *
- * runStartupTasks({ env, pool, migrate, createIfMissing, logger })
+ * runStartupTasks({ env, pool, poolFactory, migrate, createIfMissing, logger })
  *
  * All dependencies are injected so this module is fully testable without a real database.
  * Default arguments wire the real implementations; tests supply fakes.
  *
  * Tasks:
- *   1. MYSQL_MIGRATE_ON_START=true  → run migration runner (existing migrate.mjs)
+ *   1. MYSQL_MIGRATE_ON_START=true  -> run migration runner (existing migrate.mjs)
  *   2. TEMP_ADMIN_SETUP_ON_START=true AND TEMP_ADMIN_SETUP_CONFIRM_SHARED_DATABASE=true
- *      → validate all required env vars, hash password, call createIfMissing
+ *      -> validate all required env vars, hash password, call createIfMissing
  *
  * Safety rules enforced here:
  *   - Both TEMP_ADMIN_SETUP flags must be exactly "true" to attempt account creation.
  *   - ADMIN_AUTH_MODE must be exactly "password".
- *   - TEMP_ADMIN_EMAIL must be a plausible email (contains @, no whitespace, ≤254 chars).
+ *   - TEMP_ADMIN_EMAIL must be a plausible email (contains @, no whitespace, <=254 chars).
  *   - APP_ORIGIN must be an exact HTTPS origin (no credentials, path, query, fragment).
  *   - TEMP_ADMIN_PASSWORD must pass validatePasswordStrength.
- *   - Password reference is cleared (set to empty string) after hashing, before any await
- *     that could be interrupted. This does not remove the platform-managed secret value.
- *   - Passwords and hashes are never logged.
- *   - Raw database errors are never logged; only a safe summary is emitted.
+ *   - Password reference is cleared (set to empty string) after hashing, before any
+ *     await that could be interrupted. The platform-managed secret value is not removed.
+ *   - process.env.TEMP_ADMIN_PASSWORD is deleted from this process's env copy after
+ *     hashing so it does not persist in memory longer than necessary. This does not
+ *     remove the value from the platform secret store.
+ *   - Passwords and hashes are never logged or included in thrown error messages.
+ *   - All log messages use fixed strings; no SQL, driver diagnostics, credentials,
+ *     hashes, or account identifiers are ever passed to the logger.
+ *   - Pool construction is deferred behind poolFactory so disabled-default tests
+ *     can prove no pool is ever created when both flags are absent.
  */
 
 import { migrate as defaultMigrate } from './mysql/migrate.mjs';
@@ -38,12 +44,11 @@ function validateAppOrigin(value) {
   if (u.pathname !== '/') return 'APP_ORIGIN must not contain a path.';
   if (u.search) return 'APP_ORIGIN must not contain a query string.';
   if (u.hash) return 'APP_ORIGIN must not contain a fragment.';
-  // Reconstructed origin must equal the input exactly (no trailing slash beyond root).
-  if (u.origin !== value) return `APP_ORIGIN must be exactly "${u.origin}".`;
+  if (u.origin !== value) return 'APP_ORIGIN must be exactly "' + u.origin + '".';
   return null;
 }
 
-/** Validate TEMP_ADMIN_EMAIL: plausible email, no whitespace, ≤254 chars. */
+/** Validate TEMP_ADMIN_EMAIL: plausible email, no whitespace, <=254 chars. */
 function validateEmail(value) {
   if (typeof value !== 'string' || !value.length) return 'TEMP_ADMIN_EMAIL is required.';
   if (value.length > 254) return 'TEMP_ADMIN_EMAIL must not exceed 254 characters.';
@@ -55,16 +60,18 @@ function validateEmail(value) {
 /**
  * Run all startup tasks.
  *
- * @param {object} opts
+ * @param {object}   [opts]
  * @param {object}   [opts.env]              - Environment variables (default: process.env)
- * @param {object}   [opts.pool]             - Injected MySQL pool (default: created from env)
+ * @param {object}   [opts.pool]             - Injected MySQL pool (skips poolFactory)
+ * @param {Function} [opts.poolFactory]      - fn(env) -> pool (default: createMysqlPool)
  * @param {Function} [opts.migrate]          - Migration runner fn(pool) (default: real migrate)
- * @param {Function} [opts.createIfMissing]  - Auth repo fn({pool,email,passwordHash}) (default: real)
+ * @param {Function} [opts.createIfMissing]  - Auth repo fn({pool,email,passwordHash})
  * @param {object}   [opts.logger]           - Logger with .info/.warn/.error (default: console)
  */
 export async function runStartupTasks({
   env = process.env,
   pool: injectedPool,
+  poolFactory = createMysqlPool,
   migrate = defaultMigrate,
   createIfMissing = defaultCreateIfMissing,
   logger = console,
@@ -94,7 +101,7 @@ export async function runStartupTasks({
     throw new Error('TEMP_ADMIN_SETUP_CONFIRM_SHARED_DATABASE must be "true" or "false".');
   }
 
-  // If setup is requested but only one flag is set, give a clear error.
+  // Single-flag partial enable is a configuration error.
   if (
     env.TEMP_ADMIN_SETUP_ON_START === 'true' &&
     env.TEMP_ADMIN_SETUP_CONFIRM_SHARED_DATABASE !== 'true'
@@ -105,10 +112,8 @@ export async function runStartupTasks({
     );
   }
 
-  if (!doMigrate && !doSetup) {
-    // Nothing to do — no pool is created, no database is contacted.
-    return;
-  }
+  // Fast exit — no pool is created, no database is contacted.
+  if (!doMigrate && !doSetup) return;
 
   // --- Validate setup env vars before opening any connection ---
   let email, passwordHash;
@@ -121,53 +126,56 @@ export async function runStartupTasks({
     email = env.TEMP_ADMIN_EMAIL;
 
     const originErr = validateAppOrigin(env.APP_ORIGIN);
-    if (originErr) throw new Error(`APP_ORIGIN validation failed: ${originErr}`);
+    if (originErr) throw new Error('APP_ORIGIN validation failed: ' + originErr);
 
     const pwErr = validatePasswordStrength(env.TEMP_ADMIN_PASSWORD);
-    if (pwErr) throw new Error(`TEMP_ADMIN_PASSWORD: ${pwErr}`);
+    if (pwErr) throw new Error('TEMP_ADMIN_PASSWORD: ' + pwErr);
 
-    // Hash immediately; clear the plaintext reference before any await that could be interrupted.
-    const plaintext = env.TEMP_ADMIN_PASSWORD;
-    passwordHash = await hashPassword(plaintext);
-    // Clear local reference. Does not remove the platform-managed secret value.
-    void (plaintext.length); // reference used; JS engines may still hold the string in memory
+    // Hash immediately; clear local reference before any further await.
+    // Also delete from this process's env copy — does not affect the platform secret store.
+    passwordHash = await hashPassword(env.TEMP_ADMIN_PASSWORD);
+    try { delete env.TEMP_ADMIN_PASSWORD; } catch { /* env may be frozen in tests */ }
   }
 
   // --- Open pool (lazy, only when at least one task runs) ---
-  const pool = injectedPool ?? createMysqlPool(env);
-  let poolOwned = !injectedPool;
+  // poolFactory is injected so tests can prove it is never called when both flags are absent.
+  const pool = injectedPool ?? poolFactory(env);
+  const poolOwned = !injectedPool;
+
   try {
     if (doMigrate) {
       logger.info('[startup] Running database migrations.');
       try {
         await migrate(pool);
         logger.info('[startup] Migrations complete.');
-      } catch (err) {
-        // Never log raw database errors.
-        logger.error(`[startup] Migration failed: ${err.message ?? 'unknown error'}`);
-        throw new Error('Database migration failed. See previous log line for details.');
+      } catch {
+        // Fixed message — no SQL, driver text, or connection details.
+        logger.error('[startup] Migration failed.');
+        throw new Error('Database migration failed. Check server logs for details.');
       }
     }
 
     if (doSetup) {
-      logger.info(`[startup] Creating administrator account for ${email} if none exists.`);
+      logger.info('[startup] Creating administrator account if none exists.');
       let result;
       try {
         result = await createIfMissing({ pool, email, passwordHash });
-      } catch (err) {
-        logger.error(`[startup] Administrator setup failed: ${err.message ?? 'unknown error'}`);
-        throw new Error('Administrator setup failed. See previous log line for details.');
+      } catch {
+        // Fixed message — no account identifiers, hashes, or driver text.
+        logger.error('[startup] Administrator account setup failed.');
+        throw new Error('Administrator setup failed. Check server logs for details.');
       } finally {
         // Clear hash reference regardless of outcome.
         passwordHash = '';
       }
       if (result.created) {
-        logger.info(`[startup] Administrator account created for ${email}.`);
+        logger.info('[startup] Administrator account created.');
       } else {
-        logger.info(`[startup] Administrator account already exists for ${email}. No changes made.`);
+        logger.info('[startup] Administrator account already exists. No changes made.');
       }
     }
   } finally {
+    // Best-effort pool cleanup covering all exits (normal, thrown, and future additions).
     if (poolOwned) await pool.end().catch(() => {});
   }
 }
