@@ -16,20 +16,29 @@
  * Current (default) parameters — OWASP interactive login recommendation:
  *   N=32768 (2^15), r=8, p=3, keylen=64, saltlen=32, maxmem=128 MiB
  *
- *   Memory formula: 128 * N * r * p = 128 * 32768 * 8 * 3 = 100,663,296 bytes (~96 MiB).
- *   Node's scrypt enforces maxmem > required (strict greater-than), so maxmem must
- *   exceed 96 MiB. We use 128 MiB (134,217,728 bytes) for headroom.
+ *   Memory cost:
+ *   Node's documentation describes the approximate memory requirement as
+ *   128 * N * r bytes, with additional overhead. The p parameter controls
+ *   parallelism and adds further memory cost beyond that base figure. The
+ *   exact threshold enforced by Node's scrypt implementation is
+ *   implementation-defined and may exceed the 128*N*r formula. Passing an
+ *   explicit maxmem well above any reasonable estimate avoids relying on the
+ *   default (which is too small for N=32768) and avoids sensitivity to the
+ *   exact threshold value.
  *
- *   Root cause of the previous ERR_CRYPTO_INVALID_SCRYPT_PARAMS error:
- *   Node's default maxmem is exactly 32 MiB. N=32768 r=8 p=1 requires exactly
- *   32 MiB. The check is strict greater-than, so equal fails by one byte.
- *   The fix is to pass an explicit maxmem, not to lower N. Confirmed by probe:
- *     N=32768 r=8 p=1 maxmem=32MiB  -> FAIL (ERR_CRYPTO_INVALID_SCRYPT_PARAMS)
- *     N=32768 r=8 p=1 maxmem=33MiB  -> PASS
- *     N=32768 r=8 p=3 maxmem=64MiB  -> PASS
- *     N=32768 r=8 p=3 maxmem=128MiB -> PASS (current setting)
- *   The previous N=16384 r=8 p=1 setting was a silent weakening; it is retained
- *   in the allowlist only so any hashes already produced with it remain verifiable.
+ *   We use maxmem=128 MiB (134,217,728 bytes). This provides substantial
+ *   headroom above the approximate 128*N*r*p figure of ~96 MiB and above
+ *   the 128*N*r base of ~32 MiB. The parameters N, r, p, and keylen are
+ *   not weakened; only the explicit maxmem is set to avoid the default.
+ *
+ *   Background: Node's default maxmem is 32 MiB. For N=32768 r=8 the
+ *   approximate base memory is also ~32 MiB, and the implementation's
+ *   threshold check rejects that combination with the default maxmem.
+ *   The fix is to pass an explicit maxmem, not to lower N.
+ *
+ *   The previous N=16384 r=8 p=1 setting was a silent weakening; it is
+ *   retained in the allowlist only so any hashes already produced with it
+ *   remain verifiable. Do not use it for new hashes.
  */
 import { scrypt, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';

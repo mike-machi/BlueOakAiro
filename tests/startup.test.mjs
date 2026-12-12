@@ -803,3 +803,449 @@ test('createIfMissing: missing passwordHash throws before DB work', async () => 
   );
   assert.ok(!conn.log.txStarted, 'must not start transaction on validation failure');
 });
+
+// ---------------------------------------------------------------------------
+// NEW: Cleanup and sanitization — six gap scenarios + successful setup
+//
+// These tests verify observable side-effects only:
+//   - TEMP_ADMIN_PASSWORD deleted from the supplied env object
+//   - poolFactory call count
+//   - pool.end() call count (pool ownership and closure)
+//   - captured log lines and thrown error messages contain no sensitive markers
+//
+// No test claims to prove secure memory erasure of JavaScript strings.
+// No test contacts a real database.
+// ---------------------------------------------------------------------------
+
+// Helper: build a fake pool whose factory records calls and whose pool records end() calls.
+// Distinct from the existing fakePool() — this one exposes the factory separately so tests
+// can supply it as poolFactory while also inspecting whether end() was called.
+function trackingPool({ failFactory = false, failMigrate = false, failCreate = false } = {}) {
+  const calls = { factory: 0, ended: 0, migrate: 0, create: 0 };
+  const pool = { async end() { calls.ended++; } };
+  return {
+    calls,
+    pool,
+    poolFactory(env) {
+      calls.factory++;
+      if (failFactory) throw new Error('forced poolFactory failure');
+      return pool;
+    },
+    migrate: async (_pool) => {
+      calls.migrate++;
+      if (failMigrate) throw new Error('forced migration failure');
+    },
+    createIfMissing: async ({ email, passwordHash }) => {
+      calls.create++;
+      if (failCreate) throw new Error('forced create failure');
+      return { created: true };
+    },
+  };
+}
+
+// --- Scenario A: disabled defaults with TEMP_ADMIN_PASSWORD present ---
+
+test('cleanup/disabled: TEMP_ADMIN_PASSWORD deleted from env even when all flags absent', async () => {
+  const env = { TEMP_ADMIN_PASSWORD: 'Correct-Horse-Battery-Staple1!' };
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted from env');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called');
+});
+
+test('cleanup/disabled: TEMP_ADMIN_PASSWORD deleted when only MIGRATE flag is true', async () => {
+  const env = {
+    MYSQL_MIGRATE_ON_START: 'true',
+    TEMP_ADMIN_PASSWORD: 'Correct-Horse-Battery-Staple1!',
+  };
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    pool: t.pool, // injected — not owned
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted from env');
+  assert.equal(t.calls.ended, 0, 'injected pool must not be closed');
+});
+
+test('cleanup/disabled: frozen env object does not mask the return value', async () => {
+  // Object.freeze simulates an env that cannot be mutated (common in some test setups).
+  // The delete silently fails (non-strict) or throws (strict); either way the primary
+  // outcome must not be masked. runStartupTasks must return normally.
+  const env = Object.freeze({ TEMP_ADMIN_PASSWORD: 'Correct-Horse-Battery-Staple1!' });
+  const t = trackingPool();
+  // Must not throw.
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  // The frozen env still has the key — that is expected and documented.
+  assert.equal(t.calls.factory, 0);
+});
+
+// --- Scenario B: invalid configuration — cleanup on validation throws ---
+
+test('cleanup/invalid-config: TEMP_ADMIN_PASSWORD deleted on flag-format validation throw', async () => {
+  const env = {
+    MYSQL_MIGRATE_ON_START: 'yes', // invalid
+    TEMP_ADMIN_PASSWORD: 'Correct-Horse-Battery-Staple1!',
+  };
+  const t = trackingPool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /MYSQL_MIGRATE_ON_START must be/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even on validation throw');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called');
+});
+
+test('cleanup/invalid-config: TEMP_ADMIN_PASSWORD deleted on setup-env validation throw', async () => {
+  const env = validSetupEnv({ ADMIN_AUTH_MODE: 'oauth' }); // triggers controlled throw
+  const t = trackingPool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /ADMIN_AUTH_MODE must be "password"/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even on setup-env throw');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called');
+});
+
+test('cleanup/invalid-config: thrown validation error message contains no sensitive markers', async () => {
+  const env = validSetupEnv({ TEMP_ADMIN_EMAIL: 'notanemail' });
+  const t = trackingPool();
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    // Controlled validation messages are preserved; they must not contain runtime secrets.
+    assert.ok(!err.message.includes('Correct-Horse'), 'error must not contain plaintext password');
+    assert.ok(!err.message.includes('scrypt$'), 'error must not contain hash');
+  }
+});
+
+// --- Scenario C: hashing failure ---
+
+test('cleanup/hash-failure: TEMP_ADMIN_PASSWORD deleted when hashFn throws', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool();
+  const failingHash = async () => { throw new Error('forced hash failure'); };
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      hashFn: failingHash,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /Password hashing failed/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even when hashFn throws');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called when hashing fails before pool construction');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called');
+});
+
+test('cleanup/hash-failure: thrown error is fixed sanitized message, not original', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool();
+  const failingHash = async () => {
+    throw new Error('ERR_CRYPTO_INVALID_SCRYPT_PARAMS: internal detail with scrypt$secret');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      hashFn: failingHash,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assert.match(err.message, /Password hashing failed/);
+    assert.ok(!err.message.includes('ERR_CRYPTO'), 'original error must not appear in thrown message');
+    assert.ok(!err.message.includes('scrypt$secret'), 'original error detail must not appear');
+    assert.ok(err.cause === undefined, 'original error must not be attached as cause');
+  }
+});
+
+test('cleanup/hash-failure: log contains no sensitive markers when hashFn throws', async () => {
+  const env = validSetupEnv();
+  const log = capturingLogger();
+  const t = trackingPool();
+  const failingHash = async () => { throw new Error('forced hash failure with scrypt$leak'); };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      hashFn: failingHash,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: log,
+    });
+  } catch { /* expected */ }
+  const allLines = [...log.lines.info, ...log.lines.warn, ...log.lines.error];
+  for (const line of allLines) {
+    assertNoSensitiveMarkers(line, 'log line (hash failure)');
+  }
+});
+
+// --- Scenario D: poolFactory failure ---
+
+test('cleanup/pool-factory-failure: TEMP_ADMIN_PASSWORD deleted when poolFactory throws', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool({ failFactory: true });
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /Database connection setup failed/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even when poolFactory throws');
+  assert.equal(t.calls.factory, 1, 'poolFactory must have been called once');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called — no pool was successfully constructed');
+});
+
+test('cleanup/pool-factory-failure: thrown error is fixed sanitized message, not original', async () => {
+  const env = validSetupEnv();
+  const failingFactory = () => {
+    throw new Error('ER_ACCESS_DENIED_ERROR: Access denied for user with errno 1045 sqlMessage detail');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: failingFactory,
+      migrate: async () => {},
+      createIfMissing: async () => ({ created: true }),
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assert.match(err.message, /Database connection setup failed/);
+    assert.ok(!err.message.includes('ER_ACCESS_DENIED'), 'original error must not appear');
+    assert.ok(!err.message.includes('errno'), 'driver field must not appear');
+    assert.ok(err.cause === undefined, 'original error must not be attached as cause');
+  }
+});
+
+// --- Scenario E: migration failure ---
+
+test('cleanup/migration-failure: TEMP_ADMIN_PASSWORD deleted when migrate throws', async () => {
+  const env = validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' });
+  const t = trackingPool({ failMigrate: true });
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /migration failed/i,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even when migrate throws');
+  assert.equal(t.calls.factory, 1, 'poolFactory must have been called once');
+  assert.equal(t.calls.ended, 1, 'owned pool must be closed even when migrate throws');
+});
+
+test('cleanup/migration-failure: thrown error is fixed sanitized message, not original', async () => {
+  const env = validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' });
+  const failingMigrate = async () => {
+    throw new Error('ER_TABLE_EXISTS_ERROR: Table already exists sqlMessage errno 1050');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: () => ({ async end() {} }),
+      migrate: failingMigrate,
+      createIfMissing: async () => ({ created: true }),
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assert.match(err.message, /migration failed/i);
+    assert.ok(!err.message.includes('ER_TABLE_EXISTS'), 'original error must not appear');
+    assert.ok(!err.message.includes('errno'), 'driver field must not appear');
+    assert.ok(err.cause === undefined, 'original error must not be attached as cause');
+  }
+});
+
+test('cleanup/migration-failure: createIfMissing not called when migrate throws', async () => {
+  const env = validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' });
+  const t = trackingPool({ failMigrate: true });
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    });
+  } catch { /* expected */ }
+  assert.equal(t.calls.create, 0, 'createIfMissing must not be called after migration failure');
+});
+
+// --- Scenario F: account-creation failure ---
+
+test('cleanup/create-failure: TEMP_ADMIN_PASSWORD deleted when createIfMissing throws', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool({ failCreate: true });
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /Administrator setup failed/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even when createIfMissing throws');
+  assert.equal(t.calls.factory, 1, 'poolFactory must have been called once');
+  assert.equal(t.calls.ended, 1, 'owned pool must be closed even when createIfMissing throws');
+});
+
+test('cleanup/create-failure: thrown error is fixed sanitized message, not original', async () => {
+  const env = validSetupEnv();
+  const failingCreate = async () => {
+    throw new Error('ER_DUP_ENTRY: Duplicate entry for key errno 1062 sqlMessage admin@school.example');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: () => ({ async end() {} }),
+      migrate: async () => {},
+      createIfMissing: failingCreate,
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assert.match(err.message, /Administrator setup failed/);
+    assert.ok(!err.message.includes('ER_DUP_ENTRY'), 'original error must not appear');
+    assert.ok(!err.message.includes('errno'), 'driver field must not appear');
+    assert.ok(!err.message.includes('admin@'), 'email must not appear in thrown message');
+    assert.ok(err.cause === undefined, 'original error must not be attached as cause');
+  }
+});
+
+test('cleanup/create-failure: log contains no sensitive markers when createIfMissing throws', async () => {
+  const env = validSetupEnv();
+  const log = capturingLogger();
+  const failingCreate = async () => {
+    throw new Error('forced create failure with scrypt$leak and admin@school.example');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: () => ({ async end() {} }),
+      migrate: async () => {},
+      createIfMissing: failingCreate,
+      logger: log,
+    });
+  } catch { /* expected */ }
+  const allLines = [...log.lines.info, ...log.lines.warn, ...log.lines.error];
+  for (const line of allLines) {
+    assertNoSensitiveMarkers(line, 'log line (create failure)');
+  }
+});
+
+// --- Scenario G: successful setup ---
+
+test('cleanup/success: TEMP_ADMIN_PASSWORD deleted on successful setup', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted on success');
+  assert.equal(t.calls.factory, 1, 'poolFactory must be called exactly once');
+  assert.equal(t.calls.ended, 1, 'owned pool must be closed on success');
+  assert.equal(t.calls.create, 1, 'createIfMissing must be called exactly once');
+});
+
+test('cleanup/success: injected pool is never closed', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    pool: t.pool, // injected — not owned
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.equal(t.calls.ended, 0, 'injected pool must never be closed by runStartupTasks');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called when pool is injected');
+});
+
+test('cleanup/success: poolFactory called exactly once even when both tasks run', async () => {
+  const env = validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' });
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.equal(t.calls.factory, 1, 'poolFactory must be called exactly once');
+  assert.equal(t.calls.migrate, 1, 'migrate must be called exactly once');
+  assert.equal(t.calls.create, 1, 'createIfMissing must be called exactly once');
+  assert.equal(t.calls.ended, 1, 'pool must be closed exactly once');
+});
+
+test('cleanup/success: log contains no sensitive markers on successful setup', async () => {
+  const env = validSetupEnv();
+  const log = capturingLogger();
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: log,
+  });
+  const allLines = [...log.lines.info, ...log.lines.warn, ...log.lines.error];
+  for (const line of allLines) {
+    assertNoSensitiveMarkers(line, 'log line (success)');
+  }
+});
