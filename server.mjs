@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { pipeline } from "node:stream/promises";
 import { readPort } from "./scripts/port.mjs";
 import { createContentApi } from "./server/content-api.mjs";
-import { authorizeAdmin } from "./server/auth-adapter.mjs";
+import { authService, authorizeAdmin } from "./server/auth-adapter.mjs";
+import { createAuthRoutes } from "./server/auth-routes.mjs";
 import { runStartupTasks } from "./server/startup.mjs";
 
 const defaultRoot = fileURLToPath(new URL("./dist/", import.meta.url));
@@ -40,7 +41,11 @@ const mime = {
 const inside = (root, path) => path === root || path.startsWith(root + sep);
 
 /** Serve only the built app, never source files, environment files, or uploads. */
-export async function createAppServer({ root = defaultRoot, contentApi = createContentApi({ authorize: authorizeAdmin }) } = {}) {
+export async function createAppServer({
+  root = defaultRoot,
+  contentApi = createContentApi({ authorize: authorizeAdmin }),
+  authRoutes = authService ? createAuthRoutes({ authService }) : null,
+} = {}) {
   root = await realpath(root);
   await stat(resolve(root, "index.html")); // Fail fast when npm run build was skipped.
   const server = createServer(async (req, res) => {
@@ -63,6 +68,7 @@ export async function createAppServer({ root = defaultRoot, contentApi = createC
       }
       if (pathname.includes("\0") || pathname.includes("\\"))
         return finish(400, "Invalid path");
+      if (authRoutes && await authRoutes(req, res, pathname)) return;
       if (await contentApi(req, res, pathname)) return;
       if (req.method !== "GET" && req.method !== "HEAD")
         return finish(405, "Method not allowed", { Allow: "GET, HEAD" });
@@ -170,7 +176,10 @@ if (
     );
     for (const signal of ["SIGTERM", "SIGINT"])
       process.on(signal, () => {
-        server.close(() => process.exit(0));
+        server.close(() => {
+          if (authService) authService.close().catch(() => {}).finally(() => process.exit(0));
+          else process.exit(0);
+        });
         setTimeout(() => process.exit(1), 10000).unref();
       });
   } catch (error) {

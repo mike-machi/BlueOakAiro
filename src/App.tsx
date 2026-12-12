@@ -29,6 +29,8 @@ import DonatePage from "./pages/DonatePage";
 import ArchivedMeetingsPage from "./pages/ArchivedMeetingsPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import AdminLayout from "./admin/AdminLayout";
+import AdminAuthGuard from "./admin/components/AdminAuthGuard";
+import LoginPage from "./admin/pages/LoginPage";
 import DashboardPage from "./admin/pages/DashboardPage";
 import StaffManagerPage from "./admin/pages/StaffManagerPage";
 import AnnouncementsManagerPage from "./admin/pages/AnnouncementsManagerPage";
@@ -83,11 +85,14 @@ export default function App() {
           <Route path="*" element={<PlaceholderPage />} />
         </Route>
         {/* Admin CMS (not wrapped in the public Layout) */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="staff" element={<StaffManagerPage />} />
-          <Route path="announcements" element={<AnnouncementsManagerPage />} />
-          <Route path="meetings" element={<MeetingsManagerPage />} />
+        <Route path="/admin/login" element={<LoginPage />} />
+        <Route path="/admin" element={<AdminAuthGuard />}>
+          <Route element={<AdminLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="staff" element={<StaffManagerPage />} />
+            <Route path="announcements" element={<AnnouncementsManagerPage />} />
+            <Route path="meetings" element={<MeetingsManagerPage />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

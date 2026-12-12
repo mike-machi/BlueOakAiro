@@ -1,5 +1,5 @@
-import { Component, Suspense, useState, type ReactNode } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Component, Suspense, useState, useEffect, type ReactNode } from "react";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Users,
   Megaphone,
@@ -11,9 +11,12 @@ import {
   Moon,
   Sun,
   Unplug,
+  LogOut,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { PreviewProvider, usePreview } from "../data/PreviewProvider";
+import { getSession, logout } from "../../lib/content-api";
 import "../admin.css";
 const navigation = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
@@ -56,6 +59,22 @@ class AdminBoundary extends Component<
 function Shell() {
   const { dirty, exportPreview, warnings, recovery } = usePreview();
   const [dark, setDark] = useState(false);
+  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    getSession().then((s) => {
+      if (s.authenticated && s.email) setSessionEmail(s.email);
+    });
+  }, []);
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    await logout();
+    navigate("/admin/login", { replace: true });
+  }
   return (
     <div className="admin-shell" data-theme={dark ? "dark" : "light"}>
       <aside className="admin-sidebar">
@@ -80,20 +99,44 @@ function Shell() {
           ))}
         </nav>
         <div className="admin-sidebar-bottom">
-          <span className="admin-badge">
-            <Unplug size={14} /> &nbsp; Services disconnected
-          </span>
-          <p className="admin-help">
-            MySQL integration prepared. Authentication and file uploads remain locked.
-          </p>
+          {sessionEmail ? (
+            <>
+              <span className="admin-badge admin-badge--connected">
+                <CheckCircle2 size={14} /> &nbsp; Signed in
+              </span>
+              <p className="admin-help" style={{ wordBreak: "break-all" }}>{sessionEmail}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                style={{ width: "100%" }}
+              >
+                <LogOut size={14} />
+                {signingOut ? "Signing out…" : "Sign out"}
+              </Button>
+            </>
+          ) : (
+            <>
+              <span className="admin-badge">
+                <Unplug size={14} /> &nbsp; Services disconnected
+              </span>
+              <p className="admin-help">
+                MySQL integration prepared. Authentication and file uploads remain locked.
+              </p>
+            </>
+          )}
         </div>
       </aside>
       <main className="admin-main">
         <div className="admin-topbar">
           <div>
             <p className="admin-connection">
-              <Unplug size={15} />
-              Preview mode — changes are not published
+              {sessionEmail ? (
+                <><CheckCircle2 size={15} /> Database session active</>
+              ) : (
+                <><Unplug size={15} /> Preview mode — changes are not published</>
+              )}
             </p>
             <p className="admin-help">
               {dirty

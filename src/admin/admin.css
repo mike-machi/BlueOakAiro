@@ -201,6 +201,15 @@
 .admin-banner strong {
   color: var(--a-accent);
 }
+.admin-banner--error {
+  background: #fdf2f2;
+  border-color: #f5c6c6;
+  color: var(--a-danger);
+}
+.admin-shell[data-theme="dark"] .admin-banner--error {
+  background: #2d1a1a;
+  border-color: #6b2c2c;
+}
 .admin-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -344,6 +353,14 @@
   display: inline-flex;
   white-space: nowrap;
   font-weight: 600;
+}
+.admin-badge--connected {
+  background: #e6f4ec;
+  color: #2a7a4b;
+}
+.admin-shell[data-theme="dark"] .admin-badge--connected {
+  background: #1a3a28;
+  color: #6ee7a0;
 }
 .admin-badge-muted {
   background: var(--a-subtle);

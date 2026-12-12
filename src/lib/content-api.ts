@@ -15,6 +15,12 @@ export interface PublicContentData {
   })[];
 }
 export interface ContentStatus { source: "bundled" | "mysql"; authentication_configured: boolean; uploads_enabled: false }
+
+export interface SessionStatus {
+  authenticated: boolean;
+  email?: string;
+}
+
 export class ContentApiError extends Error {
   constructor(public code: string, message: string, public status: number) { super(message); }
 }
@@ -42,4 +48,82 @@ export async function readContentStatus() {
 export function assertContentData<T extends ContentData | PublicContentData>(value: T): T {
   if (!value || !["categories", "staff", "announcements", "committees", "meetings"].every(key => Array.isArray(value[key as keyof ContentData]))) throw new Error("The content service returned an invalid snapshot.");
   return value;
+}
+
+// ---------------------------------------------------------------------------
+// Auth client helpers
+// All auth requests include X-Requested-With to satisfy the server CSRF check.
+// credentials: "same-origin" ensures the session cookie is sent automatically.
+// ---------------------------------------------------------------------------
+
+const AUTH_HEADERS = {
+  "Accept": "application/json",
+  "X-Requested-With": "XMLHttpRequest",
+};
+
+const AUTH_WRITE_HEADERS = {
+  ...AUTH_HEADERS,
+  "Content-Type": "application/json",
+};
+
+/**
+ * getSession()
+ * Returns the current session status without extending the idle timeout.
+ * Never throws; returns { authenticated: false } on any error.
+ */
+export async function getSession(): Promise<SessionStatus> {
+  try {
+    const response = await fetch("/api/auth/me", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: AUTH_HEADERS,
+    });
+    if (!response.ok) return { authenticated: false };
+    const data = await response.json() as SessionStatus;
+    return typeof data.authenticated === "boolean" ? data : { authenticated: false };
+  } catch {
+    return { authenticated: false };
+  }
+}
+
+/**
+ * login(email, password)
+ * Returns { ok: true } on success.
+ * Throws ContentApiError on failure (code: INVALID_CREDENTIALS, RATE_LIMITED, etc.).
+ */
+export async function login(email: string, password: string): Promise<{ ok: true }> {
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: AUTH_WRITE_HEADERS,
+    body: JSON.stringify({ email, password }),
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    throw new ContentApiError(
+      result.error?.code || "LOGIN_FAILED",
+      result.error?.message || "Login failed.",
+      response.status,
+    );
+  }
+  return { ok: true };
+}
+
+/**
+ * logout()
+ * Invalidates the session server-side and clears the cookie.
+ * Never throws; swallows network errors.
+ */
+export async function logout(): Promise<void> {
+  try {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: AUTH_WRITE_HEADERS,
+      body: JSON.stringify({}),
+    });
+  } catch { /* swallow */ }
 }
