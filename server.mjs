@@ -7,8 +7,7 @@ import { pipeline } from "node:stream/promises";
 import { readPort } from "./scripts/port.mjs";
 import { createContentApi } from "./server/content-api.mjs";
 import { authorizeAdmin } from "./server/auth-adapter.mjs";
-import { createMysqlRepository } from "./server/mysql/repository.mjs";
-import { migrate } from "./server/mysql/migrate.mjs";
+import { runStartupTasks } from "./server/startup.mjs";
 
 const defaultRoot = fileURLToPath(new URL("./dist/", import.meta.url));
 const mime = {
@@ -160,13 +159,7 @@ if (
 ) {
   try {
     const port = readPort(3000);
-    if (![undefined, "false", "true"].includes(process.env.MYSQL_MIGRATE_ON_START))
-      throw new Error("MYSQL_MIGRATE_ON_START must be true or false.");
-    if (process.env.MYSQL_MIGRATE_ON_START === "true") {
-      const repository = createMysqlRepository();
-      try { await migrate(repository.getPool()); }
-      finally { await repository.close(); }
-    }
+    await runStartupTasks();
     const server = await createAppServer();
     server.on("error", (error) => {
       console.error(`Server failed: ${error.message}`);
