@@ -51,10 +51,10 @@ export function validateRecord(kind, r) {
     return {id:identifier(r.id),name:str(r.name,'name'),abbreviation,schedule:str(r.schedule,'schedule',10000,true)};
   }
   if (kind === 'staff') {
-    object(r,[...common,'category_id','sort_order','name','title','bio','email','image','credentials','joinedYear','phoneExt']);
+    object(r,[...common,'category_id','sort_order','name','title','bio','email','image','imageAlt','credentials','joinedYear','phoneExt']);
     const email = str(r.email,'email',254,true);
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail('Invalid email.','email');
-    return {...base(r),category_id:identifier(r.category_id,'category_id'),sort_order:integer(r.sort_order,'sort_order'),name:str(r.name,'name'),title:str(r.title,'title'),bio:str(r.bio,'bio',30000,true),email,image:contentUrl(r.image || '','image'),credentials:str(r.credentials,'credentials',10000,true),...(r.joinedYear == null ? {} : {joinedYear:integer(r.joinedYear,'joinedYear',1900,2200)}),phoneExt:str(r.phoneExt,'phoneExt',32,true)};
+    return {...base(r),category_id:identifier(r.category_id,'category_id'),sort_order:integer(r.sort_order,'sort_order'),name:str(r.name,'name'),title:str(r.title,'title'),bio:str(r.bio,'bio',30000,true),email,image:contentUrl(r.image || '','image'),...(r.imageAlt === undefined ? {} : {imageAlt:str(r.imageAlt,'imageAlt',300,true)}),credentials:str(r.credentials,'credentials',10000,true),...(r.joinedYear == null ? {} : {joinedYear:integer(r.joinedYear,'joinedYear',1900,2200)}),phoneExt:str(r.phoneExt,'phoneExt',32,true)};
   }
   if (kind === 'announcements') {
     object(r,[...common,'title','description','date','category','link','pinned']);

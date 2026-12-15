@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createMysqlPool } from './connection.mjs';
+import { createGovernanceRepository } from './governance-repository.mjs';
+import { managedPhotoId, photoUrl } from '../photos.mjs';
 import { ContentError, emptySnapshot, validateSnapshot, assertPublishable, markPublished, stamp } from '../content-model.mjs';
 const clone = value => structuredClone(value);
 const decode = value => typeof value === 'string' ? JSON.parse(value) : value;
@@ -9,6 +11,16 @@ const conflict = () => { throw new ContentError(409,'REVISION_CONFLICT','The dat
 export function createMysqlRepository(env = process.env, injectedPool) {
   let pool = injectedPool;
   const getPool = () => pool ||= createMysqlPool(env);
+  // Constructing the repository never acquires a connection or reads new tables.
+  const councilsEnabled = env.COUNCIL_MEMBERSHIP_ENABLED === 'true';
+  const photosEnabled = env.PHOTO_UPLOADS_ENABLED === 'true';
+  const requirePhotos = () => {
+    if (!photosEnabled) throw new ContentError(503, 'PHOTO_UPLOADS_DISABLED', 'Photo storage remains disabled until migrations, capacity and backup checks are approved.');
+  };
+  const councilMethods = Object.fromEntries(Object.entries(createGovernanceRepository(getPool)).map(([name, method]) => [name, async (...args) => {
+    if (!councilsEnabled) throw new ContentError(503, 'COUNCIL_MEMBERSHIP_DISABLED', 'Council membership remains disabled until its schema and activation checks are approved.');
+    return method(...args);
+  }]));
   async function state(connection, lock = false) {
     const [rows] = await connection.execute(`SELECT revision,draft_revision_id,published_revision_id,import_sha256 FROM content_state WHERE id=1${lock ? ' FOR UPDATE' : ''}`);
     if (!rows.length) throw new ContentError(503,'SCHEMA_NOT_READY','Apply the shipped MySQL migrations before using database content.');
@@ -101,6 +113,20 @@ export function createMysqlRepository(env = process.env, injectedPool) {
         if (existing.length) throw new ContentError(409,'IMPORT_NOT_EMPTY','Initial import requires empty content tables, not only an empty revision ledger.');
       }
       let next = await transform(clone(s.draft),clone(s.published));
+      // Ordinary legacy saves must never query photo_assets before its migration exists.
+      const selectedPhotos = new Set();
+      for (const record of next.staff) {
+        const id = managedPhotoId(record.image);
+        if (!id) continue;
+        if (!photosEnabled) {
+          const previous = s.draft.staff.find(old => old.id === record.id);
+          if (!previous || previous.image !== record.image) requirePhotos();
+        } else selectedPhotos.add(id);
+      }
+      for (const id of selectedPhotos) {
+        const [photos] = await c.execute('SELECT id FROM photo_assets WHERE id=?', [id]);
+        if (!photos.length) throw new ContentError(400, 'PHOTO_NOT_FOUND', 'A selected photo is missing. Upload it again before saving.');
+      }
       if (publish) { assertPublishable(next,env); next = markPublished(next); }
       const revision = Number(s.revision) + 1;
       // Link-review attestations change only immutable revision metadata, not relational file/content rows.
@@ -122,6 +148,35 @@ export function createMysqlRepository(env = process.env, injectedPool) {
   };
   return {
     getPool,
+    ...councilMethods,
+    /** Immutable assets live outside snapshots; uploading never changes workspace/publication pointers. */
+    async savePhoto(photo, { actorId }) {
+      requirePhotos();
+      if (!actorId || typeof actorId !== 'string' || actorId.length > 160) throw new ContentError(403, 'ACTOR_REQUIRED', 'A verified administrator identity is required.');
+      const c = await getPool().getConnection();
+      try {
+        await c.beginTransaction();
+        const s = await state(c, true);
+        const [limits] = await c.execute('SELECT @@max_allowed_packet AS max_packet');
+        const required = Buffer.byteLength(photo.data_url, 'utf8') * 2 + 65536;
+        if (!Number.isSafeInteger(Number(limits[0]?.max_packet)) || Number(limits[0].max_packet) < required) throw new ContentError(503, 'PHOTO_DATABASE_LIMIT', 'The database packet limit is too small for this photo. The site administrator must verify database capacity before uploads are enabled.');
+        const id = randomUUID();
+        await c.execute('INSERT INTO photo_assets (id,content_type,data_url,size_bytes,width,height,sha256,uploaded_by) VALUES (?,?,?,?,?,?,?,?)', [id, photo.content_type, photo.data_url, photo.size_bytes, photo.width, photo.height, photo.sha256, actorId]);
+        await c.execute('INSERT INTO activity_log (actor_id,action,entity_type,entity_id,revision,summary_json) VALUES (?,?,?,?,?,?)', [actorId, 'photo_upload', 'photo', id, Number(s.revision), JSON.stringify({size_bytes:photo.size_bytes,width:photo.width,height:photo.height})]);
+        await c.commit();
+        return {id, url:photoUrl(id), width:photo.width, height:photo.height, size_bytes:photo.size_bytes};
+      } catch (e) { await c.rollback().catch(()=>{}); throw e; }
+      finally { c.release(); }
+    },
+    async getPhoto(id) {
+      requirePhotos();
+      const c = await getPool().getConnection();
+      try {
+        const [rows] = await c.execute('SELECT content_type,data_url,size_bytes,width,height FROM photo_assets WHERE id=?', [id]);
+        if (!rows.length) throw new ContentError(404, 'PHOTO_NOT_FOUND', 'Photo not found.');
+        return rows[0];
+      } finally { c.release(); }
+    },
     readDraft:()=>readSnapshot(false),
     readPublic:()=>readSnapshot(true),
     saveDraft:(raw,{expectedRevision,actorId})=>write({expectedRevision,actorId,action:'save_draft',transform:old=>asDraft(validateSnapshot(raw,old))}),

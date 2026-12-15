@@ -1,23 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import { ContentError, collections, emptySnapshot, publicSnapshot, object, identifier } from './content-model.mjs';
 import { createMysqlRepository } from './mysql/repository.mjs';
+import { normalizePhoto, sendPhoto, photoUrl, PHOTO_JSON_BYTES, PHOTO_ID_PATTERN } from './photos.mjs';
 export const MAX_METADATA_BYTES=1024*1024;
 const writeMethods=new Set(['POST','PUT','PATCH','DELETE']);
 const send=(res,status,payload,headers={})=>{
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});
   res.end(JSON.stringify(payload));
 };
-async function readJson(req) {
+async function readJson(req, maxBytes = MAX_METADATA_BYTES) {
   if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) throw new ContentError(415,'JSON_REQUIRED','Send application/json metadata.');
   if (req.headers['content-encoding'] && req.headers['content-encoding'] !== 'identity') throw new ContentError(415,'ENCODING_UNSUPPORTED','Compressed metadata requests are not supported.');
   const length=req.headers['content-length'];
-  if (length && (!/^\d+$/.test(length) || Number(length)>MAX_METADATA_BYTES)) { req.resume(); throw new ContentError(413,'METADATA_TOO_LARGE','Metadata requests are limited to 1 MiB. File bytes are not accepted.'); }
+  if (length && (!/^\d+$/.test(length) || Number(length)>maxBytes)) { req.resume(); throw new ContentError(413,'METADATA_TOO_LARGE',maxBytes === MAX_METADATA_BYTES ? 'Metadata requests are limited to 1 MiB. File bytes are not accepted.' : 'Photo upload JSON must be smaller than 3 MiB.'); }
   return new Promise((resolve,reject)=>{
     const chunks=[]; let size=0, settled=false;
     const settle=(fn,value)=>{if(!settled){settled=true;clearTimeout(timer);fn(value);}};
     const timer=setTimeout(()=>settle(reject,new ContentError(408,'REQUEST_TIMEOUT','Metadata request timed out.')),15000);
     timer.unref?.();
-    req.on('data',chunk=>{ if(settled)return; size+=chunk.length; if(size>MAX_METADATA_BYTES) {chunks.length=0;settle(reject,new ContentError(413,'METADATA_TOO_LARGE','Metadata requests are limited to 1 MiB.'));} else chunks.push(chunk); });
+    req.on('data',chunk=>{ if(settled)return; size+=chunk.length; if(size>maxBytes) {chunks.length=0;settle(reject,new ContentError(413,'METADATA_TOO_LARGE',maxBytes === MAX_METADATA_BYTES ? 'Metadata requests are limited to 1 MiB.' : 'Photo upload JSON must be smaller than 3 MiB.'));} else chunks.push(chunk); });
     req.on('end',()=>{ if(settled)return; try{settle(resolve,JSON.parse(Buffer.concat(chunks).toString('utf8')));}catch{settle(reject,new ContentError(400,'INVALID_JSON','Request body must be valid JSON.'));} });
     req.on('aborted',()=>settle(reject,new ContentError(400,'REQUEST_ABORTED','Request was interrupted.')));
     req.on('error',()=>settle(reject,new ContentError(400,'REQUEST_INTERRUPTED','Request was interrupted.')));
@@ -38,6 +39,8 @@ function checkOrigin(req,env) {
 export function createContentApi({env=process.env,repository,authorize,logger=console}={}) {
   const source=env.CONTENT_SOURCE || 'bundled';
   if(!['bundled','mysql'].includes(source))throw new Error('CONTENT_SOURCE must be bundled or mysql.');
+  const councilsEnabled=env.COUNCIL_MEMBERSHIP_ENABLED==='true';
+  const photosEnabled=env.PHOTO_UPLOADS_ENABLED==='true';
   let repo=repository;
   const getRepo=()=>repo ||= createMysqlRepository(env);
   const requests=new Map();
@@ -54,7 +57,17 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
       rateLimit(req,writeMethods.has(req.method));
       if(pathname==='/api/content-status'){
         if(req.method!=='GET')return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET.'}},{Allow:'GET'}),true;
-        const e=process.env;const database_configured=!!(e.DB_HOST&&e.DB_PORT&&e.DB_NAME&&e.DB_USER&&e.DB_PASSWORD);send(res,200,{source,authentication_configured:typeof authorize==='function',uploads_enabled:false,database_configured});return true;
+        const e=env;const database_configured=!!(e.DB_HOST&&e.DB_PORT&&e.DB_NAME&&e.DB_USER&&e.DB_PASSWORD);send(res,200,{source,authentication_configured:typeof authorize==='function',uploads_enabled:false,database_configured,photo_uploads_enabled:typeof authorize==='function'&&photosEnabled,council_membership_enabled:typeof authorize==='function'&&councilsEnabled});return true;
+      }
+      const publicPhoto = new RegExp(`^/api/public/photos/(${PHOTO_ID_PATTERN})$`).exec(pathname);
+      if(publicPhoto){
+        if(!['GET','HEAD'].includes(req.method)) return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET or HEAD.'}},{Allow:'GET, HEAD'}),true;
+        if(!photosEnabled || source!=='mysql') throw new ContentError(404,'PHOTO_NOT_FOUND','Photo not found.');
+        const published = publicSnapshot(await getRepo().readPublic());
+        const staffUse=published.staff.some(r=>r.image===photoUrl(publicPhoto[1]));
+        const councils=!staffUse && councilsEnabled ? await getRepo().readCouncilPublic() : {people:[]};
+        if(!staffUse && !councils.people.some(r=>r.image===photoUrl(publicPhoto[1]))) throw new ContentError(404,'PHOTO_NOT_FOUND','Photo not found.');
+        sendPhoto(res,await getRepo().getPhoto(publicPhoto[1]),req.method);return true;
       }
       if(pathname==='/api/public/snapshot'){
         if(req.method!=='GET')return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET.'}},{Allow:'GET'}),true;
@@ -62,6 +75,7 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
         const raw=await getRepo().readPublic();
         let data;
         try{data=publicSnapshot(raw);}catch{throw new ContentError(503,'PUBLIC_CONTENT_INVALID','Published content failed validation. Contact the site administrator.');}
+        if(councilsEnabled)data.governance=await getRepo().readCouncilPublic();
         send(res,200,{data});return true;
       }
       if(pathname.startsWith('/api/admin/')){
@@ -70,10 +84,40 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
         if(!actor?.id)throw new ContentError(401,'UNAUTHENTICATED','Administrator sign-in is required.');
         if(typeof actor.id!=='string'||actor.id.length>160||!Array.isArray(actor.permissions))throw new ContentError(403,'FORBIDDEN','Administrator permission is required.');
         if(!actor.permissions.includes('content:read'))throw new ContentError(403,'FORBIDDEN','Private content read permission is required.');
-        const permission=req.method==='GET'?'content:read':pathname.endsWith('/publish')?'content:publish':'content:write';
+        const permission=['GET','HEAD'].includes(req.method)?'content:read':pathname.endsWith('/publish')?'content:publish':'content:write';
         if(!actor.permissions.includes(permission))throw new ContentError(403,'FORBIDDEN','You do not have permission for this operation.');
         if(writeMethods.has(req.method))checkOrigin(req,env);
+        if((pathname==='/api/admin/photos'||pathname.startsWith('/api/admin/photos/'))&&!photosEnabled)
+          throw new ContentError(503,'PHOTO_UPLOADS_DISABLED','Photo storage remains disabled until migrations, capacity and backup checks are approved.');
+        const privatePhoto = new RegExp(`^/api/admin/photos/(${PHOTO_ID_PATTERN})$`).exec(pathname);
+        if(privatePhoto && ['GET','HEAD'].includes(req.method)) { sendPhoto(res,await getRepo().getPhoto(privatePhoto[1]),req.method);return true; }
+        if(pathname==='/api/admin/photos' && req.method==='POST'){
+          if(env.PHOTO_UPLOADS_ENABLED!=='true') throw new ContentError(503,'PHOTO_UPLOADS_DISABLED','Photo uploads remain disabled until storage and backup checks are complete.');
+          const body=await readJson(req,PHOTO_JSON_BYTES);object(body,['data_url']);
+          const photo=await normalizePhoto(body.data_url);
+          send(res,201,{data:await getRepo().savePhoto(photo,{actorId:actor.id})});return true;
+        }
+        if(pathname==='/api/admin/photos' || privatePhoto) return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Photos are immutable. Upload a new photo or change the draft reference; permanent deletion is disabled.'}}),true;
         if(/\/(?:uploads|upload-intents)(?:\/|$)/.test(pathname))throw new ContentError(503,'STORAGE_NOT_CONFIGURED','Document uploads are not configured. No file bytes are accepted.');
+        if((pathname==='/api/admin/governance'||pathname.startsWith('/api/admin/governance/'))&&!councilsEnabled)
+          throw new ContentError(503,'COUNCIL_MEMBERSHIP_DISABLED','Council membership remains disabled until its schema and activation checks are approved.');
+        if(pathname==='/api/admin/governance/snapshot' && req.method==='GET'){send(res,200,{data:await getRepo().readCouncilDraft()});return true;}
+        if(pathname==='/api/admin/governance/snapshot' && req.method==='PUT'){
+          const body=await readJson(req);object(body,['data','expected_revision']);
+          const revision=expected(body);
+          send(res,200,{data:await getRepo().saveCouncilDraft(body.data,{expectedRevision:revision,actorId:actor.id})});return true;
+        }
+        if(pathname==='/api/admin/governance/snapshot/publish' && req.method==='POST'){
+          const body=await readJson(req);object(body,['expected_revision']);
+          const revision=expected(body);
+          send(res,200,{data:await getRepo().publishCouncil({expectedRevision:revision,actorId:actor.id})});return true;
+        }
+        if(pathname==='/api/admin/governance/snapshot/reconcile' && req.method==='POST'){
+          const body=await readJson(req);object(body,['data','expected_revision']);
+          const revision=expected(body);
+          send(res,200,{data:await getRepo().reconcileCouncilDraft(body.data,{expectedRevision:revision,actorId:actor.id})});return true;
+        }
+        if(pathname.startsWith('/api/admin/governance/'))return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use the council snapshot read, save, reconcile or publish operation. Permanent deletion is disabled.'}}),true;
         if(pathname==='/api/admin/snapshot'&&req.method==='GET'){send(res,200,{data:await getRepo().readDraft()});return true;}
         if(pathname==='/api/admin/snapshot'&&req.method==='PUT'){
           const body=await readJson(req);object(body,['data','expected_revision']);
