@@ -43,7 +43,7 @@ export default function CouncilRoleForm({initial,replacingMember,data,busy,photo
   };
   const memberField=(key:typeof fields.memberFields[number])=>{
     const meta=roleFieldDescriptions[key],month=key!=='school_year';
-    return <ExplainedField key={key} {...meta}><Input id={meta.id} aria-describedby={meta.id+'-hint'} type={month?'month':'text'} min={month?'1900-01':undefined} max={month?'2199-12':undefined} maxLength={month?undefined:32} value={a[key]} placeholder={month?undefined:'For example, 2026–2027'} onChange={e=>patchAppointment({[key]:e.target.value})}/></ExplainedField>;
+    return <ExplainedField key={key} {...meta}><Input id={meta.id} aria-describedby={meta.id+'-hint'} type="text" pattern={month?'(19|20|21)[0-9]{2}-(0[1-9]|1[0-2])':undefined} title={month?'Use YYYY-MM, for example 2028-08 for August 2028; or leave blank.':undefined} maxLength={month?7:32} value={a[key]} placeholder={month?'YYYY-MM, e.g. 2028-08':'For example, 2026–2027'} onChange={e=>patchAppointment({[key]:e.target.value})}/></ExplainedField>;
   };
   const hasOtherFields=fields.otherPositionFields.length>0||(!draft.vacant&&fields.otherMemberFields.length>0);
   return <form onSubmit={submit} className="admin-panel admin-stack council-form" aria-label={replacing?'Replace committee member':editing?'Edit committee role':'Add committee role'}>
