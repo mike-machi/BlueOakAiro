@@ -1,0 +1,100 @@
+Validate the synced Batch 3 update. Do not pull or sync again.
+
+Run the command below from the repository root. Execute it directly; do not save a script in the repository. It verifies the commit, exact seven-file change list and file contents, then runs the socket-free validation runner.
+
+Do not edit files, commit, install dependencies, restart the server, change settings, run migrations, or access the database. Stop on failure; do not attempt repairs.
+
+One automatically created, untracked docs/pasted-content-*.txt containing marker BLUEOAK_POSTSYNC_E319_V1 may be reported and excluded from the pending-work check. Do not delete or commit it. Every other pending change must block validation.
+
+node --input-type=module <<'NODE'
+import { readFileSync, lstatSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const git = (...args) => execFileSync(
+  'git', ['--no-optional-locks', ...args], { encoding: 'utf8' }
+).trimEnd();
+
+const base = '934ac63ccc94ecbe3fc6b3fbc781f6ddd9c20d7d';
+const release = 'e3196065f201d0eaec4cb7a0a01ffae51bbf2300';
+const marker = 'BLUEOAK_POSTSYNC_E319_V1';
+
+assert.equal(git('rev-parse', '--show-prefix'), '',
+  'STOP: run from repository root');
+assert.equal(git('rev-parse', 'HEAD'), release,
+  'STOP: Airo has not synced the intended release');
+git('merge-base', '--is-ancestor', base, release);
+
+const status = git('status', '--porcelain=v1', '--untracked-files=all');
+const pending = status ? status.split('\n') : [];
+const delivery = pending.filter(line => {
+  if (!/^\?\? docs\/pasted-content-[A-Za-z0-9._-]+\.txt$/.test(line))
+    return false;
+  const path = line.slice(3);
+  const stat = lstatSync(path);
+  return stat.isFile() && stat.size <= 262144 &&
+    readFileSync(path, 'utf8').includes(marker);
+});
+assert.ok(delivery.length <= 1, 'STOP: multiple delivery files');
+assert.deepEqual(pending.filter(line => !delivery.includes(line)), [],
+  'STOP: pending work; do not discard/stash/force');
+
+const files = [
+  ['src/admin/admin.css',
+   'd810a881ac365544748b7f6fff8c4509c26c153d2979679e402e7abebde7eeb8','M'],
+  ['src/admin/components/CouncilEditor.tsx',
+   '87fe9ea73c37986a705219c9faf481546c0a4d18aee6241dfcc30295ef360c58','M'],
+  ['src/admin/components/CouncilRoleForm.tsx',
+   'e5023ab57f006ecc7abbe88a11df9f2b0c9523373dadf719b23f823d3fdb47ac','M'],
+  ['src/admin/data/council-role-editor.ts',
+   'fadcaa42478162bc91e4809c41412c163f293a1050852e700c8b0f9cb6c20def','M'],
+  ['src/admin/data/council-role-fields.ts',
+   'c94614a7e285749f4822b40ab24dfde177dc45a174d11bce9f835b97af963f42','M'],
+  ['tests/admin-batch3.test.mjs',
+   '40674c5db45e12d3a2da5b182474b8feb0c2d3bb66c817fc7e1e4370bc631c62','A'],
+  ['tests/helpers/run-admin-batch3.mjs',
+   'd084bcb8e49a5acba2dd471164b119d987b51020bae222f3d65054a7dd405e26','A']
+];
+
+const expected = files.map(([path,,status]) =>
+  status + '\t' + path).sort();
+const actual = git('diff', '--no-renames', '--name-status',
+  base, release, '--').split('\n').filter(Boolean).sort();
+
+assert.deepEqual(actual, expected,
+  'STOP: changes must be exactly five replacements and two additions');
+
+for (const [path, expectedHash] of files) {
+  const actualHash = createHash('sha256')
+    .update(readFileSync(path)).digest('hex');
+  assert.equal(actualHash, expectedHash, 'STOP: content mismatch: ' + path);
+}
+console.log('PASS: intended release, exact seven-file range, all seven hashes');
+console.log('Delivery exception: ' +
+  (delivery.length ? delivery[0].slice(3) : 'none'));
+
+try {
+  const log = execFileSync(process.execPath,
+    ['tests/helpers/run-admin-batch3.mjs'],
+    { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
+  console.log(log.split('\n').filter(line =>
+    /^(PASS:|# (tests|pass|fail|skipped)\b)/.test(line)
+  ).join('\n'));
+} catch (error) {
+  if (error.stdout) console.error(String(error.stdout));
+  if (error.stderr) console.error(String(error.stderr));
+  throw error;
+}
+console.log('Post-validation Git status:\n' +
+  (git('status', '--porcelain=v1', '--untracked-files=all') || '(clean)'));
+console.log('RELEASE_SHA=' + release);
+NODE
+
+Return only:
+- Commit/file/hash verification result.
+- Production build result.
+- Test counts (expected: 56 update checks and 12 recovery checks).
+- Any failure or unexpected working-tree changes.
+
+Do not modify or discard generated files. Stop after reporting.
