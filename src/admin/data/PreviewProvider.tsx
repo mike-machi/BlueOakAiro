@@ -16,6 +16,9 @@ import { downloadBlob } from "../../lib/download";
 import { readContentStatus, contentRequest, assertContentData, type ContentStatus, type DatabaseSnapshot } from "../../lib/content-api";
 interface PreviewContextValue extends PreviewData {
   dirty: boolean;
+  editorPending: boolean;
+  setEditorPending: (pending: boolean) => void;
+  getPreviewSnapshot: () => PreviewSnapshot;
   recovery: Recovery[];
   warnings: string[];
   update: <K extends keyof PreviewData>(key: K, value: PreviewData[K]) => void;
@@ -48,6 +51,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
   });
   const [data, setData] = useState(seed.data);
   const [dirty, setDirty] = useState(false);
+  const [editorPending, setEditorPending] = useState(false);
   const [databaseStatus, setDatabaseStatus] = useState<ContentStatus | null>(null);
   const [databaseRevision, setDatabaseRevision] = useState<number | null>(null);
   const [databaseBusy, setDatabaseBusy] = useState(false);
@@ -61,6 +65,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
   useEffect(() => { void checkDatabaseStatus(); }, []);
   const runDatabase = async (operation: "load" | "save" | "publish" | "review", document?: {id:string;url:string}) => {
     if (busy.current) return false;
+    if (editorPending) { setDatabaseError("Finish or cancel the open editor before a database operation."); return false; }
     busy.current = true; setDatabaseBusy(true); setDatabaseError(null); setDatabaseMessage("");
     try {
       if (!databaseStatus?.authentication_configured) throw new Error("Administrator authentication is not configured. Private database access remains locked.");
@@ -81,14 +86,14 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
     finally { busy.current = false; setDatabaseBusy(false); }
   };
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !editorPending) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, editorPending]);
   const update = <K extends keyof PreviewData>(
     key: K,
     value: PreviewData[K],
@@ -117,6 +122,9 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
       value={{
         ...data,
         dirty,
+        editorPending,
+        setEditorPending,
+        getPreviewSnapshot: () => structuredClone({schema_version:1 as const,exported_at:new Date().toISOString(),mode:databaseRevision === null ? "disconnected-preview" as const : "database-draft" as const,...(databaseRevision === null ? {} : {revision:databaseRevision}),...data}),
         update,
         exportPreview,
         databaseStatus,

@@ -63,11 +63,13 @@ export function PreviewDialog({
   open,
   onOpenChange,
   title,
+  description = "Placement preview only. This content has not been published.",
   children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
+  description?: string;
   children: ReactNode;
 }) {
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -91,7 +93,7 @@ export function PreviewDialog({
           </DialogClose>
         </div>
         <DialogDescription className="admin-muted">
-          Placement preview only. This content has not been published.
+          {description}
         </DialogDescription>
         <div className="admin-preview-body">{children}</div>
       </DialogContent>
@@ -131,7 +133,7 @@ export function PublishControl() {
         Publish unavailable
       </Button>
       <span className="admin-help">
-        Live publishing requires a separately approved connection.
+        Use the MySQL panel on Overview or Setup. Staff, announcements and meetings publish together as one saved workspace; document review is required. Councils publish separately.
       </span>
     </div>
   );

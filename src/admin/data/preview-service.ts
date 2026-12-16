@@ -65,7 +65,7 @@ function staffShape(v: unknown): v is typeof staffData {
             typeof m.title === "string" &&
             (m.id === undefined ||
               (typeof m.id === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,159}$/.test(m.id))) &&
-            ["email", "bio", "image", "credentials", "phoneExt"].every(
+            ["email", "bio", "image", "imageAlt", "credentials", "phoneExt"].every(
               (key) => m[key] === undefined || typeof m[key] === "string",
             ) &&
             (m.joinedYear === undefined ||

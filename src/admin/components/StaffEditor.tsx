@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import {
   Plus,
   Pencil,
@@ -27,8 +27,12 @@ import {
   PublishControl,
 } from "./EditorUI";
 
+import PhotoField from "./PhotoField";
+import { adminPhotoSource } from "../../lib/photos";
 export default function StaffEditor() {
-  const { staff, categories, update } = usePreview();
+  const { staff, categories, update, databaseStatus, databaseRevision, databaseBusy, setEditorPending } = usePreview();
+  const [photoBusy,setPhotoBusy] = useState(false);
+  const [photoPending,setPhotoPending] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("active");
@@ -39,6 +43,8 @@ export default function StaffEditor() {
   const [categoryDrafts, setCategoryDrafts] = useState<StaffGroup[] | null>(
     null,
   );
+  const editorOpen = draft !== null || categoryDrafts !== null;
+  useEffect(() => { setEditorPending(editorOpen); return () => setEditorPending(false); }, [editorOpen,setEditorPending]);
   const orderedCategories = [...categories].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
@@ -79,7 +85,7 @@ export default function StaffEditor() {
   }
   function save(event: FormEvent) {
     event.preventDefault();
-    if (!draft) return;
+    if (!draft || photoBusy || photoPending || databaseBusy) return;
     if (
       !draft.name.trim() ||
       !draft.title.trim() ||
@@ -113,6 +119,7 @@ export default function StaffEditor() {
       title: draft.title.trim(),
       email: draft.email?.trim() || undefined,
       image: draft.image?.trim() || undefined,
+      imageAlt: draft.image ? draft.imageAlt?.trim() || undefined : undefined,
       bio: draft.bio?.trim() || undefined,
       credentials: draft.credentials?.trim() || undefined,
       status: "draft",
@@ -415,7 +422,7 @@ export default function StaffEditor() {
           <Field
             label="Photo URL"
             htmlFor="staff-photo"
-            hint="HTTPS or an existing /images/... path. Photo uploading is not connected."
+            hint="HTTPS or an existing site-relative path. Photo storage is controlled separately below."
           >
             <Input
               id="staff-photo"
@@ -423,6 +430,9 @@ export default function StaffEditor() {
               onChange={(e) => patch({ image: e.target.value })}
             />
           </Field>
+          <PhotoField key={draft.id} image={draft.image} imageAlt={draft.imageAlt} name={draft.name}
+            enabled={databaseStatus?.authentication_configured === true && databaseStatus.photo_uploads_enabled === true && databaseRevision !== null && !databaseBusy}
+            onChange={patch} onBusyChange={setPhotoBusy} onPendingChange={setPhotoPending} />
           <Field label="Biography" htmlFor="staff-bio">
             <Textarea
               id="staff-bio"
@@ -437,7 +447,7 @@ export default function StaffEditor() {
             </p>
           )}
           <div className="admin-inline-actions">
-            <Button type="submit">Save preview draft</Button>
+            <Button type="submit" disabled={photoBusy || photoPending || databaseBusy}>Save preview draft</Button>
             <Button
               variant="outline"
               onClick={() => {
@@ -448,6 +458,7 @@ export default function StaffEditor() {
             </Button>
             <Button
               variant="ghost"
+              disabled={photoBusy || databaseBusy}
               onClick={() => {
                 setDraft(null);
                 setError("");
@@ -609,8 +620,8 @@ export default function StaffEditor() {
           <article className="admin-panel admin-stack">
             {preview.image && safeContentUrl(preview.image) && (
               <img
-                src={preview.image}
-                alt={preview.name}
+                src={adminPhotoSource(preview.image)}
+                alt={preview.imageAlt || preview.name}
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                 }}

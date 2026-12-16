@@ -6,6 +6,7 @@ export interface StaffMember {
   email?: string;
   bio?: string;
   image?: string;
+  imageAlt?: string;
   credentials?: string;
   joinedYear?: number;
   phoneExt?: string;
