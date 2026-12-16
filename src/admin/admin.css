@@ -584,24 +584,128 @@
 .admin-shell .admin-logo-link img { width:100%; height:auto; }
 .admin-shell .admin-brand { flex-direction:column; align-items:flex-start; }
 .admin-shell .admin-mobile-signout { display:none; }
-.council-editor .council-records { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-.council-editor .council-record { border:1px solid var(--a-border); border-radius:var(--a-radius); padding:24px; background:var(--a-surface); }
-.council-editor .council-record h2 { font-size:18px; font-weight:600; }
-.council-editor .council-record-member { font-size:16px; margin:8px 0; }
-.council-editor .council-record-details { display:grid; gap:8px; margin:16px 0; }
-.council-editor .council-record-details dt { font-size:12px; color:var(--a-muted); }
-.council-editor .council-record-details dd { margin:0; overflow-wrap:anywhere; }
-.council-editor .council-edit-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
-.council-editor .council-edit-column { display:flex; flex-direction:column; gap:24px; min-width:0; }
-.council-editor .council-fields { display:grid; gap:16px; border:1px solid var(--a-border); border-radius:var(--a-radius); padding:16px; min-width:0; }
-.council-editor .council-full { grid-column:1/-1; }
-.council-editor .council-form-legend { font-weight:600; padding:0 8px; }
-.council-editor .council-photo-section { min-width:0; }
-.council-editor .council-check { display:flex; gap:8px; align-items:center; }
-.council-editor .council-check input { width:16px; height:16px; flex-shrink:0; }
-.council-editor .council-field-guide { padding:16px; background:var(--a-tint); border-radius:var(--a-radius); }
-.council-editor .admin-toolbar { display:flex; flex-wrap:wrap; gap:16px; align-items:end; }
 .admin-shell :focus-visible { outline:2px solid var(--a-accent); outline-offset:3px; }
-@media(max-width:900px) { .council-editor .council-edit-grid { grid-template-columns:minmax(0,1fr); } }
-@media(max-width:700px) { .admin-shell .admin-mobile-signout { display:inline-flex; } .council-editor .council-records { grid-template-columns:minmax(0,1fr); } .admin-shell .admin-brand { gap:8px; } }
+@media(max-width:700px) { .admin-shell .admin-mobile-signout { display:inline-flex; } .admin-shell .admin-brand { gap:8px; } }
 @media(prefers-reduced-motion:reduce) { .council-editor *, .council-editor *::before { animation:none!important; transition:none!important; } }
+
+/* Batch 3: scoped council presentation; hosted infrastructure preserved. */
+/* Council intake: compact, readable rows and deliberately small display controls. */
+.admin-page.council-editor { gap: 16px; }
+.council-editor .council-form { max-width: 1184px; width: 100%; }
+.council-editor .council-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.council-editor .council-edit-column { display: grid; gap: 24px; min-width: 0; }
+.council-editor .council-fields.council-edit-section { border-top: 1px solid var(--a-border); padding-top: 16px; }
+.council-editor .council-field-guide { margin: 0; padding: 12px 16px; border-radius: var(--a-radius); background: var(--a-tint); color: var(--a-muted); font-size: 13px; }
+.council-editor .council-photo-section { min-width: 0; margin: 0; padding: 0; border: 0; }
+.council-editor .council-photo-section .admin-document { margin-bottom: 12px; }
+.council-editor .council-photo-section input[type='file'] { max-width: 100%; }
+.council-editor .council-vacancy-note { padding: 16px; background: var(--a-tint); border-radius: var(--a-radius); }
+.council-editor .council-vacancy-note h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.council-editor .council-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.council-editor .council-full { grid-column: 1 / -1; }
+.council-editor .council-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 36px;
+  margin: 0;
+  color: var(--a-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.council-editor .council-check input[type='checkbox'] {
+  appearance: auto;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+  margin: 0;
+  border-radius: 3px;
+  accent-color: var(--a-accent);
+}
+.council-editor .council-records {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+/* Committee colors are scoped to intake cards; labels carry the same meaning without color. */
+.council-editor .council-record[data-council="bocc"] { --council-color: #245e96; --council-tint: #edf5fd; --council-badge: #dfeefd; }
+.council-editor .council-record[data-council="bofc"] { --council-color: #136b63; --council-tint: #edf8f5; --council-badge: #d7f0e9; }
+.council-editor .council-record[data-council="bopc"] { --council-color: #8a5b12; --council-tint: #fff6e5; --council-badge: #f8e8c4; }
+.admin-shell[data-theme="dark"] .council-record[data-council="bocc"] { --council-color: #9ac8f5; --council-tint: #20344b; --council-badge: #2b4662; }
+.admin-shell[data-theme="dark"] .council-record[data-council="bofc"] { --council-color: #8bd2c1; --council-tint: #1d3736; --council-badge: #264a44; }
+.admin-shell[data-theme="dark"] .council-record[data-council="bopc"] { --council-color: #eac27a; --council-tint: #3a3022; --council-badge: #514126; }
+.council-editor .council-record {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--a-border);
+  border-top: 4px solid var(--council-color);
+  border-radius: var(--a-radius);
+  background: var(--council-tint);
+}
+.council-editor .council-record:focus-within { outline: 2px solid var(--council-color); outline-offset: 2px; }
+.council-editor .council-record-committee {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--council-badge);
+  color: var(--council-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+.council-editor .council-record .council-record-actions { padding-top: 12px; border-top: 1px solid var(--a-border); }
+.council-editor .council-record-member {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.council-editor .council-record-label { display: block; margin-bottom: 4px; color: var(--a-muted); font-size: 11px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }
+.council-editor .council-record-member .admin-help { display: block; font-weight: 400; letter-spacing: normal; }
+.council-editor .council-record-details { display: grid; gap: 6px; margin: 0; font-size: 13px; }
+.council-editor .council-record-details:empty { display: none; }
+.council-editor .council-record-details > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; }
+.council-editor .council-record-details dt { color: var(--a-muted); }
+.council-editor .council-record-details dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.council-editor .council-form-legend {
+  padding: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--a-muted);
+}
+.council-editor .council-record h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; margin: 0; }
+.council-editor .council-record-info { min-width: 0; overflow-wrap: anywhere; }
+.council-editor .council-record-actions { flex-shrink: 0; }
+@media (max-width: 1200px) {
+  .council-editor .council-records { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .council-editor .council-edit-column .council-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .council-editor .council-edit-grid { grid-template-columns: minmax(0, 1fr); }
+  .council-editor .council-edit-column .council-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .council-editor .council-records { grid-template-columns: minmax(0, 1fr); }
+  .council-editor .council-fields,
+  .council-editor .council-edit-column .council-fields { grid-template-columns: minmax(0, 1fr); }
+}

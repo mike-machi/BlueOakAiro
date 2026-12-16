@@ -65,7 +65,7 @@ export function saveCouncilRole(data: GovernanceData, draft: CouncilRoleDraft, i
   if (!draft.person.display_name.trim()) throw Error('Enter the member’s name, or mark this role as vacant.');
   if (!validEmail(email)) throw Error('Enter a valid email, or leave it blank.');
   const appointment = { ...draft.appointment, position_id: position.id, reviewed: true };
-  if (![appointment.term_start, appointment.term_end, appointment.nominated].every(validMonth)) throw Error('Use a valid month for term and nomination dates.');
+  if (![appointment.term_start, appointment.term_end, appointment.nominated].every(validMonth)) throw Error('Use YYYY-MM for term and nomination dates, for example 2028-08 for August 2028, or leave optional dates blank.');
   if (appointment.term_start && appointment.term_end && appointment.term_end < appointment.term_start) throw Error('Term end cannot precede the start.');
   const storedPerson = data.people.find(p => p.id === draft.person.id);
   if (storedPerson?.status === 'archived') throw Error('Choose an active member or enter a new member.');

@@ -7,9 +7,9 @@ export const roleFieldDescriptions = {
   grade_label: {id:'role-grade', label:'Grade / group (optional)', hint:'The grade or group this parent represents. Shown on the public roster.', placeholder:'For example, Kindergarten or 4th Grade'},
   classroom_label: {id:'role-classroom', label:'Classroom (optional)', hint:'Use only to distinguish classes within a grade. Leave blank if the grade is enough.', placeholder:'For example, Room 3'},
   teacher_label: {id:'role-teacher', label:'Teacher (optional)', hint:'The teacher associated with this class representative. Shown with the grade and classroom.', placeholder:'For example, Ms. Smith'},
-  term_start: {id:'role-term_start', label:'Term begins (optional)', hint:'First month of this member’s term. Leave blank if unknown.'},
-  term_end: {id:'role-term_end', label:'Term ends (optional)', hint:'Last month of this member’s term. This date does not automatically remove the member.'},
-  nominated: {id:'role-nominated', label:'Nominated (optional)', hint:'Month this member was nominated. This is not a term-end date.'},
+  term_start: {id:'role-term_start', label:'Term begins (optional)', hint:'First month of this member’s term. Use YYYY-MM, for example 2028-08 for August 2028. Leave blank if unknown.'},
+  term_end: {id:'role-term_end', label:'Term ends (optional)', hint:'Last month of this member’s term. Use YYYY-MM, for example 2028-08 for August 2028, or leave blank. This date does not automatically remove the member.'},
+  nominated: {id:'role-nominated', label:'Nominated (optional)', hint:'Month this member was nominated. Use YYYY-MM, for example 2028-08, or leave blank. This is not a term-end date.'},
   school_year: {id:'role-school-year', label:'School year (optional)', hint:'School year this member serves, such as 2026–2027. Shown on the public roster.'},
 } as const;
 export const councilFieldGuidance: Record<CouncilKey, string> = {
