@@ -1,0 +1,133 @@
+Perform this read-only Batch 3 baseline check once. Execute only the shell command below from the repository root, directly through the terminal. Do not save it into the repository.
+
+No edits, commits, syncs, restarts, dependency installs, tests, environment reads, database operations, or settings changes.
+
+If the platform automatically creates an untracked docs/pasted-content-*.txt delivery file containing this prompt's unique marker, the script may report and exclude that one file from the pending-work check. Every other pending change must block the check. Do not commit, delete, stash, or ignore any file.
+
+Unique marker: BLUEOAK_BATCH3_BASECHECK_934ac63_V1
+
+node --input-type=module <<'NODE'
+import { readFileSync, existsSync, lstatSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const git = (...args) =>
+  execFileSync('git', ['--no-optional-locks', ...args], {
+    encoding: 'utf8'
+  }).trimEnd();
+
+const sha = text =>
+  createHash('sha256').update(text).digest('hex');
+
+const fileHash = path => sha(readFileSync(path));
+const marker = 'BLUEOAK_BATCH3_BASECHECK_934ac63_V1';
+
+assert.equal(git('rev-parse', '--show-prefix'), '',
+  'STOP: run from the repository root');
+
+const head = git('rev-parse', 'HEAD');
+assert.equal(head, '934ac63ccc94ecbe3fc6b3fbc781f6ddd9c20d7d',
+  'STOP: HEAD changed; do not proceed');
+
+const status = git('status', '--porcelain=v1', '--untracked-files=all');
+const pending = status ? status.split('\n') : [];
+const delivery = pending.filter(line => {
+  if (!/^\?\? docs\/pasted-content-[A-Za-z0-9._-]+\.txt$/.test(line))
+    return false;
+  const path = line.slice(3);
+  const stat = lstatSync(path);
+  return stat.isFile() &&
+    stat.size <= 262144 &&
+    readFileSync(path, 'utf8').includes(marker);
+});
+
+assert.ok(delivery.length <= 1,
+  'STOP: multiple instruction-delivery files; report pending paths');
+const unexpected = pending.filter(line => !delivery.includes(line));
+assert.equal(unexpected.join('\n'), '',
+  'STOP: pending work; do not discard/stash/force');
+
+const targets = [
+  ['src/admin/admin.css',
+   '65e706a8760edcc3ae94d3e21fd54118e264e18f03d2ffd8d380e017729e233b'],
+  ['src/admin/components/CouncilEditor.tsx',
+   'd8e4083419fb07e0502ce1380e1429f5a42f0227e63626e4560ed15484f4e218'],
+  ['src/admin/components/CouncilRoleForm.tsx',
+   'a74d79cfc22fcafaf22beedf793d0eb68d1f982edc9a248d4b9297d9391fc057'],
+  ['src/admin/data/council-role-editor.ts',
+   'a12a2031f397e59de31c95ee7bc6606471dcdcea7d6e4132d40291369c74f4d9'],
+  ['src/admin/data/council-role-fields.ts',
+   '589df606174d7d152ae5f51fa0ec8c7e9c1d21fae840bbf56b07a0ed3bfb99da'],
+  ['tests/admin-batch3.test.mjs', null],
+  ['tests/helpers/run-admin-batch3.mjs', null]
+];
+
+const mismatches = [];
+for (const [path, expected] of targets) {
+  if (expected === null) {
+    if (existsSync(path))
+      mismatches.push({ path, expected: 'ABSENT', actual: 'PRESENT' });
+  } else {
+    const actual = existsSync(path) ? fileHash(path) : 'MISSING';
+    if (actual !== expected)
+      mismatches.push({ path, expected, actual });
+  }
+}
+if (mismatches.length) {
+  console.error(JSON.stringify(mismatches, null, 2));
+  throw new Error('STOP: selected-path baseline mismatch');
+}
+console.log('Selected paths: PASS (5 baseline hashes, 2 new paths absent)');
+
+const groups = {
+  "": "index.html package-lock.json package.json server.mjs tsconfig.json vite.config.ts",
+  "scripts": "admin-readiness.test.ts export-content.mjs hosting.test.mjs mysql.mjs package-deploy.mjs port.mjs restore-assets.mjs site-readiness-audit.mjs test-admin.mjs",
+  "server": "admin-policy.mjs auth-adapter.mjs auth-routes.mjs auth-service.mjs content-api.mjs content-model.mjs governance-model.mjs password.mjs photos.mjs preflight.mjs reconcile-import.mjs startup.mjs",
+  "server/mysql": "auth-repository.mjs bundled-seed.json connection.mjs governance-repository.mjs migrate.mjs repository.mjs session-repository.mjs",
+  "server/mysql/migrations": "001_content.sql 002_auth.sql 003_sessions.sql",
+  "src": "App.tsx index.css main.tsx vite-env.d.ts",
+  "src/admin": "AdminLayout.tsx",
+  "src/admin/components": "AdminAuthGuard.tsx AdminHeader.tsx AdminShell.tsx ConfirmDialog.tsx DashboardOverview.tsx DatabasePanel.tsx EditorUI.tsx ExportButton.tsx MeetingEditor.tsx NewsEditor.tsx PhotoField.tsx StaffEditor.tsx",
+  "src/admin/data": "CouncilProvider.tsx PreviewProvider.tsx contracts.ts council-card-details.ts council-workspace.ts legacy-dates.ts preview-service.ts validation.ts",
+  "src/admin/pages": "AnnouncementsManagerPage.tsx CouncilManagerPage.tsx DashboardPage.tsx LoginPage.tsx MeetingsManagerPage.tsx SetupPage.tsx StaffManagerPage.tsx",
+  "src/components/home": "Announcements.tsx CTABanner.tsx EnrollmentSteps.tsx Hero.tsx MissionBar.tsx PhotoMosaic.tsx SchoolWelcome.tsx Testimonials.tsx ValuePillars.tsx",
+  "src/components/layout": "EnrollmentBanner.tsx Footer.tsx Header.tsx Layout.tsx",
+  "src/components/shared": "Accordion.tsx ContentSection.tsx PageHeader.tsx PdfViewer.tsx SchoolVerse.tsx StaffPhoneExtension.tsx",
+  "src/components/ui": "button.tsx dialog.tsx input.tsx label.tsx native-select.tsx textarea.tsx",
+  "src/data": "additionalSchoolPhotos.ts announcements.ts archived-meetings.ts archived-staff.ts galleryPhotos.ts governance-membership.ts governance.ts meeting-documents.ts navigation.ts pending-staff-contacts.ts reports.ts staff.ts testimonials.ts",
+  "src/lib": "PublicContentProvider.tsx content-api.ts download.ts photos.ts public-content-views.ts testimonial-rotation.ts utils.ts",
+  "src/pages": "AfterSchoolPage.tsx AgendasMinutesPage.tsx ArchivedMeetingsPage.tsx AttendancePage.tsx CalendarPage.tsx CharterCouncilPage.tsx ContactPage.tsx CouncilsCommitteesPage.tsx CounselingCrisisPage.tsx DonatePage.tsx EnrollmentPage.tsx FacultyStaffPage.tsx FinanceCommitteePage.tsx HomePage.tsx KindergartenPage.tsx OurSchoolPage.tsx ParentCouncilPage.tsx ParentResourcesPage.tsx PlaceholderPage.tsx ReportsPoliciesPage.tsx SchoolToursPage.tsx StudentResourcesPage.tsx WaldorfEducationPage.tsx WhyChoosePage.tsx WhyKindergartenPage.tsx",
+  "tests": "admin-batch2.test.mjs admin-boundary.test.mjs admin-policy.test.mjs auth-service.test.mjs mysql-api.test.mjs mysql-batch1-gates.test.mjs mysql-batch1-governance.test.mjs mysql-batch1-photos.test.mjs mysql-frontend.test.mjs mysql-migrations.test.mjs mysql-patch.test.mjs mysql-public-content-views.test.mjs mysql-repository.test.mjs mysql-staff-roster.test.mjs session-repository.test.mjs startup.test.mjs testimonials.test.mjs",
+  "tests/helpers": "fake-mysql-batch1.mjs fake-mysql.mjs fake-session-db.mjs load-admin-typescript.mjs run-admin-batch2.mjs run-backend-batch1.mjs"
+};
+
+const paths = Object.entries(groups).flatMap(([dir, names]) =>
+  names.split(' ').map(name => dir ? dir + '/' + name : name)
+).sort();
+
+assert.equal(paths.length, 162, 'STOP: invalid protected inventory');
+assert.equal(new Set(paths).size, 162, 'STOP: duplicate protected paths');
+
+const missing = paths.filter(path => !existsSync(path));
+assert.deepEqual(missing, [], 'STOP: protected files missing');
+
+const inventory = paths.map(path =>
+  path + '\0' + fileHash(path) + '\n'
+).join('');
+
+const actual = sha(inventory);
+const expected =
+  '7491a3834fb52b10f90cb389047500cca6034bf1decdf3572d8cd9d5f1a2cfd6';
+
+assert.equal(actual, expected,
+  'STOP: protected-file aggregate hash mismatch');
+
+console.log('Protected files: PASS (all 162 hashes match as an aggregate)');
+console.log('Instruction-delivery exception: ' +
+  (delivery.length ? delivery[0].slice(3) : 'none'));
+console.log('BASE_SHA=' + head);
+console.log('BASELINE CHECK: PASS. No changes performed.');
+NODE
+
+Stop after execution. Return only the printed results or the exact failure diagnostics. Do not attempt repairs or start the GitHub transfer.
