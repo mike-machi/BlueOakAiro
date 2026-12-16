@@ -14,7 +14,7 @@ export interface PublicContentData {
     >[];
   })[];
 }
-export interface ContentStatus { source: "bundled" | "mysql"; authentication_configured: boolean; uploads_enabled: false }
+export interface ContentStatus { source: "bundled" | "mysql"; authentication_configured: boolean; uploads_enabled: false; database_configured?: boolean; council_membership_enabled?: boolean; photo_uploads_enabled?: boolean }
 
 export interface SessionStatus {
   authenticated: boolean;

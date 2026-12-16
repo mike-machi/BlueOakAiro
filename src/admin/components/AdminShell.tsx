@@ -5,7 +5,7 @@ import {
   Megaphone,
   FileText,
   LayoutDashboard,
-  Shield,
+  Settings,
   ExternalLink,
   Download,
   Moon,
@@ -17,16 +17,19 @@ import {
 import { Button } from "../../components/ui/button";
 import { PreviewProvider, usePreview } from "../data/PreviewProvider";
 import { getSession, logout } from "../../lib/content-api";
+import { CouncilProvider, useCouncil } from "../data/CouncilProvider";
 import "../admin.css";
 const navigation = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/admin/staff", label: "Faculty & Staff", icon: Users },
   {
     to: "/admin/announcements",
-    label: "News & Announcements",
+    label: "Announcements",
     icon: Megaphone,
   },
   { to: "/admin/meetings", label: "Agendas & Minutes", icon: FileText },
+  { to: "/admin/councils", label: "Council Membership", icon: Users },
+  { to: "/admin/setup", label: "Setup & backups", icon: Settings },
 ];
 class AdminBoundary extends Component<
   { children: ReactNode },
@@ -57,7 +60,9 @@ class AdminBoundary extends Component<
   }
 }
 function Shell() {
-  const { dirty, exportPreview, warnings, recovery } = usePreview();
+  const { dirty, editorPending, exportPreview, warnings, recovery, databaseBusy } = usePreview();
+  const council = useCouncil();
+  const unsaved = dirty || council.dirty || editorPending || council.editorPending;
   const [dark, setDark] = useState(false);
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
@@ -70,16 +75,24 @@ function Shell() {
   }, []);
 
   async function handleSignOut() {
-    if (signingOut) return;
+    if (signingOut || databaseBusy || council.busy) return;
+    if (unsaved && !window.confirm("Sign out and discard unsaved content/council session edits and unfinished forms? Download backups first if needed.")) return;
     setSigningOut(true);
     await logout();
     navigate("/admin/login", { replace: true });
   }
   return (
-    <div className="admin-shell" data-theme={dark ? "dark" : "light"}>
+    <div className="admin-shell" data-theme={dark ? "dark" : "light"} onClickCapture={event => {
+      const link = (event.target as HTMLElement).closest?.("a");
+      if (!link || link.target === "_blank") return;
+      const next = new URL(link.href,window.location.href);
+      if (next.pathname === window.location.pathname && next.origin === window.location.origin) return;
+      const leavingAdmin = next.origin !== window.location.origin || !/^\/admin(?:\/|$)/.test(next.pathname);
+      if ((editorPending || council.editorPending || (leavingAdmin && unsaved)) && !window.confirm("Leave this page? Unfinished form edits may be lost. Save to the workspace or download a backup first.")) { event.preventDefault(); event.stopPropagation(); }
+    }}>
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <Shield size={28} aria-hidden="true" />
+          <Link to="/" className="admin-logo-link" aria-label="Blue Oak Charter School home"><img src="/images/blue-oak-logo.png" alt="Blue Oak Charter School" width="180" height="85" /></Link>
           <div>
             <strong>Blue Oak</strong>
             <small>Content administration</small>
@@ -139,16 +152,17 @@ function Shell() {
               )}
             </p>
             <p className="admin-help">
-              {dirty
+              {unsaved
                 ? "Session has unpublished edits. "
                 : "No session edits yet. "}
               Refresh or leaving admin discards session changes.
             </p>
           </div>
           <div className="admin-inline-actions">
-            <Button variant="outline" size="sm" onClick={exportPreview}>
+            {sessionEmail && <Button variant="outline" size="sm" className="admin-mobile-signout" onClick={handleSignOut} disabled={signingOut || databaseBusy || council.busy}><LogOut size={14}/>{signingOut ? "Signing out…" : "Sign out"}</Button>}
+            <Button variant="outline" size="sm" onClick={exportPreview} disabled={editorPending || council.editorPending || databaseBusy || council.busy}>
               <Download size={15} />
-              Backup preview
+              Back up content
             </Button>
             <Button
               variant="ghost"
@@ -169,9 +183,7 @@ function Shell() {
         </div>
         <div className="admin-shell-notice">
           <p>
-            <strong>Not a secured production portal.</strong> Sign-in and
-            permissions are not connected. Do not enter confidential
-            information.
+            <strong>Protected administration.</strong> Existing server sign-in and permissions are retained. Session edits are not automatically saved or published. Council and photo features stay locked until separately approved activation.
           </p>
           {(warnings.length > 0 || recovery.length > 0) && (
             <p>
@@ -209,7 +221,7 @@ export default function AdminShell() {
   return (
     <AdminBoundary>
       <PreviewProvider>
-        <Shell />
+        <CouncilProvider><Shell /></CouncilProvider>
       </PreviewProvider>
     </AdminBoundary>
   );

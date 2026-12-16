@@ -35,6 +35,8 @@ import DashboardPage from "./admin/pages/DashboardPage";
 import StaffManagerPage from "./admin/pages/StaffManagerPage";
 import AnnouncementsManagerPage from "./admin/pages/AnnouncementsManagerPage";
 import MeetingsManagerPage from "./admin/pages/MeetingsManagerPage";
+import CouncilManagerPage from "./admin/pages/CouncilManagerPage";
+import SetupPage from "./admin/pages/SetupPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -92,6 +94,8 @@ export default function App() {
             <Route path="staff" element={<StaffManagerPage />} />
             <Route path="announcements" element={<AnnouncementsManagerPage />} />
             <Route path="meetings" element={<MeetingsManagerPage />} />
+            <Route path="councils" element={<CouncilManagerPage />} />
+            <Route path="setup" element={<SetupPage />} />
           </Route>
         </Route>
       </Routes>

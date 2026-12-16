@@ -12,8 +12,11 @@ import { Button } from "../../components/ui/button";
 import { usePreview } from "../data/PreviewProvider";
 import { downloadBlob } from "../../lib/download";
 import DatabasePanel from "./DatabasePanel";
+import { useCouncil } from "../data/CouncilProvider";
+import { councilDraftCount } from "../data/council-workspace";
 export default function DashboardOverview() {
   const data = usePreview();
+  const council = useCouncil();
   const sections = [
     {
       to: "/admin/staff",
@@ -27,7 +30,7 @@ export default function DashboardOverview() {
     },
     {
       to: "/admin/announcements",
-      title: "News & Announcements",
+      title: "Announcements",
       description:
         "School updates, posting dates, pinned items, and publication previews.",
       icon: Megaphone,
@@ -72,6 +75,7 @@ export default function DashboardOverview() {
         </p>
       </div>
       <div className="admin-grid">
+        <Link to="/admin/councils" className="admin-panel admin-card-link"><div className="admin-row admin-between"><Users size={24}/><ArrowRight size={18}/></div><h2>Council Membership</h2><p className="admin-muted">Roles, members and membership history across all three councils.</p><strong className="admin-stat">{!council.enabled ? "Disabled" : council.revision === null ? "Not loaded" : councilDraftCount(council.data)}</strong><p className="admin-help">{council.revision === null ? "No council records assumed or requested" : "Unique members in the loaded session draft"}</p></Link>
         {sections.map((section) => (
           <Link
             key={section.to}
@@ -112,7 +116,7 @@ export default function DashboardOverview() {
           <h2>Intentionally not connected</h2>
           {[
             "GoDaddy MySQL deployment and live connection verification",
-            "Administrator sign-in and server permissions",
+            "Council/photo schema and activation approval",
             "Large-PDF storage and operational uploads",
             "GoDaddy deployment and production cutover",
           ].map((text) => (
