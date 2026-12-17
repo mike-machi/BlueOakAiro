@@ -1,0 +1,38 @@
+BlueOak Public Councils — ONE post-sync validation
+
+Both actual SHAs are already filled into the command. BASE_SHA: 62a8cf44feecebf8a113896306510c66ee9e27b0. Owner-reported RELEASE_SHA: e3ed4f95de4cae858e07d33fbbd2d4a20833d97f. No substitution is required. The release has not yet passed hosted validation. After ONE normal manual GitHub-to-Airo sync of the completed 12-file release, run this command from the repo root. If that sync is already complete, do not sync again. The command is under 4,000 bytes.
+
+No edits, commits, second pull/sync, installs, restarts, migrations, database operations, uploads, flag changes or publication. This validation accepts an Airo merge HEAD containing the release plus added delivery documents; exact HEAD equality is not required. Stop on failure; report stdout/stderr without repair. The test runner builds locally and uses fake data with clean child environments and blocked network/MySQL/listeners; it does not change actual runtime settings.
+
+node --input-type=module <<'NODE'
+// BLUEOAK_PUBLIC_COUNCILS_POSTCHECK_V1
+import {readFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim();
+assert.equal(git('rev-parse','--show-toplevel'),process.cwd(),'Run from repository root');
+assert.notEqual(process.env.PUBLIC_COUNCILS_ENABLED,'true','STOP: public council gate must remain off');
+const pending=git('status','--porcelain=v1','--untracked-files=all').split('\n').filter(Boolean);
+const instruction=p=>/^docs[/](?:pasted-content-[A-Za-z0-9T._-]+|(?:[0-9]{4}(?:-[0-9]{2}){2}T[0-9]{2}(?:-[0-9]{2}){2}(?:[.][0-9]{3})?Z?-)?PUBLIC_COUNCILS_AIRO_(?:PRECHECK|VALIDATE))[.]txt$/.test(p);
+const deliveries=pending.filter(s=>/^(?:[?][?]|A ) /.test(s)&&instruction(s.slice(3))&&/BLUEOAK_PUBLIC_COUNCILS_(?:PREFLIGHT|POSTCHECK)_V1/.test(readFileSync(s.slice(3),'utf8')));
+assert.ok(pending.every(s=>deliveries.includes(s)),'STOP: pending work; report paths without repairing');
+const base='62a8cf44feecebf8a113896306510c66ee9e27b0',release='e3ed4f95de4cae858e07d33fbbd2d4a20833d97f';
+assert.ok([base,release].every(s=>/^[a-f0-9]{40}$/.test(s)),'Use actual full SHAs');
+const files=[["server/content-api.mjs","fcebdb7f37736c040b795c05455cac13dabaaaf5993ac25bff2d15d1b95f5736","M"],["server/mysql/governance-repository.mjs","68c5a624781b93ff7b3dacc8597892d15051927210efce3d6603e6c2edb47de4","M"],["src/components/shared/CouncilRoster.tsx","310688c5ffb36b060d990c0f78874ceb3c6646bfdde316fb97bc1c0c2a002824","A"],["src/lib/PublicContentProvider.tsx","917da58fec6181fb4a1ec21d3c666ca1819bb0ef1af53e5337d1e4f9ff0d9812","M"],["src/lib/PublicCouncilProvider.tsx","1c00dfc8773e8ab278e14c8a21f0de542aeb27e89244646edde91ebed46ad991","A"],["src/lib/council-public.ts","005a731c9155183d4d36c9351acddddb3af9758b2f4c0c93ae2b17194eeec57a","A"],["src/pages/CharterCouncilPage.tsx","eb502ebe72ba52139ca6ee0c8fc2967fbe7fb32b90f00564ba307dfd6b29d328","M"],["src/pages/CouncilsCommitteesPage.tsx","c9e48463b16b09426170e0184a4766002f08bc7650429286387becea5c166cd4","M"],["src/pages/FinanceCommitteePage.tsx","faca5bce2f8713d758e67bae5d05e014d6706ba110a7bd6cd436d6bdaa707917","M"],["src/pages/ParentCouncilPage.tsx","5943ee6a7e22fb51b1c9b04cbc5e7955efabbeef9fb0a39d8d40472fc97c6654","M"],["tests/helpers/run-public-councils.mjs","63e8e163606cdef181742d09d5face6480259e736a0bde89af999d92d34db3c3","A"],["tests/public-councils.test.mjs","7475caf061e19f162142274fd06464013a3eb19123292b66777d97bd1d0645e9","A"]];
+const allowed=new Map(files.map(([p,,a])=>[p,a]));
+const delivery=p=>/^docs[/](?:pasted-content-[A-Za-z0-9T._-]+|(?:[0-9]{4}(?:-[0-9]{2}){2}T[0-9]{2}(?:-[0-9]{2}){2}(?:[.][0-9]{3})?Z?-)?PUBLIC_COUNCILS_AIRO_(?:PRECHECK|VALIDATE))[.]txt$/.test(p);
+const changes=(a,b)=>git('diff','--no-renames','--name-status',a,b).split('\n').filter(Boolean).map(s=>s.split('\t'));
+const scope=changes(base,release).filter(([s,p])=>!(['A','D'].includes(s)&&delivery(p)));
+assert.equal(scope.length,files.length,'STOP: unexpected release scope');
+for(const[s,p]of scope)assert.equal(allowed.get(p),s,'STOP: unexpected release path '+p);
+git('merge-base','--is-ancestor',release,'HEAD');
+for(const[s,p]of changes(release,'HEAD'))assert.ok(s==='A'&&delivery(p),'STOP: later application changes '+p);
+for(const[p,h]of files)assert.equal(hash(p),h,'STOP: release hash mismatch '+p);
+console.log('PASS: release ancestry, exact 12-file application scope and all file hashes.');
+const out=execFileSync(process.execPath,['tests/helpers/run-public-councils.mjs'],{encoding:'utf8',maxBuffer:16*1024*1024});
+console.log(out.split('\n').filter(s=>/^(PASS:|FAIL:|# (tests|pass|fail|skipped)\b)/.test(s)).join('\n'));
+NODE
+
+Return only: release/scope/hashes PASS or mismatch; production build result; council tests (expected 30 passed), existing update tests (56 passed), recovery checks (12 passed), with failed/skipped counts. Do not rerun completed photo acceptance. Stop; do not enable PUBLIC_COUNCILS_ENABLED or publish.
