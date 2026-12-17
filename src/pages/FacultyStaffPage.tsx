@@ -16,7 +16,8 @@ import {
 import PageHeader from "../components/shared/PageHeader";
 import StaffPhoneExtension from "../components/shared/StaffPhoneExtension";
 import { type StaffMember } from "../data/staff";
-import { usePublicContent, PublicContentNotice } from "../lib/PublicContentProvider";
+import { PublicContentNotice } from "../lib/PublicContentProvider";
+import { useSectionPublicContent } from "../lib/use-section-public-content";
 
 const categoryIcons: Record<string, React.ReactNode> = {
   administration: <Shield className="w-4 h-4" />,
@@ -308,13 +309,13 @@ function StaffGrid({
 
 /* ── Main page ──────────────────────────────────────── */
 export default function FacultyStaffPage() {
-  const content = usePublicContent();
+  const content = useSectionPublicContent('staff');
   const { staffData } = content;
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
-  if (content.state !== "ready") return <PublicContentNotice label="Faculty & Staff" />;
+  if (content.state !== "ready") return <PublicContentNotice label="Faculty & Staff" content={content} />;
   const filteredData = staffData
     .map((category) => ({
       ...category,

@@ -1,4 +1,6 @@
 import { useRef, type ReactNode } from "react";
+import { useSectionControls } from "../data/SectionEditorProvider";
+import SectionPublishControl from "./SectionPublishControl";
 import { Eye, Archive, RotateCcw, X, LockKeyhole } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import {
@@ -122,7 +124,9 @@ export function RecordActions({
     </div>
   );
 }
-export function PublishControl() {
+export function PublishControl({section,editing=false}:{section?:"staff"|"announcements";editing?:boolean}) {
+  const data=useSectionControls();
+  if(section&&data?.sectionMode)return <SectionPublishControl editing={editing}/>;
   return (
     <div className="admin-publish-control">
       <Button

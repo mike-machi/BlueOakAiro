@@ -11,7 +11,7 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { NativeSelect } from "../../components/ui/native-select";
-import { usePreview } from "../data/PreviewProvider";
+import { useSectionEditor as usePreview } from "../data/SectionEditorProvider";
 import type {
   StaffRecord,
   StaffGroup,
@@ -30,7 +30,9 @@ import {
 import PhotoField from "./PhotoField";
 import { adminPhotoSource } from "../../lib/photos";
 export default function StaffEditor() {
-  const { staff, categories, update, databaseStatus, databaseRevision, databaseBusy, setEditorPending } = usePreview();
+  const editor = usePreview();
+  const { staff, categories, update, databaseStatus, databaseRevision, databaseBusy, setEditorPending } = editor;
+  const databaseMode = 'sectionMode' in editor && editor.sectionMode;
   const [photoBusy,setPhotoBusy] = useState(false);
   const [photoPending,setPhotoPending] = useState(false);
   const [query, setQuery] = useState("");
@@ -447,7 +449,7 @@ export default function StaffEditor() {
             </p>
           )}
           <div className="admin-inline-actions">
-            <Button type="submit" disabled={photoBusy || photoPending || databaseBusy}>Save preview draft</Button>
+            <Button type="submit" disabled={photoBusy || photoPending || databaseBusy}>{databaseMode?'Add changes to workspace':'Save preview draft'}</Button>
             <Button
               variant="outline"
               onClick={() => {
@@ -507,8 +509,7 @@ export default function StaffEditor() {
         </Field>
       </div>
       <p className="admin-status-line" aria-live="polite">
-        {shown.length} of {staff.length} people · published snapshots come from
-        existing content, not a live connection.
+        {shown.length} of {staff.length} people · {databaseMode?'MySQL drafts; the public directory changes only when you publish.':'published snapshots come from existing content, not a live connection.'}
       </p>
       {!shown.length ? (
         <EmptyState
@@ -610,7 +611,7 @@ export default function StaffEditor() {
           })}
         </div>
       )}
-      <PublishControl />
+      <PublishControl section="staff" editing={draft!==null||categoryDrafts!==null} />
       <PreviewDialog
         open={!!preview}
         onOpenChange={(open) => !open && setPreview(null)}

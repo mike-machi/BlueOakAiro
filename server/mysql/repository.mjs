@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createMysqlPool } from './connection.mjs';
 import { createGovernanceRepository } from './governance-repository.mjs';
+import { createSectionRepository } from './section-repository.mjs';
 import { managedPhotoId, photoUrl } from '../photos.mjs';
 import { ContentError, emptySnapshot, validateSnapshot, assertPublishable, markPublished, stamp } from '../content-model.mjs';
 const clone = value => structuredClone(value);
@@ -149,6 +150,7 @@ export function createMysqlRepository(env = process.env, injectedPool) {
   return {
     getPool,
     ...councilMethods,
+    ...createSectionRepository(getPool),
     /** Immutable assets live outside snapshots; uploading never changes workspace/publication pointers. */
     async savePhoto(photo, { actorId }) {
       requirePhotos();

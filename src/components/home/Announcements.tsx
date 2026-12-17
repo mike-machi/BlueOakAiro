@@ -2,7 +2,8 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Megaphone, Calendar, Star, Newspaper, Pin, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { type Announcement } from "../../data/announcements";
-import { usePublicContent, PublicContentNotice } from "../../lib/PublicContentProvider";
+import { PublicContentNotice } from "../../lib/PublicContentProvider";
+import { useSectionPublicContent } from "../../lib/use-section-public-content";
 
 const categoryConfig: Record<Announcement["category"], { icon: typeof Megaphone; color: string; bg: string; label: string }> = {
   news: { icon: Newspaper, color: "text-oak-blue", bg: "bg-blue-50", label: "News" },
@@ -78,7 +79,7 @@ function AnnouncementCard({ item }: { item: Announcement }) {
 }
 
 export default function Announcements() {
-  const content = usePublicContent();
+  const content = useSectionPublicContent('announcements');
   const { announcements } = content;
   // Sort: pinned first, then by date
   const sorted = [...announcements].sort((a, b) => {
@@ -110,7 +111,7 @@ export default function Announcements() {
     };
   }, [updateArrows, content.state, sorted.length]);
 
-  if (content.state !== "ready") return <PublicContentNotice label="School News & Announcements" />;
+  if (content.state !== "ready") return <PublicContentNotice label="School News & Announcements" content={content} />;
   const page = (dir: "left" | "right") => {
     const el = scrollerRef.current;
     if (!el) return;

@@ -20,7 +20,7 @@ async function serve(t,options={}){
 }
 test('bundled status and locked private routes make no repository calls',async t=>{
   const repository=new Proxy({},{get(){throw Error('A disconnected API must not touch MySQL');}}),call=await serve(t,{repository});
-  const status=await call('/api/content-status');assert.deepEqual(status.value,{source:'bundled',authentication_configured:false,uploads_enabled:false,database_configured:false,photo_uploads_enabled:false,council_membership_enabled:false,public_councils_enabled:false});assert.equal(status.response.headers.get('cache-control'),'no-store');
+  const status=await call('/api/content-status');assert.deepEqual(status.value,{source:'bundled',authentication_configured:false,uploads_enabled:false,database_configured:false,photo_uploads_enabled:false,council_membership_enabled:false,public_councils_enabled:false,staff_content_enabled:false,announcements_content_enabled:false,public_staff_enabled:false,public_announcements_enabled:false});assert.equal(status.response.headers.get('cache-control'),'no-store');
   for(const path of ['/api/admin/snapshot','/api/admin/staff','/api/admin/uploads']){const r=await call(path);assert.equal(r.response.status,503);assert.equal(r.value.error.code,'AUTH_NOT_CONFIGURED');}
   const pub=await call('/api/public/snapshot');assert.equal(pub.value.error.code,'CONTENT_SOURCE_BUNDLED');
 });
