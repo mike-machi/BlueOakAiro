@@ -32,9 +32,10 @@ export default function NewsEditor() {
   const { announcements, update, databaseBusy } = editor;
   const sectionControls = useSectionControls();
   const databaseMode = Boolean(sectionControls?.sectionMode);
-  const locked = Boolean(databaseBusy || (databaseMode && sectionControls?.sectionUncertain));
-  async function persist(value:NewsRecord[]) {
-    if(sectionControls?.sectionMode)return sectionControls.commitSection('announcements',value);
+  const locked = Boolean(databaseBusy || (databaseMode && (sectionControls?.sectionUncertain || !sectionControls?.sectionPublicEnabled)));
+  const recordActionsLocked = locked || (databaseMode && sectionControls?.sectionRevision === 0);
+  async function persist(value:NewsRecord[],fieldMode?:'pin') {
+    if(sectionControls?.sectionMode)return sectionControls.commitSection('announcements',value,fieldMode);
     update('announcements',value);return true;
   }
   const [query, setQuery] = useState("");
@@ -80,7 +81,7 @@ export default function NewsEditor() {
   };
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!draft) return;
+    if (!draft || locked) return;
     if (!draft.title.trim() || !draft.description.trim()) {
       setError("A title and description are required.");
       return;
@@ -100,25 +101,25 @@ export default function NewsEditor() {
       title: draft.title.trim(),
       description: draft.description.trim(),
       link: draft.link?.trim() || undefined,
-      status: "draft",
+      status: draft.status === 'archived' ? 'archived' : 'draft',
       updated_at: new Date().toISOString(),
     };
     if(!await persist(announcements.some(n=>n.id===next.id)?announcements.map(n=>n.id===next.id?next:n):[...announcements,next]))return;
     setDraft(null);
-    setNotice(databaseMode?'Changes saved privately in MySQL. Publish News & Announcements when ready.':'Changes added to the workspace. Save drafts, then publish to update the public pages.');
+    setNotice(databaseMode?'Saved and updated the public announcements. No separate Publish step is needed.':'Changes added to the workspace. Save drafts, then publish to update the public pages.');
   }
   async function archive(record: NewsRecord) {
-    if(locked)return;
+    if(recordActionsLocked)return;
     setNotice('');
     const next=record.status==='archived'?'draft' as const:'archived' as const;
     if(!await persist(announcements.map(n=>n.id===record.id?{...n,status:next,updated_at:new Date().toISOString()}:n)))return;
-    setNotice(databaseMode?'Change saved privately in MySQL. Publish to update the public pages.':'Archive status changed in the preview workspace.');
+    setNotice(databaseMode?'Change saved and applied to the public website.':'Archive status changed in the preview workspace.');
   }
   async function pin(record: NewsRecord) {
-    if(locked)return;
+    if(recordActionsLocked)return;
     setNotice('');
-    if(!await persist(announcements.map(n=>n.id===record.id?{...n,pinned:!n.pinned,status:'draft' as const,updated_at:new Date().toISOString()}:n)))return;
-    setNotice(databaseMode?'Pinning saved privately in MySQL. Publish to update the public pages.':'Pinning updated in the preview workspace.');
+    if(!await persist(announcements.map(n=>n.id===record.id?{...n,pinned:!n.pinned,status:'draft' as const,updated_at:new Date().toISOString()}:n),'pin'))return;
+    setNotice(databaseMode?'Pinning saved and applied to the public website.':'Pinning updated in the preview workspace.');
   }
   return (
     <section className="admin-page" aria-labelledby="news-heading">
@@ -127,7 +128,7 @@ export default function NewsEditor() {
           <p className="admin-eyebrow">Communications / School updates</p>
           <h1 id="news-heading">News &amp; Announcements</h1>
           <p className="admin-muted">
-            Prepare timely school updates. Save changes privately, then publish this section when ready.
+            {databaseMode?'Save & Update makes your selected announcement public in one action. Pin, archive and restore actions also update the website immediately.':'Prepare timely school updates in the preview workspace.'}
           </p>
         </div>
         <Button onClick={add} disabled={!!draft || locked}>
@@ -147,13 +148,14 @@ export default function NewsEditor() {
           onSubmit={save}
           aria-label="Announcement editor"
         >
+          <fieldset disabled={Boolean(databaseBusy)} className="contents">
           <div className="admin-row admin-between">
             <h2>
               {announcements.some((n) => n.id === draft.id)
                 ? "Edit posting"
                 : "New posting"}
             </h2>
-            <StatusBadge status="draft" />
+            {databaseMode?<span className="admin-badge">Unsaved edit</span>:<StatusBadge status="draft" />}
           </div>
           <Field label="Title *" htmlFor="news-title">
             <Input
@@ -227,7 +229,7 @@ export default function NewsEditor() {
             </p>
           )}
           <div className="admin-inline-actions">
-            <Button type="submit" disabled={locked}>{databaseBusy?'Saving…':databaseMode?'Save changes':'Save preview draft'}</Button>
+            <Button type="submit" disabled={locked}>{databaseBusy?'Updating…':databaseMode?'Save & Update':'Save preview draft'}</Button>
             <Button variant="outline" onClick={() => setPreview(draft)}>
               Preview posting
             </Button>
@@ -241,6 +243,7 @@ export default function NewsEditor() {
               Cancel
             </Button>
           </div>
+          </fieldset>
         </form>
       )}
       <div className="admin-toolbar">
@@ -339,14 +342,14 @@ export default function NewsEditor() {
                     Edit
                   </Button>
                   {item.status !== "archived" && (
-                    <Button variant="ghost" size="sm" disabled={locked || !!draft} onClick={() => void pin(item)}>
+                    <Button variant="ghost" size="sm" disabled={recordActionsLocked || !!draft} onClick={() => void pin(item)}>
                       {item.pinned ? <PinOff size={15} /> : <Pin size={15} />}{" "}
                       {item.pinned ? "Unpin" : "Pin"}
                     </Button>
                   )}
                 </div>
                 <RecordActions
-                  disabled={locked || !!draft}
+                  disabled={recordActionsLocked || !!draft}
                   archived={item.status === "archived"}
                   onArchive={() => archive(item)}
                   onPreview={() => setPreview(item)}

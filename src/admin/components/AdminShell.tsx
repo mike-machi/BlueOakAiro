@@ -152,7 +152,7 @@ function Shell() {
               )}
             </p>
             <p className="admin-help">
-              {unsaved ? "Unsaved workspace or form edits remain. Finish saving before leaving." : "Section drafts load in their editors. Completed saves stay private until published."}
+              {unsaved ? "Unsaved workspace or form edits remain. Finish saving before leaving." : "Staff and Announcements use Save & Update to update the public website."}
             </p>
           </div>
           <div className="admin-inline-actions">
@@ -177,7 +177,7 @@ function Shell() {
         </div>
         <div className="admin-shell-notice">
           <p>
-            <strong>Protected administration.</strong> Existing server sign-in and permissions are retained. Staff and Announcements save completed changes privately in MySQL; publishing remains a separate reviewed section action. Council retains its existing workflow.
+            <strong>Protected administration.</strong> Existing server sign-in and permissions are retained. Staff and Announcements use Save & Update to save selected changes and update the public website in one action. Council retains its existing workflow.
           </p>
           {(warnings.length > 0 || recovery.length > 0) && (
             <p>

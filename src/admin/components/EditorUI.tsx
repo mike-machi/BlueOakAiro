@@ -139,7 +139,7 @@ export function PublishControl({section,editing=false}:{section?:"staff"|"announ
         Publish unavailable
       </Button>
       <span className="admin-help">
-        Open an enabled section to save privately and publish deliberately. Legacy whole-workspace publication is not the routine section workflow.
+        Open Staff or Announcements and use Save & Update to update the website in one action. Legacy whole-workspace publication is not the routine section workflow.
       </span>
     </div>
   );

@@ -1,4 +1,5 @@
 import { ContentError } from '../content-model.mjs';
+import { createLiveSections } from './section-live.mjs';
 import { emptySection, keysFor, validateSection, sectionStatus, publicSection } from '../section-model.mjs';
 import { managedPhotoId } from '../photos.mjs';
 const decode = value => typeof value === 'string' ? JSON.parse(value) : value;
@@ -58,6 +59,7 @@ export function createSectionRepository(getPool) {
     finally { c.release(); }
   }
   return {
+    ...createLiveSections({getPool, state, payload}),
     readSectionDraft: section => read(section, false),
     readSectionPublic: section => read(section, true),
     saveSectionDraft: (section, raw, options) => write(section, raw, options, false),

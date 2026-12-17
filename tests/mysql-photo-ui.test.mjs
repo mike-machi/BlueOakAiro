@@ -32,7 +32,7 @@ test('photo controls render loading/error/accessibility states and never insert 
   assert.match(field,/onChange\(\{ image: receipt\.url/);assert.doesNotMatch(field,/onChange\(\{ image: (selection|prepared)/);
   assert.match(staff,/databaseStatus\?\.authentication_configured/);assert.match(staff,/databaseStatus\?\.photo_uploads_enabled/);
   assert.match(staff,/databaseRevision !== null/);
-  assert.match(staff,/const locked = Boolean\(databaseBusy \|\| \(databaseMode && sectionControls\?\.sectionUncertain\)\)/);
+  assert.match(staff,/const locked = Boolean\(databaseBusy \|\| \(databaseMode && \(sectionControls\?\.sectionUncertain \|\| !sectionControls\?\.sectionPublicEnabled\)\)\)/);
   assert.match(staff,/disabled=\{photoBusy \|\| photoPending \|\| locked\}/);
   assert.match(staff,/if \(photoPending\)/);assert.match(field,/onPendingChange\(Boolean\(selection\)\)/);
   assert.match(await readFile('src/pages/FacultyStaffPage.tsx','utf8'),/alt=\{member\.(?:imageAlt \|\| member\.)?name\}/);
