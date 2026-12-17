@@ -6,7 +6,7 @@
   "main": "server.mjs",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/restore-assets.mjs && tsc -b && vite build",
+    "build": "NODE_ENV=production node scripts/restore-assets.mjs && NODE_ENV=production tsc -b && NODE_ENV=production vite build",
     "start": "node server.mjs",
     "preview": "vite preview",
     "package:deploy": "node scripts/package-deploy.mjs",
