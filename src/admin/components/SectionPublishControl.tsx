@@ -10,15 +10,15 @@ export default function SectionPublishControl({editing=false}:{editing?:boolean}
   const locked=editing||data.sectionBusy;
   return <section className="admin-panel admin-stack" aria-label={`${label} publishing`} aria-busy={data.sectionBusy}>
     <div className="admin-row admin-between admin-wrap"><h2>{label} · MySQL</h2><span className="admin-badge">{data.sectionRevision===null?'Loading saved drafts':`Revision ${data.sectionRevision}`}</span></div>
-    <p className="admin-help">Save changes privately, then publish this section when ready. Other sections, councils and meeting documents are not published by this action.</p>
+    <p className="admin-help">Completed edits save privately to MySQL when you choose Save changes. Archive, restore, pin and ordering actions also save automatically. Publish this section when ready; other sections and meeting documents are not affected.</p>
     <div className="admin-row admin-wrap">
       <Button variant="outline" disabled={locked} onClick={()=>data.sectionDirty?setConfirm('reload'):void data.reloadSection()}>Reload drafts</Button>
-      <Button variant="outline" disabled={locked||!data.sectionReady||!data.sectionDirty||data.sectionUncertain} onClick={()=>void data.saveSection()}>Save drafts</Button>
+      {data.sectionDirty && <Button variant="outline" disabled={locked||!data.sectionReady||data.sectionUncertain} onClick={()=>void data.saveSection()}>{data.sectionRevision===0?'Save initial drafts':'Save unsaved drafts'}</Button>}
       <Button disabled={locked||!data.sectionReady||data.sectionDirty||!data.sectionRevision||data.sectionUncertain} onClick={()=>setConfirm('publish')}>Publish {label}</Button>
       <Button variant="ghost" onClick={data.backupSection} disabled={data.sectionBusy}>Download section backup</Button>
     </div>
     {data.sectionBusy&&<div role="status" aria-label="Loading or saving section"><div className="admin-loading"/><span className="sr-only">Loading or saving section</span></div>}
-    <p className="admin-help">{editing?'Finish or cancel the open form before saving, reloading or publishing.':data.sectionDirty?'Unsaved changes — save drafts before publishing.':'Saved drafts stay private until published.'} {!data.sectionPublicEnabled&&'Public delivery is not enabled; publishing will not yet change the public page.'}</p>
+    <p className="admin-help">{editing?'Finish or cancel the open form before saving, reloading or publishing.':data.sectionDirty?(data.sectionRevision===0?'Review the initial bundled content before its first private save.':'Some changes are not saved. Resolve the error or save drafts before publishing.'):'Changes are saved privately. No additional workspace save is needed.'} {!data.sectionPublicEnabled&&'Public delivery is not enabled; publishing will not yet change the public page.'}</p>
     {data.sectionError&&<p role="alert" className="admin-error">{data.sectionError}</p>}
     {data.sectionUncertain&&<p className="admin-help">Do not retry the write blindly. Download a section backup, reload, and check whether the change was saved.</p>}
     {data.sectionMessage&&<p role="status" className="admin-help">{data.sectionMessage}</p>}

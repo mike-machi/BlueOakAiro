@@ -60,7 +60,7 @@ class AdminBoundary extends Component<
   }
 }
 function Shell() {
-  const { dirty, editorPending, exportPreview, warnings, recovery, databaseBusy } = usePreview();
+  const { dirty, editorPending, warnings, recovery, databaseBusy } = usePreview();
   const council = useCouncil();
   const unsaved = dirty || council.dirty || editorPending || council.editorPending;
   const [dark, setDark] = useState(false);
@@ -88,7 +88,7 @@ function Shell() {
       const next = new URL(link.href,window.location.href);
       if (next.pathname === window.location.pathname && next.origin === window.location.origin) return;
       const leavingAdmin = next.origin !== window.location.origin || !/^\/admin(?:\/|$)/.test(next.pathname);
-      if ((editorPending || council.editorPending || (leavingAdmin && unsaved)) && !window.confirm("Leave this page? Unfinished form edits may be lost. Save to the workspace or download a backup first.")) { event.preventDefault(); event.stopPropagation(); }
+      if ((editorPending || council.editorPending || (leavingAdmin && unsaved)) && !window.confirm("Leave this page? Unfinished form edits may be lost. Save your edit or download a backup first.")) { event.preventDefault(); event.stopPropagation(); }
     }}>
       <aside className="admin-sidebar">
         <div className="admin-brand">
@@ -152,18 +152,12 @@ function Shell() {
               )}
             </p>
             <p className="admin-help">
-              {unsaved
-                ? "Session has unpublished edits. "
-                : "No session edits yet. "}
-              Refresh or leaving admin discards session changes.
+              {unsaved ? "Unsaved workspace or form edits remain. Finish saving before leaving." : "Section drafts load in their editors. Completed saves stay private until published."}
             </p>
           </div>
           <div className="admin-inline-actions">
             {sessionEmail && <Button variant="outline" size="sm" className="admin-mobile-signout" onClick={handleSignOut} disabled={signingOut || databaseBusy || council.busy}><LogOut size={14}/>{signingOut ? "Signing out…" : "Sign out"}</Button>}
-            <Button variant="outline" size="sm" onClick={exportPreview} disabled={editorPending || council.editorPending || databaseBusy || council.busy}>
-              <Download size={15} />
-              Back up content
-            </Button>
+            <Button asChild variant="outline" size="sm"><Link to="/admin/setup"><Download size={15}/>Backups & recovery</Link></Button>
             <Button
               variant="ghost"
               size="icon"
@@ -183,17 +177,17 @@ function Shell() {
         </div>
         <div className="admin-shell-notice">
           <p>
-            <strong>Protected administration.</strong> Existing server sign-in and permissions are retained. Session edits are not automatically saved or published. Council and photo features stay locked until separately approved activation.
+            <strong>Protected administration.</strong> Existing server sign-in and permissions are retained. Staff and Announcements save completed changes privately in MySQL; publishing remains a separate reviewed section action. Council retains its existing workflow.
           </p>
           {(warnings.length > 0 || recovery.length > 0) && (
             <p>
-              <Link className="admin-inline-link" to="/admin">
+              <Link className="admin-inline-link" to="/admin/setup">
                 Review {recovery.length} preserved browser draft
                 {recovery.length === 1 ? "" : "s"}
                 {warnings.length
                   ? ` and ${warnings.length} recovery warning${warnings.length === 1 ? "" : "s"}`
                   : ""}{" "}
-                on the overview.
+                in Setup & backups.
               </Link>
             </p>
           )}

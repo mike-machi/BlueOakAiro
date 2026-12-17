@@ -11,6 +11,7 @@ type ContextValue = ReturnType<typeof usePreview> & {
   sectionMode:boolean; section:ContentSection; sectionReady:boolean; sectionDirty:boolean;
   sectionError:string; sectionMessage:string; sectionRevision:number|null; sectionBusy:boolean;
   sectionUncertain:boolean; sectionPublicEnabled:boolean;
+  commitSection:<K extends keyof ScopedData>(key:K,value:ScopedData[K])=>Promise<boolean>;
   reloadSection:()=>Promise<boolean>; saveSection:()=>Promise<boolean>; publishSection:()=>Promise<boolean>; backupSection:()=>void;
 };
 const Context = createContext<ContextValue|null>(null);
@@ -27,14 +28,14 @@ export function SectionEditorProvider({section,children}:{section:ContentSection
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const select = (value:ScopedData) => section==='staff' ? {categories:value.categories,staff:value.staff} : {announcements:value.announcements};
   const backupSection = () => downloadBlob(new Blob([JSON.stringify({schema_version:1,scope:section,exported_at:new Date().toISOString(),revision,unsaved:dirty,data:select(data)},null,2)],{type:'application/json'}),`blue-oak-${section}-drafts.json`);
-  async function run(operation:'load'|'save'|'publish') {
+  async function run(operation:'load'|'save'|'publish', candidate:ScopedData=data) {
     if (!enabled || running.current) return false;
     running.current=true;setBusy(true);setError('');setMessage('');
     try {
       if(operation!=='load' && (revision===null || uncertain)) throw new Error('Back up your edit and reload saved section drafts before continuing.');
       if(operation==='publish' && dirty) throw new Error('Save this section before publishing.');
       const path=`/api/admin/sections/${section}/snapshot`;
-      const result=await contentRequest<{data:SectionSnapshot}>(path+(operation==='publish'?'/publish':''),operation==='load'?'GET':operation==='save'?'PUT':'POST',operation==='load'?undefined:operation==='save'?{data:select(data),expected_revision:revision}:{expected_revision:revision});
+      const result=await contentRequest<{data:SectionSnapshot}>(path+(operation==='publish'?'/publish':''),operation==='load'?'GET':operation==='save'?'PUT':'POST',operation==='load'?undefined:operation==='save'?{data:select(candidate),expected_revision:revision}:{expected_revision:revision});
       const next=result.data;
       const keys=section==='staff'?['categories','staff'] as const:['announcements'] as const;
       if(!next || !Number.isSafeInteger(next.revision) || next.revision<0 || !keys.every(key=>Array.isArray(next[key])&&next[key]!.every(row=>row&&typeof row==='object'))) throw new Error('The section service returned invalid data. Back up your edit and reload.');
@@ -49,6 +50,16 @@ export function SectionEditorProvider({section,children}:{section:ContentSection
       return false;
     } finally {running.current=false;if(mounted.current)setBusy(false);}
   }
+  async function commitSection<K extends keyof ScopedData>(key:K,value:ScopedData[K]) {
+    if(!enabled)return false;
+    if(running.current||revision===null||uncertain){setError('Wait for saving to finish, or download a backup and reload after a failed write.');return false;}
+    if(!(section==='staff'?['categories','staff']:['announcements']).includes(key)){setError('This editor cannot change another section.');return false;}
+    const candidate={...data,[key]:structuredClone(value)};
+    setData(candidate);setDirty(true);
+    // Pass the candidate explicitly: React state has not updated yet.
+    return run('save',candidate);
+  }
+  useEffect(()=>{void preview.checkDatabaseStatus();},[]);
   useEffect(()=>{if(enabled)void run('load');},[enabled]);
   useEffect(()=>{if(!enabled||!dirty)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[enabled,dirty]);
   const update:typeof preview.update=(key,value)=>{
@@ -59,7 +70,7 @@ export function SectionEditorProvider({section,children}:{section:ContentSection
   };
   if(!browserMode&&!preview.databaseStatus)return <section className="admin-panel admin-stack" aria-label="Checking section connection"><h2>Checking content service</h2>{preview.databaseError?<p role="alert" className="admin-error">{preview.databaseError}</p>:<div role="status" className="admin-loading"/>}<Button variant="outline" onClick={()=>void preview.checkDatabaseStatus()}>Retry connection</Button></section>;
   if(enabled&&revision===null)return <section className="admin-panel admin-stack" aria-label="Loading section drafts"><h2>Loading saved {section==='staff'?'Staff':'Announcements'} drafts</h2>{error?<p role="alert" className="admin-error">{error}</p>:<div role="status" className="admin-loading"/>}<Button variant="outline" disabled={busy} onClick={()=>void run('load')}>Retry loading</Button></section>;
-  return <Context.Provider value={{...preview,...(enabled?{...data,update,dirty,databaseRevision:revision,databaseBusy:busy}:{}),sectionMode:enabled,section,sectionReady:revision!==null,sectionDirty:dirty,sectionRevision:revision,sectionBusy:busy,sectionError:error,sectionMessage:message,sectionUncertain:uncertain,sectionPublicEnabled:Boolean(preview.databaseStatus?.[section==='staff'?'public_staff_enabled':'public_announcements_enabled']),reloadSection:()=>run('load'),saveSection:()=>run('save'),publishSection:()=>run('publish'),backupSection}}>{children}</Context.Provider>;
+  return <Context.Provider value={{...preview,...(enabled?{...data,update,dirty,databaseRevision:revision,databaseBusy:busy}:{}),commitSection,sectionMode:enabled,section,sectionReady:revision!==null,sectionDirty:dirty,sectionRevision:revision,sectionBusy:busy,sectionError:error,sectionMessage:message,sectionUncertain:uncertain,sectionPublicEnabled:Boolean(preview.databaseStatus?.[section==='staff'?'public_staff_enabled':'public_announcements_enabled']),reloadSection:()=>run('load'),saveSection:()=>run('save'),publishSection:()=>run('publish'),backupSection}}>{children}</Context.Provider>;
 }
 export function useSectionEditor(){const section=useContext(Context);const preview=usePreview();return section||preview;}
 export function useSectionControls(){return useContext(Context);}

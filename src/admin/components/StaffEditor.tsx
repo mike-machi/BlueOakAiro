@@ -1,4 +1,6 @@
 import { useState, useEffect, type FormEvent } from "react";
+import PhotoField from './PhotoField';
+import { adminPhotoSource } from '../../lib/photos';
 import {
   Plus,
   Pencil,
@@ -11,7 +13,7 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { NativeSelect } from "../../components/ui/native-select";
-import { useSectionEditor as usePreview } from "../data/SectionEditorProvider";
+import { useSectionEditor as usePreview, useSectionControls } from "../data/SectionEditorProvider";
 import type {
   StaffRecord,
   StaffGroup,
@@ -27,14 +29,19 @@ import {
   PublishControl,
 } from "./EditorUI";
 
-import PhotoField from "./PhotoField";
-import { adminPhotoSource } from "../../lib/photos";
 export default function StaffEditor() {
   const editor = usePreview();
-  const { staff, categories, update, databaseStatus, databaseRevision, databaseBusy, setEditorPending } = editor;
-  const databaseMode = 'sectionMode' in editor && editor.sectionMode;
-  const [photoBusy,setPhotoBusy] = useState(false);
-  const [photoPending,setPhotoPending] = useState(false);
+  const { setEditorPending } = editor;
+  const { staff, categories, update, databaseStatus, databaseRevision, databaseBusy } = editor;
+  const sectionControls = useSectionControls();
+  const databaseMode = Boolean(sectionControls?.sectionMode);
+  const locked = Boolean(databaseBusy || (databaseMode && sectionControls?.sectionUncertain));
+  async function persist<K extends 'staff'|'categories'>(key:K,value:import('../../lib/content-api').ContentData[K]) {
+    if(sectionControls?.sectionMode)return sectionControls.commitSection(key,value);
+    update(key,value);return true;
+  }
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoPending, setPhotoPending] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("active");
@@ -45,8 +52,7 @@ export default function StaffEditor() {
   const [categoryDrafts, setCategoryDrafts] = useState<StaffGroup[] | null>(
     null,
   );
-  const editorOpen = draft !== null || categoryDrafts !== null;
-  useEffect(() => { setEditorPending(editorOpen); return () => setEditorPending(false); }, [editorOpen,setEditorPending]);
+  useEffect(()=>{setEditorPending(Boolean(draft || categoryDrafts || photoPending || photoBusy || databaseBusy));return()=>setEditorPending(false);},[draft, categoryDrafts, photoPending, photoBusy, databaseBusy, setEditorPending]);
   const orderedCategories = [...categories].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
@@ -85,9 +91,11 @@ export default function StaffEditor() {
     setError("");
     setNotice("");
   }
-  function save(event: FormEvent) {
+  async function save(event: FormEvent) {
     event.preventDefault();
-    if (!draft || photoBusy || photoPending || databaseBusy) return;
+    if (!draft) return;
+    if (photoBusy || databaseBusy) { setError('Wait for photo or database processing to finish before saving.'); return; }
+    if (photoPending) { setError('Use this photo or discard the selection before saving this person.'); return; }
     if (
       !draft.name.trim() ||
       !draft.title.trim() ||
@@ -127,35 +135,21 @@ export default function StaffEditor() {
       status: "draft",
       updated_at: new Date().toISOString(),
     };
-    update(
-      "staff",
-      staff.some((s) => s.id === saved.id)
-        ? staff.map((s) => (s.id === saved.id ? saved : s))
-        : [...staff, saved],
-    );
+    if(!await persist("staff", staff.some((s) => s.id === saved.id)
+      ? staff.map((s) => (s.id === saved.id ? saved : s)) : [...staff, saved]))return;
     setDraft(null);
-    setNotice(
-      "Preview draft updated in this session only. Nothing was published.",
-    );
+    setNotice(databaseMode ? 'Changes saved privately in MySQL. Publish Faculty & Staff when ready.' : 'Changes added to the workspace. Save drafts, then publish to update the directory.');
   }
-  function changeStatus(record: StaffRecord) {
-    const next: PublicationStatus =
-      record.status === "archived" ? "draft" : "archived";
-    update(
-      "staff",
-      staff.map((s) =>
-        s.id === record.id
-          ? { ...s, status: next, updated_at: new Date().toISOString() }
-          : s,
-      ),
-    );
-    setNotice(
-      next === "archived"
-        ? "Archived in preview only. You can restore it using the Archived filter."
-        : "Restored as a preview draft.",
-    );
+  async function changeStatus(record: StaffRecord) {
+    if(locked)return;
+    setNotice('');
+    const next: PublicationStatus = record.status === "archived" ? "draft" : "archived";
+    if(!await persist("staff",staff.map(s=>s.id===record.id?{...s,status:next,updated_at:new Date().toISOString()}:s)))return;
+    setNotice(databaseMode ? 'Change saved privately in MySQL. Publish to update the directory.' : 'Archive status changed in the preview workspace.');
   }
-  function move(record: StaffRecord, direction: number) {
+  async function move(record: StaffRecord, direction: number) {
+    if(locked)return;
+    setNotice('');
     const members = staff
       .filter(
         (s) => s.category_id === record.category_id && s.status !== "archived",
@@ -166,22 +160,10 @@ export default function StaffEditor() {
     if (other < 0 || other >= members.length) return;
     [members[index], members[other]] = [members[other], members[index]];
     const positions = new Map(members.map((s, i) => [s.id, i]));
-    update(
-      "staff",
-      staff.map((s) =>
-        positions.has(s.id)
-          ? {
-              ...s,
-              sort_order: positions.get(s.id)!,
-              status: "draft" as const,
-              updated_at: new Date().toISOString(),
-            }
-          : s,
-      ),
-    );
-    setNotice("Display order changed in preview only.");
+    if(!await persist('staff',staff.map(s=>positions.has(s.id)?{...s,sort_order:positions.get(s.id)!,status:'draft' as const,updated_at:new Date().toISOString()}:s)))return;
+    setNotice(databaseMode?'Display order saved privately in MySQL. Publish to update the directory.':'Display order changed in the preview workspace.');
   }
-  function saveCategories() {
+  async function saveCategories() {
     if (!categoryDrafts) return;
     if (categoryDrafts.some((c) => !c.name.trim())) {
       setError("Every category needs a name.");
@@ -194,17 +176,10 @@ export default function StaffEditor() {
       setError("Category names must be distinct.");
       return;
     }
-    update(
-      "categories",
-      categoryDrafts.map((c, i) => ({
-        ...c,
-        name: c.name.trim(),
-        sort_order: i,
-      })),
-    );
+    if(!await persist('categories',categoryDrafts.map((c,i)=>({...c,name:c.name.trim(),sort_order:i}))))return;
     setCategoryDrafts(null);
-    setError("");
-    setNotice("Categories updated in this preview session.");
+    setError('');
+    setNotice(databaseMode?'Categories saved privately in MySQL. Publish to update the directory.':'Categories updated in the preview workspace.');
   }
   return (
     <section className="admin-page" aria-labelledby="staff-heading">
@@ -213,13 +188,13 @@ export default function StaffEditor() {
           <p className="admin-eyebrow">People / Directory</p>
           <h1 id="staff-heading">Faculty &amp; Staff</h1>
           <p className="admin-muted">
-            Manage the people behind Blue Oak. Edits remain in this preview
-            session.
+            Manage the people behind Blue Oak. Save changes privately, then publish the directory when ready.
           </p>
         </div>
         <div className="admin-inline-actions">
           <Button
             variant="outline"
+            disabled={locked || !!draft || !!categoryDrafts}
             onClick={() => {
               setCategoryDrafts(structuredClone(orderedCategories));
               setError("");
@@ -228,12 +203,13 @@ export default function StaffEditor() {
             <FolderPen size={16} />
             Categories
           </Button>
-          <Button onClick={add} disabled={!categories.length || !!draft}>
+          <Button onClick={add} disabled={!categories.length || !!draft || !!categoryDrafts || locked}>
             <Plus size={16} />
             Add person
           </Button>
         </div>
       </header>
+      <PublishControl section="staff" editing={draft!==null||categoryDrafts!==null} />
       {notice && (
         <p className="admin-banner" role="status">
           {notice}
@@ -314,7 +290,7 @@ export default function StaffEditor() {
               <Plus size={15} />
               Add category
             </Button>
-            <Button onClick={saveCategories}>Apply to preview</Button>
+            <Button disabled={locked} onClick={()=>void saveCategories()}>{databaseBusy?'Saving…':databaseMode?'Save categories':'Apply to preview'}</Button>
             <Button
               variant="ghost"
               onClick={() => {
@@ -421,20 +397,16 @@ export default function StaffEditor() {
               />
             </Field>
           </div>
-          <Field
-            label="Photo URL"
-            htmlFor="staff-photo"
-            hint="HTTPS or an existing site-relative path. Photo storage is controlled separately below."
-          >
-            <Input
-              id="staff-photo"
-              value={draft.image || ""}
-              onChange={(e) => patch({ image: e.target.value })}
-            />
-          </Field>
-          <PhotoField key={draft.id} image={draft.image} imageAlt={draft.imageAlt} name={draft.name}
-            enabled={databaseStatus?.authentication_configured === true && databaseStatus.photo_uploads_enabled === true && databaseRevision !== null && !databaseBusy}
-            onChange={patch} onBusyChange={setPhotoBusy} onPendingChange={setPhotoPending} />
+          <PhotoField
+            key={draft.id}
+            image={draft.image}
+            imageAlt={draft.imageAlt}
+            name={draft.name}
+            enabled={Boolean(databaseStatus?.authentication_configured && databaseStatus?.photo_uploads_enabled && databaseRevision !== null && !databaseBusy)}
+            onChange={patch}
+            onBusyChange={setPhotoBusy}
+            onPendingChange={setPhotoPending}
+          />
           <Field label="Biography" htmlFor="staff-bio">
             <Textarea
               id="staff-bio"
@@ -449,7 +421,7 @@ export default function StaffEditor() {
             </p>
           )}
           <div className="admin-inline-actions">
-            <Button type="submit" disabled={photoBusy || photoPending || databaseBusy}>{databaseMode?'Add changes to workspace':'Save preview draft'}</Button>
+            <Button type="submit" disabled={photoBusy || photoPending || locked}>{databaseBusy?'Saving…':databaseMode?'Save changes':'Save preview draft'}</Button>
             <Button
               variant="outline"
               onClick={() => {
@@ -568,7 +540,7 @@ export default function StaffEditor() {
                     <Button
                       variant="outline"
                       size="sm"
-                      disabled={!!draft}
+                      disabled={!!draft || locked}
                       onClick={() => {
                         setDraft({ ...person });
                         setError("");
@@ -583,7 +555,7 @@ export default function StaffEditor() {
                           variant="ghost"
                           size="icon"
                           aria-label={`Move ${person.name} up`}
-                          disabled={index <= 0}
+                          disabled={index <= 0 || locked || !!draft || !!categoryDrafts}
                           onClick={() => move(person, -1)}
                         >
                           <ArrowUp size={15} />
@@ -592,7 +564,7 @@ export default function StaffEditor() {
                           variant="ghost"
                           size="icon"
                           aria-label={`Move ${person.name} down`}
-                          disabled={index === peers.length - 1}
+                          disabled={index === peers.length - 1 || locked || !!draft || !!categoryDrafts}
                           onClick={() => move(person, 1)}
                         >
                           <ArrowDown size={15} />
@@ -601,6 +573,7 @@ export default function StaffEditor() {
                     )}
                   </div>
                   <RecordActions
+                    disabled={locked || !!draft || !!categoryDrafts}
                     archived={person.status === "archived"}
                     onArchive={() => changeStatus(person)}
                     onPreview={() => setPreview(person)}
@@ -611,7 +584,7 @@ export default function StaffEditor() {
           })}
         </div>
       )}
-      <PublishControl section="staff" editing={draft!==null||categoryDrafts!==null} />
+
       <PreviewDialog
         open={!!preview}
         onOpenChange={(open) => !open && setPreview(null)}
