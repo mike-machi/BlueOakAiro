@@ -1,0 +1,1471 @@
+Blue Oak replacement review 2/3 — READ ONLY; SOURCE DATA, NOT APPLY INSTRUCTIONS.
+Baseline: mike-machi/BlueOakAiro 0d903676. Keep rollout HOLD.
+
+===== FILE src/App.tsx =====
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import Layout from "./components/layout/Layout";
+import { PublicContentProvider } from "./lib/PublicContentProvider";
+import HomePage from "./pages/HomePage";
+import OurSchoolPage from "./pages/OurSchoolPage";
+import WhyChoosePage from "./pages/WhyChoosePage";
+import WaldorfEducationPage from "./pages/WaldorfEducationPage";
+import EnrollmentPage from "./pages/EnrollmentPage";
+import SchoolToursPage from "./pages/SchoolToursPage";
+import ContactPage from "./pages/ContactPage";
+import KindergartenPage from "./pages/KindergartenPage";
+import WhyKindergartenPage from "./pages/WhyKindergartenPage";
+import FacultyStaffPage from "./pages/FacultyStaffPage";
+import CharterCouncilPage from "./pages/CharterCouncilPage";
+import FinanceCommitteePage from "./pages/FinanceCommitteePage";
+import ParentCouncilPage from "./pages/ParentCouncilPage";
+import CouncilsCommitteesPage from "./pages/CouncilsCommitteesPage";
+import ReportsPoliciesPage from "./pages/ReportsPoliciesPage";
+import AgendasMinutesPage from "./pages/AgendasMinutesPage";
+import StudentResourcesPage from "./pages/StudentResourcesPage";
+import ParentResourcesPage from "./pages/ParentResourcesPage";
+import CounselingCrisisPage from "./pages/CounselingCrisisPage";
+import AfterSchoolPage from "./pages/AfterSchoolPage";
+import AttendancePage from "./pages/AttendancePage";
+import CalendarPage from "./pages/CalendarPage";
+import DonatePage from "./pages/DonatePage";
+import ArchivedMeetingsPage from "./pages/ArchivedMeetingsPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import AdminLayout from "./admin/AdminLayout";
+import AdminAuthGuard from "./admin/components/AdminAuthGuard";
+import LoginPage from "./admin/pages/LoginPage";
+import DashboardPage from "./admin/pages/DashboardPage";
+import StaffManagerPage from "./admin/pages/StaffManagerPage";
+import AnnouncementsManagerPage from "./admin/pages/AnnouncementsManagerPage";
+import MeetingsManagerPage from "./admin/pages/MeetingsManagerPage";
+import CouncilManagerPage from "./admin/pages/CouncilManagerPage";
+import SetupPage from "./admin/pages/SetupPage";
+import AdministratorsPage from './admin/pages/AdministratorsPage';
+import AccountSecurityPage from './admin/pages/AccountSecurityPage';
+import AccountSetupPage from './admin/pages/AccountSetupPage';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<PublicContentProvider><Layout /></PublicContentProvider>}>
+          <Route path="/" element={<HomePage />} />
+          {/* About */}
+          <Route path="/about/our-school" element={<OurSchoolPage />} />
+          <Route path="/about/why-choose" element={<WhyChoosePage />} />
+          <Route path="/about/faculty-staff" element={<FacultyStaffPage />} />
+          <Route path="/about/reports-policies" element={<ReportsPoliciesPage />} />
+          {/* Academics */}
+          <Route path="/academics/waldorf-education" element={<WaldorfEducationPage />} />
+          <Route path="/academics/kindergarten" element={<KindergartenPage />} />
+          <Route path="/academics/why-kindergarten" element={<WhyKindergartenPage />} />
+          {/* Enrollment */}
+          <Route path="/enrollment/info" element={<EnrollmentPage />} />
+          <Route path="/enrollment/tours" element={<SchoolToursPage />} />
+          {/* Community */}
+          <Route path="/community/charter-council" element={<CharterCouncilPage />} />
+          <Route path="/community/finance-committee" element={<FinanceCommitteePage />} />
+          <Route path="/community/parent-council" element={<ParentCouncilPage />} />
+          <Route path="/community/councils-committees" element={<CouncilsCommitteesPage />} />
+          <Route path="/community/agendas-minutes" element={<AgendasMinutesPage />} />
+          <Route path="/community/agendas-minutes/archive/:year" element={<ArchivedMeetingsPage />} />
+          {/* Resources */}
+          <Route path="/resources/parents" element={<ParentResourcesPage />} />
+          <Route path="/resources/students" element={<StudentResourcesPage />} />
+          <Route path="/resources/counseling" element={<CounselingCrisisPage />} />
+          <Route path="/resources/after-school" element={<AfterSchoolPage />} />
+          <Route path="/resources/attendance" element={<AttendancePage />} />
+          <Route path="/resources/calendar" element={<CalendarPage />} />
+          {/* Support */}
+          <Route path="/support/donate" element={<DonatePage />} />
+          {/* Contact */}
+          <Route path="/contact" element={<ContactPage />} />
+          {/* Catch-all */}
+          <Route path="*" element={<PlaceholderPage />} />
+        </Route>
+        {/* Admin CMS (not wrapped in the public Layout) */}
+        <Route path="/admin/login" element={<LoginPage />} />
+        <Route path="/admin/account-setup" element={<AccountSetupPage />} />
+        <Route path="/admin" element={<AdminAuthGuard />}>
+          <Route element={<AdminLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="staff" element={<StaffManagerPage />} />
+            <Route path="announcements" element={<AnnouncementsManagerPage />} />
+            <Route path="meetings" element={<MeetingsManagerPage />} />
+            <Route path="councils" element={<CouncilManagerPage />} />
+            <Route path="setup" element={<SetupPage />} />
+            <Route path="administrators" element={<AdministratorsPage />} />
+            <Route path="my-password" element={<AccountSecurityPage />} />
+          </Route>
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+===== END FILE src/App.tsx =====
+
+===== FILE src/admin/admin.css =====
+.admin-shell,
+.admin-dialog {
+  --a-bg: #f4f7fa;
+  --a-surface: #fff;
+  --a-subtle: #edf2f7;
+  --a-text: #243344;
+  --a-muted: #586b7e;
+  --a-border: #d7e1e9;
+  --a-accent: #245e96;
+  --a-tint: #e9f1f9;
+  --a-danger: #a62e39;
+  --a-radius: 12px;
+  --a-space: 8px;
+  --a-shadow: 0 18px 55px #16293b26;
+  color: var(--a-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.admin-shell[data-theme="dark"],
+.admin-dialog[data-theme="dark"] {
+  --a-bg: #15202c;
+  --a-surface: #1c2b39;
+  --a-subtle: #243646;
+  --a-text: #e4edf4;
+  --a-muted: #b0c2d1;
+  --a-border: #3c5062;
+  --a-accent: #a0c9f1;
+  --a-tint: #293e54;
+  --a-danger: #ffadb3;
+}
+.admin-shell {
+  min-height: 100vh;
+  background: var(--a-bg);
+  display: flex;
+  align-items: stretch;
+}
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 224px;
+  flex-shrink: 0;
+  background: var(--a-surface);
+  border-right: 1px solid var(--a-border);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.admin-brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 8px;
+}
+.admin-brand strong {
+  display: block;
+  font-size: 16px;
+}
+.admin-brand small {
+  color: var(--a-muted);
+}
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-nav a {
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--a-muted);
+  text-decoration: none;
+}
+.admin-nav a:hover,
+.admin-nav a.active {
+  background: var(--a-tint);
+  color: var(--a-accent);
+}
+.admin-sidebar-bottom {
+  margin-top: auto;
+  display: grid;
+  gap: 12px;
+}
+.admin-main {
+  min-width: 0;
+  flex: 1;
+}
+.admin-shell-notice {
+  font-size: 12px;
+  color: var(--a-muted);
+  padding: 12px 32px;
+  border-bottom: 1px solid var(--a-border);
+}
+.admin-shell-notice p + p {
+  margin-top: 6px;
+}
+.admin-row > .admin-field {
+  flex: 1;
+}
+.admin-row > svg {
+  flex-shrink: 0;
+}
+.admin-dialog:focus {
+  outline: none;
+}
+.admin-file-zone input {
+  margin-top: 12px;
+}
+.admin-document-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.admin-checkbox-label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--a-border);
+  background: var(--a-surface);
+}
+.admin-connection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--a-accent);
+}
+.admin-page {
+  padding: 32px;
+  max-width: 1440px;
+  margin: auto;
+  display: grid;
+  gap: 24px;
+}
+.admin-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.admin-page h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  margin: 0 0 8px;
+}
+.admin-page h2 {
+  font-size: 22px;
+  line-height: 1.35;
+}
+.admin-page h3,
+.admin-dialog h3 {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.admin-muted,
+.admin-help {
+  color: var(--a-muted);
+}
+.admin-help {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.admin-muted {
+  font-size: 14px;
+}
+.admin-eyebrow {
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-size: 11px;
+  color: var(--a-accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.admin-panel {
+  background: var(--a-surface);
+  border: 1px solid var(--a-border);
+  border-radius: var(--a-radius);
+  padding: 24px;
+}
+.admin-banner {
+  background: var(--a-tint);
+  border: 1px solid var(--a-border);
+  padding: 16px 24px;
+  border-radius: var(--a-radius);
+  display: grid;
+  gap: 4px;
+}
+.admin-banner strong {
+  color: var(--a-accent);
+}
+.admin-banner--error {
+  background: #fdf2f2;
+  border-color: #f5c6c6;
+  color: var(--a-danger);
+}
+.admin-shell[data-theme="dark"] .admin-banner--error {
+  background: #2d1a1a;
+  border-color: #6b2c2c;
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.admin-grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.admin-stack {
+  display: grid;
+  gap: 16px;
+}
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.admin-between {
+  justify-content: space-between;
+}
+.admin-wrap {
+  flex-wrap: wrap;
+}
+.admin-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.admin-toolbar > .admin-field {
+  flex: 1;
+  min-width: 160px;
+}
+.admin-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.admin-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--a-text);
+}
+.admin-input {
+  display: block;
+  background: var(--a-surface);
+  border: 1px solid var(--a-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--a-text);
+  font: inherit;
+  min-height: 42px;
+  width: 100%;
+  outline: none;
+}
+.admin-input:focus-visible {
+  box-shadow: 0 0 0 3px var(--a-tint);
+  border-color: var(--a-accent);
+}
+.admin-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.admin-select {
+  padding-right: 24px;
+}
+.admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 9px 14px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background 0.16s ease,
+    transform 0.16s ease;
+}
+.admin-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.admin-button:focus-visible,
+.admin-nav a:focus-visible,
+.admin-card-link:focus-visible {
+  outline: 3px solid var(--a-accent);
+  outline-offset: 3px;
+}
+.admin-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.admin-button-primary {
+  background: var(--a-accent);
+  color: var(--a-surface);
+}
+.admin-button-primary:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+.admin-button-outline {
+  background: var(--a-surface);
+  border-color: var(--a-border);
+  color: var(--a-text);
+}
+.admin-button-outline:hover,
+.admin-button-ghost:hover {
+  background: var(--a-tint);
+}
+.admin-button-ghost {
+  color: var(--a-muted);
+  background: transparent;
+}
+.admin-button-destructive {
+  color: var(--a-danger);
+  background: var(--a-surface);
+  border-color: var(--a-border);
+}
+.admin-button-small {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.admin-button-icon {
+  width: 40px;
+  padding: 8px;
+}
+.admin-badge {
+  border-radius: 6px;
+  background: var(--a-tint);
+  color: var(--a-accent);
+  font-size: 11px;
+  padding: 4px 8px;
+  display: inline-flex;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.admin-badge--connected {
+  background: #e6f4ec;
+  color: #2a7a4b;
+}
+.admin-shell[data-theme="dark"] .admin-badge--connected {
+  background: #1a3a28;
+  color: #6ee7a0;
+}
+.admin-badge-muted {
+  background: var(--a-subtle);
+  color: var(--a-muted);
+}
+.admin-empty {
+  text-align: center;
+  padding: 40px 24px;
+  border: 1px dashed var(--a-border);
+  border-radius: var(--a-radius);
+  background: var(--a-surface);
+}
+.admin-empty p {
+  color: var(--a-muted);
+  margin: 8px auto 16px;
+  max-width: 55ch;
+}
+.admin-card-link {
+  display: grid;
+  gap: 16px;
+  text-decoration: none;
+  transition: border-color 0.16s ease;
+}
+.admin-card-link:hover {
+  border-color: var(--a-accent);
+}
+.admin-stat {
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.admin-divider {
+  height: 1px;
+  background: var(--a-border);
+  margin: 8px 0;
+}
+.admin-error {
+  border-left: 3px solid var(--a-danger);
+  background: var(--a-surface);
+  padding: 12px 16px;
+  color: var(--a-danger);
+  font-size: 13px;
+}
+.admin-preview-body {
+  margin-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+.admin-preview-body img,
+.admin-avatar {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.admin-preview-body a,
+.admin-inline-link {
+  color: var(--a-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-preview-body p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.admin-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: #13253888;
+  z-index: 100;
+}
+.admin-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 101;
+  width: min(640px, calc(100vw - 32px));
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--a-surface);
+  border-radius: 12px;
+  border: 1px solid var(--a-border);
+  box-shadow: var(--a-shadow);
+}
+.admin-dialog-title {
+  font-size: 24px;
+  font-weight: 600;
+}
+.admin-document {
+  background: var(--a-subtle);
+  border: 1px solid var(--a-border);
+  border-radius: 8px;
+  padding: 16px;
+}
+.admin-file-zone {
+  border: 1px dashed var(--a-border);
+  border-radius: 12px;
+  padding: 24px;
+  background: var(--a-subtle);
+}
+.admin-publish-control {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.admin-loading {
+  height: 104px;
+  border-radius: 12px;
+  background: var(--a-subtle);
+  animation: admin-pulse 1.5s ease-in-out infinite;
+}
+.admin-status-line {
+  font-size: 12px;
+  color: var(--a-muted);
+}
+.admin-record-title {
+  overflow-wrap: anywhere;
+}
+.admin-inline-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-hidden {
+  display: none;
+}
+@keyframes admin-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (max-width: 1000px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-sidebar {
+    width: 192px;
+  }
+  .admin-page,
+  .admin-topbar {
+    padding: 24px;
+  }
+  .admin-page-header {
+    flex-direction: column;
+  }
+}
+@media (max-width: 700px) {
+  .admin-shell {
+    flex-direction: column;
+  }
+  .admin-sidebar {
+    position: static;
+    height: auto;
+    width: 100%;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--a-border);
+    gap: 16px;
+  }
+  .admin-brand {
+    padding: 0;
+  }
+  .admin-nav {
+    flex-direction: row;
+    overflow: auto;
+    gap: 4px;
+  }
+  .admin-nav a {
+    padding: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .admin-nav svg {
+    width: 15px;
+  }
+  .admin-sidebar-bottom {
+    display: none;
+  }
+  .admin-page,
+  .admin-topbar {
+    padding: 16px;
+  }
+  .admin-topbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .admin-grid-two {
+    grid-template-columns: 1fr;
+  }
+  .admin-panel {
+    padding: 16px;
+  }
+  .admin-page h1 {
+    font-size: 28px;
+  }
+  .admin-row.admin-between {
+    flex-wrap: wrap;
+  }
+  .admin-toolbar {
+    align-items: stretch;
+  }
+  .admin-button {
+    white-space: normal;
+  }
+  .admin-connection {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell *,
+  .admin-dialog * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Batch 2: admin-only council/editor additions, using the existing hosted theme. */
+.admin-shell .admin-logo-link { display:block; max-width:180px; }
+.admin-shell .admin-logo-link img { width:100%; height:auto; }
+.admin-shell .admin-brand { flex-direction:column; align-items:flex-start; }
+.admin-shell .admin-mobile-signout { display:none; }
+.admin-shell :focus-visible { outline:2px solid var(--a-accent); outline-offset:3px; }
+@media(max-width:700px) { .admin-shell .admin-mobile-signout { display:inline-flex; } .admin-shell .admin-brand { gap:8px; } }
+@media(prefers-reduced-motion:reduce) { .council-editor *, .council-editor *::before { animation:none!important; transition:none!important; } }
+
+/* Batch 3: scoped council presentation; hosted infrastructure preserved. */
+/* Council intake: compact, readable rows and deliberately small display controls. */
+.admin-page.council-editor { gap: 16px; }
+.council-editor .council-form { max-width: 1184px; width: 100%; }
+.council-editor .council-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.council-editor .council-edit-column { display: grid; gap: 24px; min-width: 0; }
+.council-editor .council-fields.council-edit-section { border-top: 1px solid var(--a-border); padding-top: 16px; }
+.council-editor .council-field-guide { margin: 0; padding: 12px 16px; border-radius: var(--a-radius); background: var(--a-tint); color: var(--a-muted); font-size: 13px; }
+.council-editor .council-photo-section { min-width: 0; margin: 0; padding: 0; border: 0; }
+.council-editor .council-photo-section .admin-document { margin-bottom: 12px; }
+.council-editor .council-photo-section input[type='file'] { max-width: 100%; }
+.council-editor .council-vacancy-note { padding: 16px; background: var(--a-tint); border-radius: var(--a-radius); }
+.council-editor .council-vacancy-note h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.council-editor .council-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.council-editor .council-full { grid-column: 1 / -1; }
+.council-editor .council-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 36px;
+  margin: 0;
+  color: var(--a-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.council-editor .council-check input[type='checkbox'] {
+  appearance: auto;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+  margin: 0;
+  border-radius: 3px;
+  accent-color: var(--a-accent);
+}
+.council-editor .council-records {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+/* Committee colors are scoped to intake cards; labels carry the same meaning without color. */
+.council-editor .council-record[data-council="bocc"] { --council-color: #245e96; --council-tint: #edf5fd; --council-badge: #dfeefd; }
+.council-editor .council-record[data-council="bofc"] { --council-color: #136b63; --council-tint: #edf8f5; --council-badge: #d7f0e9; }
+.council-editor .council-record[data-council="bopc"] { --council-color: #8a5b12; --council-tint: #fff6e5; --council-badge: #f8e8c4; }
+.admin-shell[data-theme="dark"] .council-record[data-council="bocc"] { --council-color: #9ac8f5; --council-tint: #20344b; --council-badge: #2b4662; }
+.admin-shell[data-theme="dark"] .council-record[data-council="bofc"] { --council-color: #8bd2c1; --council-tint: #1d3736; --council-badge: #264a44; }
+.admin-shell[data-theme="dark"] .council-record[data-council="bopc"] { --council-color: #eac27a; --council-tint: #3a3022; --council-badge: #514126; }
+.council-editor .council-record {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--a-border);
+  border-top: 4px solid var(--council-color);
+  border-radius: var(--a-radius);
+  background: var(--council-tint);
+}
+.council-editor .council-record:focus-within { outline: 2px solid var(--council-color); outline-offset: 2px; }
+.council-editor .council-record-committee {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--council-badge);
+  color: var(--council-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+.council-editor .council-record .council-record-actions { padding-top: 12px; border-top: 1px solid var(--a-border); }
+.council-editor .council-record-member {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.council-editor .council-record-label { display: block; margin-bottom: 4px; color: var(--a-muted); font-size: 11px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }
+.council-editor .council-record-member .admin-help { display: block; font-weight: 400; letter-spacing: normal; }
+.council-editor .council-record-details { display: grid; gap: 6px; margin: 0; font-size: 13px; }
+.council-editor .council-record-details:empty { display: none; }
+.council-editor .council-record-details > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; }
+.council-editor .council-record-details dt { color: var(--a-muted); }
+.council-editor .council-record-details dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.council-editor .council-form-legend {
+  padding: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--a-muted);
+}
+.council-editor .council-record h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; margin: 0; }
+.council-editor .council-record-info { min-width: 0; overflow-wrap: anywhere; }
+.council-editor .council-record-actions { flex-shrink: 0; }
+@media (max-width: 1200px) {
+  .council-editor .council-records { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .council-editor .council-edit-column .council-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .council-editor .council-edit-grid { grid-template-columns: minmax(0, 1fr); }
+  .council-editor .council-edit-column .council-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .council-editor .council-records { grid-template-columns: minmax(0, 1fr); }
+  .council-editor .council-fields,
+  .council-editor .council-edit-column .council-fields { grid-template-columns: minmax(0, 1fr); }
+}
+/* Account management: existing admin tokens, no new theme or global overrides. */
+.admin-account-guide { display:flex; align-items:flex-start; gap:16px; }
+.admin-account-guide > svg { flex-shrink:0; color:var(--a-accent); margin-top:4px; }
+.admin-account-label { display:grid; gap:8px; font-size:14px; font-weight:600; }
+.admin-account-form { max-width:560px; }
+.admin-account-list,.admin-account-audit { list-style:none; padding:0; margin:0; }
+.admin-account-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:24px 0; border-top:1px solid var(--a-border); }
+.admin-account-person { min-width:0; flex:1 1 260px; overflow-wrap:anywhere; }
+.admin-account-person h3 { font-size:16px; font-weight:600; margin:0; }
+.admin-account-badge { font-size:12px; padding:3px 9px; border:1px solid var(--a-border); border-radius:999px; white-space:nowrap; }
+.admin-account-actions { flex-wrap:wrap; }
+.admin-account-audit li { display:grid; grid-template-columns:170px minmax(0,1fr); gap:16px; border-top:1px solid var(--a-border); padding:16px 0; overflow-wrap:anywhere; }
+.admin-account-audit time { font-size:12px; font-variant-numeric:tabular-nums; opacity:.8; }
+.admin-account-audit strong { font-size:14px; font-weight:600; text-transform:capitalize; }
+.admin-account-audit p { margin:4px 0 0; }
+.admin-account-notice,.admin-account-link { border-left:3px solid var(--a-accent); padding-left:16px; }
+.admin-account-dialog { max-height:90dvh; overflow-y:auto; }
+.admin-account-roles { display:grid; gap:12px; padding:12px; border:1px solid var(--a-border); border-radius:8px; }
+.admin-account-roles label { display:flex; align-items:center; gap:8px; font-size:14px; }
+.admin-account-roles input[type=radio] { width:16px; height:16px; flex-shrink:0; }
+@media(max-width:640px) { .admin-account-audit li { grid-template-columns:1fr; gap:6px; } .admin-account-actions { width:100%; } }
+
+===== END FILE src/admin/admin.css =====
+
+===== FILE src/admin/components/AdminAuthGuard.tsx =====
+/**
+ * AdminAuthGuard
+ *
+ * Wraps the /admin route subtree. On mount, polls GET /api/auth/me.
+ * - authenticated: true  → renders children (Outlet)
+ * - authenticated: false → redirects to /admin/login
+ * - service unavailable  → renders a service-unavailable notice (not a login redirect)
+ *
+ * This is a soft client-side guard only. The server-side authorizeAdmin remains
+ * the authoritative gate for all data access. A user who bypasses this redirect
+ * will still receive 401/503 from every /api/admin/* endpoint.
+ *
+ * The guard does NOT extend the session idle timeout (uses updateLastSeen=false
+ * semantics via the getSession() helper which calls GET /api/auth/me).
+ */
+
+import { useState, useEffect } from "react";
+import { Navigate, Outlet } from "react-router-dom";
+import { Shield, Unplug } from "lucide-react";
+import { getSession } from "../../lib/content-api";
+import "../admin.css";
+
+type GuardState = "loading" | "authenticated" | "unauthenticated" | "unavailable";
+
+export default function AdminAuthGuard() {
+  const [state, setState] = useState<GuardState>("loading");
+
+  useEffect(() => {
+    const expired=()=>setState('unauthenticated');
+    window.addEventListener('blueoak:session-expired',expired);
+    getSession().then((s) => {
+      if (s.serviceUnavailable) { setState('unavailable'); }
+      else if (s.authenticated) {
+        setState("authenticated");
+      } else {
+        setState("unauthenticated");
+      }
+    });
+    return ()=>window.removeEventListener('blueoak:session-expired',expired);
+  }, []);
+
+  if (state === "loading") {
+    return (
+      <div
+        className="admin-shell"
+        style={{ minHeight: "100vh", alignItems: "center", justifyContent: "center" }}
+        role="status"
+        aria-label="Checking administrator session"
+      >
+        <div className="admin-loading" />
+        <span className="sr-only">Checking administrator session…</span>
+      </div>
+    );
+  }
+
+  if (state === "unauthenticated") {
+    return <Navigate to="/admin/login" replace />;
+  }
+
+  if (state === "unavailable") {
+    return (
+      <div
+        className="admin-shell"
+        style={{ minHeight: "100vh", alignItems: "center", justifyContent: "center" }}
+      >
+        <div className="admin-panel" style={{ maxWidth: 480, margin: "auto", textAlign: "center" }}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
+            <Unplug size={32} aria-hidden="true" />
+          </div>
+          <h2 style={{ marginBottom: 8 }}>Authentication service unavailable</h2>
+          <p className="admin-muted" style={{ marginBottom: 16 }}>
+            The authentication service could not be reached. This is different from being
+            signed out — your session may still be valid. Reload the page to try again.
+          </p>
+          <button
+            className="admin-button admin-button-outline"
+            onClick={() => window.location.reload()}
+          >
+            Reload
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return <Outlet />;
+}
+
+export function AdminBrandHeader() {
+  return (
+    <div className="admin-brand">
+      <Shield size={28} aria-hidden="true" />
+      <div>
+        <strong>Blue Oak</strong>
+        <small>Content administration</small>
+      </div>
+    </div>
+  );
+}
+
+===== END FILE src/admin/components/AdminAuthGuard.tsx =====
+
+===== FILE src/admin/components/AdminShell.tsx =====
+import { Component, Suspense, useState, useEffect, type ReactNode } from "react";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import {
+  Users,
+  Megaphone,
+  FileText,
+  LayoutDashboard,
+  Settings,
+  ExternalLink,
+  Download,
+  Moon,
+  Sun,
+  Unplug,
+  LogOut,
+  CheckCircle2,
+} from "lucide-react";
+import { Button } from "../../components/ui/button";
+import { PreviewProvider, usePreview } from "../data/PreviewProvider";
+import { getSession, logout } from "../../lib/content-api";
+import { CouncilProvider, useCouncil } from "../data/CouncilProvider";
+import "../admin.css";
+const navigation = [
+  { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
+  { to: "/admin/staff", label: "Faculty & Staff", icon: Users },
+  {
+    to: "/admin/announcements",
+    label: "Announcements",
+    icon: Megaphone,
+  },
+  { to: "/admin/meetings", label: "Agendas & Minutes", icon: FileText },
+  { to: "/admin/councils", label: "Council Membership", icon: Users },
+  { to: "/admin/setup", label: "Setup & backups", icon: Settings },
+];
+class AdminBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? (
+      <div className="admin-page">
+        <div className="admin-error" role="alert">
+          <h2>This preview could not be displayed</h2>
+          <p>
+            Original browser drafts have not been changed. Reload to recover the
+            bundled content and preserved drafts. Unsaved session-only changes
+            may be lost.
+          </p>
+          <Button variant="outline" onClick={() => window.location.reload()}>
+            Reload preview
+          </Button>
+        </div>
+      </div>
+    ) : (
+      this.props.children
+    );
+  }
+}
+function Shell() {
+  const { dirty, editorPending, warnings, recovery, databaseBusy } = usePreview();
+  const council = useCouncil();
+  const unsaved = dirty || council.dirty || editorPending || council.editorPending;
+  const [dark, setDark] = useState(false);
+  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    getSession().then((s) => {
+      if (s.authenticated && s.email) { setSessionEmail(s.email);setIsOwner(s.user?.role==='owner'); }
+    });
+  }, []);
+
+  async function handleSignOut() {
+    if (signingOut || databaseBusy || council.busy) return;
+    if (unsaved && !window.confirm("Sign out and discard unsaved content/council session edits and unfinished forms? Download backups first if needed.")) return;
+    setSigningOut(true);
+    await logout();
+    navigate("/admin/login", { replace: true });
+  }
+  return (
+    <div className="admin-shell" data-theme={dark ? "dark" : "light"} onClickCapture={event => {
+      const link = (event.target as HTMLElement).closest?.("a");
+      if (!link || link.target === "_blank") return;
+      const next = new URL(link.href,window.location.href);
+      if (next.pathname === window.location.pathname && next.origin === window.location.origin) return;
+      const leavingAdmin = next.origin !== window.location.origin || !/^\/admin(?:\/|$)/.test(next.pathname);
+      if ((editorPending || council.editorPending || (leavingAdmin && unsaved)) && !window.confirm("Leave this page? Unfinished form edits may be lost. Save your edit or download a backup first.")) { event.preventDefault(); event.stopPropagation(); }
+    }}>
+      <aside className="admin-sidebar">
+        <div className="admin-brand">
+          <Link to="/" className="admin-logo-link" aria-label="Blue Oak Charter School home"><img src="/images/blue-oak-logo.png" alt="Blue Oak Charter School" width="180" height="85" /></Link>
+          <div>
+            <strong>Blue Oak</strong>
+            <small>Content administration</small>
+          </div>
+        </div>
+        <nav className="admin-nav" aria-label="Administration">
+          {[...navigation, ...(isOwner ? [{to:'/admin/administrators',label:'Administrators',icon:Users}] : []), {to:'/admin/my-password',label:'My password',icon:Settings}].map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => (isActive ? "active" : undefined)}
+            >
+              <item.icon size={18} />
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="admin-sidebar-bottom">
+          {sessionEmail ? (
+            <>
+              <span className="admin-badge admin-badge--connected">
+                <CheckCircle2 size={14} /> &nbsp; Signed in
+              </span>
+              <p className="admin-help" style={{ wordBreak: "break-all" }}>{sessionEmail}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                style={{ width: "100%" }}
+              >
+                <LogOut size={14} />
+                {signingOut ? "Signing out…" : "Sign out"}
+              </Button>
+            </>
+          ) : (
+            <>
+              <span className="admin-badge">
+                <Unplug size={14} /> &nbsp; Services disconnected
+              </span>
+              <p className="admin-help">
+                MySQL integration prepared. Authentication and file uploads remain locked.
+              </p>
+            </>
+          )}
+        </div>
+      </aside>
+      <main className="admin-main">
+        <div className="admin-topbar">
+          <div>
+            <p className="admin-connection">
+              {sessionEmail ? (
+                <><CheckCircle2 size={15} /> Database session active</>
+              ) : (
+                <><Unplug size={15} /> Preview mode — changes are not published</>
+              )}
+            </p>
+            <p className="admin-help">
+              {unsaved ? "Unsaved workspace or form edits remain. Finish saving before leaving." : "Staff and Announcements use Save & Update to update the public website."}
+            </p>
+          </div>
+          <div className="admin-inline-actions">
+            {sessionEmail && <Button variant="outline" size="sm" className="admin-mobile-signout" onClick={handleSignOut} disabled={signingOut || databaseBusy || council.busy}><LogOut size={14}/>{signingOut ? "Signing out…" : "Sign out"}</Button>}
+            <Button asChild variant="outline" size="sm"><Link to="/admin/setup"><Download size={15}/>Backups & recovery</Link></Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setDark(!dark)}
+              aria-label={dark ? "Use light theme" : "Use dark theme"}
+              aria-pressed={dark}
+            >
+              {dark ? <Sun size={18} /> : <Moon size={18} />}
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/" target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={15} />
+                Public site
+              </Link>
+            </Button>
+          </div>
+        </div>
+        <div className="admin-shell-notice">
+          <p>
+            <strong>Protected administration.</strong> Existing server sign-in and permissions are retained. Staff and Announcements use Save & Update to save selected changes and update the public website in one action. Council retains its existing workflow.
+          </p>
+          {(warnings.length > 0 || recovery.length > 0) && (
+            <p>
+              <Link className="admin-inline-link" to="/admin/setup">
+                Review {recovery.length} preserved browser draft
+                {recovery.length === 1 ? "" : "s"}
+                {warnings.length
+                  ? ` and ${warnings.length} recovery warning${warnings.length === 1 ? "" : "s"}`
+                  : ""}{" "}
+                in Setup & backups.
+              </Link>
+            </p>
+          )}
+        </div>
+        <Suspense
+          fallback={
+            <div
+              className="admin-page"
+              role="status"
+              aria-label="Loading admin content"
+            >
+              <div className="admin-loading" />
+              <div className="admin-loading" />
+              <span className="sr-only">Loading admin content</span>
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
+      </main>
+    </div>
+  );
+}
+export default function AdminShell() {
+  return (
+    <AdminBoundary>
+      <PreviewProvider>
+        <CouncilProvider><Shell /></CouncilProvider>
+      </PreviewProvider>
+    </AdminBoundary>
+  );
+}
+
+===== END FILE src/admin/components/AdminShell.tsx =====
+
+===== FILE src/admin/pages/AccountSecurityPage.tsx =====
+import {useState,type FormEvent} from 'react';
+import {Link} from 'react-router-dom';
+
+import {Button} from '../../components/ui/button';
+import {Input} from '../../components/ui/input';
+import {accountRequest} from '../../lib/admin-accounts-api';
+
+export default function AccountSecurityPage(){
+ const [currentPassword,setCurrent]=useState(''),[password,setPassword]=useState(''),[confirmation,setConfirmation]=useState(''),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState('');
+ async function submit(e:FormEvent){e.preventDefault();setError('');if(password!==confirmation){setError('The new passwords do not match.');return;}setBusy(true);try{await accountRequest('/api/auth/change-password',{currentPassword,password});setCurrent('');setPassword('');setConfirmation('');setDone(true);window.location.assign('/admin/login');}catch(e){setError(e instanceof Error?e.message:'Unable to change password.');}finally{setBusy(false);}}
+ return <div className="admin-page admin-stack"><header><p className="admin-eyebrow">Your account</p><h1 className="admin-title">My password</h1><p className="admin-description">Keep your administrator sign-in private. Owners never need to know your password.</p></header>
+ {done?<section className="admin-panel admin-stack" role="status"><h2>Password changed</h2><p>All your sessions are signed out. Sign in again with the new password.</p><Button asChild><Link to="/admin/login">Sign in again</Link></Button></section>:<form onSubmit={submit} className="admin-panel admin-stack admin-account-form"><h2 className="admin-section-title">Change password</h2><p className="admin-help">Use 15–128 characters with uppercase and lowercase letters, a number, and a symbol. Changing your password signs out all your sessions and cancels outstanding password links.</p><label className="admin-account-label" htmlFor="current-password">Current password<Input id="current-password" type="password" autoComplete="current-password" required disabled={busy} value={currentPassword} onChange={e=>setCurrent(e.target.value)}/></label><label className="admin-account-label" htmlFor="new-password">New password<Input id="new-password" type="password" autoComplete="new-password" minLength={15} maxLength={128} required disabled={busy} value={password} onChange={e=>setPassword(e.target.value)}/></label><label className="admin-account-label" htmlFor="confirm-password">Confirm new password<Input id="confirm-password" type="password" autoComplete="new-password" minLength={15} maxLength={128} required disabled={busy} value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>{error&&<p role="alert" className="admin-error">{error}</p>}<Button type="submit" disabled={busy}>{busy?'Changing password…':'Change password & sign out'}</Button></form>}
+ </div>;
+}
+
+===== END FILE src/admin/pages/AccountSecurityPage.tsx =====
+
+===== FILE src/admin/pages/AccountSetupPage.tsx =====
+import {useEffect,useState,type FormEvent} from 'react';
+import {Link} from 'react-router-dom';
+import {KeyRound,CheckCircle} from 'lucide-react';
+import {Button} from '../../components/ui/button';
+import {Input} from '../../components/ui/input';
+import {accountRequest} from '../../lib/admin-accounts-api';
+import '../admin.css';
+// Capture in component state only. URL fragments never travel in HTTP requests.
+export default function AccountSetupPage(){
+ const [token]=useState(()=>new URLSearchParams(window.location.hash.slice(1)).get('token')||'');
+ const [password,setPassword]=useState(''),[confirmation,setConfirmation]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[done,setDone]=useState(false);
+ useEffect(()=>{window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);const previous=document.querySelector<HTMLMetaElement>('meta[name="referrer"]'),old=previous?.content,meta=previous||document.createElement('meta');meta.name='referrer';meta.content='no-referrer';if(!previous)document.head.appendChild(meta);return()=>{if(previous)meta.content=old||'';else meta.remove();};},[]);
+ async function submit(event:FormEvent){event.preventDefault();setError('');if(password!==confirmation){setError('The passwords do not match.');return;}setBusy(true);try{await accountRequest('/api/auth/complete-setup',{token,password});setDone(true);setPassword('');setConfirmation('');}catch(e){setError(e instanceof Error?e.message:'Unable to set your password.');}finally{setBusy(false);}}
+ return <div className="admin-shell admin-auth-page"><section className="admin-auth-card admin-stack" aria-labelledby="setup-title">
+  <Link to="/" className="admin-logo-link"><img src="/images/blue-oak-logo.png" width="180" height="85" alt="Blue Oak Charter School"/></Link>
+  {done?<><CheckCircle aria-hidden="true"/><h1 id="setup-title">Your password is ready</h1><p>Sign in with your email and new password. Previous sessions have been signed out.</p><Button asChild><Link to="/admin/login">Go to sign-in</Link></Button></>:<><KeyRound aria-hidden="true"/><div><p className="admin-eyebrow">School website administration</p><h1 id="setup-title">Set your password</h1></div>
+  <p className="admin-muted">Choose a unique password of 15–128 characters with uppercase and lowercase letters, a number, and a symbol. This private link works once; no Google account is required.</p>
+  {!token?<p role="alert" className="admin-error">This setup link is missing or incomplete. Ask an Owner to send a new link. Reopening the original link is necessary if you refreshed this page.</p>:<form onSubmit={submit} className="admin-stack"><label className="admin-account-label" htmlFor="setup-password">New password<Input id="setup-password" type="password" autoComplete="new-password" minLength={15} maxLength={128} required disabled={busy} value={password} onChange={e=>setPassword(e.target.value)}/></label><label className="admin-account-label" htmlFor="setup-confirm">Confirm password<Input id="setup-confirm" type="password" autoComplete="new-password" minLength={15} maxLength={128} required disabled={busy} value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>{error&&<p className="admin-error" role="alert">{error}</p>}<Button disabled={busy} type="submit">{busy?'Setting password…':'Set password'}</Button></form>}
+  <Link to="/admin/login" className="admin-inline-link">Back to sign-in</Link></>}
+ </section></div>;
+}
+
+===== END FILE src/admin/pages/AccountSetupPage.tsx =====
+
+===== FILE src/admin/pages/AdministratorsPage.tsx =====
+import {useCallback,useEffect,useState,type FormEvent} from 'react';
+import {ShieldCheck,UserPlus,Copy,Check,KeyRound,Users} from 'lucide-react';
+import {Button} from '../../components/ui/button';
+import {Input} from '../../components/ui/input';
+import {Dialog,DialogContent,DialogTitle,DialogDescription} from '../../components/ui/dialog';
+import {getSession,type SessionStatus} from '../../lib/content-api';
+import {accountRequest,type Account,type AccountsResponse,type LinkResponse} from '../../lib/admin-accounts-api';
+type Action={kind:'invite'|'reset'|'deactivate'|'reactivate'|'role';account?:Account;role?:'owner'|'admin'};
+export default function AdministratorsPage(){
+ const [session,setSession]=useState<SessionStatus|null>(null);
+ useEffect(()=>{let active=true;void getSession().then(s=>{if(active)setSession(s);});return()=>{active=false;};},[]);
+ const auth={session},isOwner=session?.user?.role==='owner';
+ const [data,setData]=useState<AccountsResponse|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [action,setAction]=useState<Action|null>(null),[name,setName]=useState(''),[email,setEmail]=useState(''),[role,setRole]=useState<'owner'|'admin'>('admin'),[currentPassword,setCurrentPassword]=useState(''),[busy,setBusy]=useState(false),[actionError,setActionError]=useState('');
+ const [issued,setIssued]=useState<LinkResponse|null>(null),[copied,setCopied]=useState(false),[copyError,setCopyError]=useState('');
+ const refresh=useCallback(async()=>{if(!isOwner)return;setLoading(true);setError('');try{setData(await accountRequest<AccountsResponse>('/api/auth/accounts'));}catch(e){setError(e instanceof Error?e.message:'Unable to load accounts.');}finally{setLoading(false);}},[isOwner]);
+ useEffect(()=>{void refresh();},[refresh]);
+ function open(next:Action){setAction(next);setCurrentPassword('');setActionError('');setNotice('');setIssued(null);setCopied(false);setCopyError('');if(next.kind==='invite'){setName('');setEmail('');setRole('admin');}}
+ const ownerCount=data?.accounts.filter(a=>a.role==='owner'&&a.status==='active').length||0;
+ async function submit(e:FormEvent){e.preventDefault();if(!action||busy)return;setBusy(true);setActionError('');
+  try{
+   const body=action.kind==='invite'?{action:'invite',name,email,role,currentPassword}:{action:action.kind,id:action.account!.id,...(action.kind==='role'?{role:action.role}:{}),currentPassword};
+   const result=await accountRequest<LinkResponse>('/api/auth/accounts',body);
+   setCurrentPassword('');setAction(null);
+   if(result.setupUrl){setIssued(result);setNotice('Private link created. Copy it now; it cannot be retrieved later.');}else setNotice('Account access updated.');
+   if(action.account?.id===auth.session?.user?.id&&(action.kind==='deactivate'||action.kind==='role')){window.location.assign('/admin/login');return;}
+   await refresh();
+  }catch(e){setActionError(e instanceof Error?e.message:'Unable to update account.');setCurrentPassword('');}finally{setBusy(false);}
+ }
+ async function copyLink(){setCopyError('');try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(issued!.setupUrl!);setCopied(true);}catch{setCopyError('Clipboard access is unavailable. Select and copy the complete link below.');}}
+ const title=action?.kind==='invite'?'Add administrator':action?.kind==='reset'?'Create a private password link':action?.kind==='deactivate'?'Deactivate administrator':action?.kind==='reactivate'?'Reactivate administrator':'Change access level';
+ return <div className="admin-page admin-stack"><header className="admin-row admin-between admin-wrap"><div><p className="admin-eyebrow">Owner controls</p><h1 className="admin-title">Administrators</h1><p className="admin-description">Individual sign-ins. Clear access. A record of every account change.</p></div>{isOwner&&<Button onClick={()=>open({kind:'invite'})} disabled={busy||loading}><UserPlus size={16}/>Add administrator</Button>}</header>
+ {!session?<section className="admin-panel" role="status" aria-label="Checking account permissions"><div className="admin-loading"/><span className="sr-only">Checking account permissions…</span></section>:!isOwner?<section className="admin-panel admin-stack"><ShieldCheck/><h2 className="admin-section-title">Owner access required</h2><p>Only an Owner can manage administrator accounts. You can still use your website editing tools and change your own password.</p></section>:<>
+ <section className="admin-panel admin-account-guide"><ShieldCheck size={22} aria-hidden="true"/><div><h2 className="admin-section-title">Share access, not passwords</h2><p className="admin-help">Owners manage accounts and website content. Administrators manage website content only. Setup links expire in 24 hours; password-reset links expire in one hour. Share links privately with the intended person.</p></div></section>
+ {notice&&<p role="status" className="admin-account-notice">{notice}</p>}
+ {issued?.setupUrl&&<section className="admin-panel admin-stack admin-account-link" aria-labelledby="private-link-title"><h2 id="private-link-title" className="admin-section-title">Private, single-use link</h2><p>This link grants password setup for the selected account. Do not post it publicly. Expires {new Date(issued.expiresAt!).toLocaleString()}.</p><label className="admin-account-label" htmlFor="private-setup-link">Copy and privately share this complete link<Input id="private-setup-link" readOnly value={issued.setupUrl} onFocus={e=>e.target.select()} autoComplete="off" spellCheck={false}/></label><div className="admin-row admin-wrap"><Button onClick={()=>void copyLink()}>{copied?<Check size={16}/>:<Copy size={16}/>} {copied?'Copied':'Copy private link'}</Button><Button variant="outline" onClick={()=>{setIssued(null);setNotice('Link hidden from this screen. It remains valid until used, replaced, expired, or the account is deactivated.');}}>Hide link</Button></div>{copyError&&<p role="status" className="admin-help">{copyError}</p>}<p className="admin-help">Refreshing or leaving this screen clears the displayed link. You can issue a replacement if needed; it invalidates the previous link.</p></section>}
+ {error&&<div className="admin-error" role="alert"><p>{error}</p><Button variant="outline" onClick={()=>void refresh()}>Try again</Button></div>}
+ {loading?<section className="admin-panel admin-stack" role="status" aria-label="Loading administrator accounts"><div className="admin-loading"/><div className="admin-loading"/><span className="sr-only">Loading accounts…</span></section>:data&&<>
+ <section className="admin-panel admin-stack" aria-labelledby="accounts-heading"><div className="admin-row admin-between"><h2 id="accounts-heading" className="admin-section-title"><Users size={18} className="inline"/> Accounts</h2><Button variant="outline" size="sm" onClick={()=>void refresh()} disabled={busy}>Refresh</Button></div>
+ {data.accounts.length===0?<div className="admin-stack"><p>No administrator accounts were returned. Contact the site operator if your Owner account is missing.</p><Button onClick={()=>open({kind:'invite'})}>Add administrator</Button></div>:<ul className="admin-account-list">{data.accounts.map(a=>{
+ const lastOwner=a.role==='owner'&&a.status==='active'&&ownerCount<=1;
+ return <li key={a.id} className="admin-account-row"><div className="admin-account-person"><div className="admin-row admin-wrap"><h3>{a.name}</h3><span className="admin-account-badge">{a.role==='owner'?'Owner':'Administrator'}</span><span className="admin-account-badge">{a.status==='pending'?'Setup pending':a.status==='disabled'?'Deactivated':'Active'}</span>{a.id===auth.session?.user?.id&&<span className="admin-help">You</span>}</div><p className="admin-help">{a.email}</p>{lastOwner&&<p className="admin-help">Last active Owner — add another before removing or downgrading this access.</p>}</div><div className="admin-inline-actions admin-account-actions">
+ {a.status==='disabled'?<Button variant="outline" size="sm" onClick={()=>open({kind:'reactivate',account:a})}>Reactivate</Button>:<><Button variant="outline" size="sm" onClick={()=>open({kind:'reset',account:a})}><KeyRound size={14}/>{a.status==='pending'?'New setup link':'Reset password'}</Button><Button variant="outline" size="sm" disabled={lastOwner} onClick={()=>open({kind:'deactivate',account:a})}>Deactivate</Button><Button variant="ghost" size="sm" disabled={lastOwner} onClick={()=>open({kind:'role',account:a,role:a.role==='owner'?'admin':'owner'})}>{a.role==='owner'?'Make Administrator':'Make Owner'}</Button></>}
+ </div></li>;})}</ul>}</section>
+ <section className="admin-panel admin-stack" aria-labelledby="activity-heading"><h2 id="activity-heading" className="admin-section-title">Recent account activity</h2><p className="admin-help">The latest 100 changes. Deactivation preserves account and content history. Passwords and private links are never included.</p>{data.audit.length===0?<p className="admin-muted">No account-management changes have been recorded yet.</p>:<ol className="admin-account-audit">{data.audit.map(e=><li key={e.id}><time dateTime={e.at}>{new Date(e.at).toLocaleString()}</time><div><strong>{e.action}</strong><p>{e.target}</p><p className="admin-help">By {e.actor}</p></div></li>)}</ol>}</section>
+ </>}
+ </>}
+ <Dialog open={Boolean(action)} onOpenChange={open=>{if(!open&&!busy){setAction(null);setCurrentPassword('');}}}><DialogContent className="admin-dialog admin-account-dialog"><DialogTitle>{title}</DialogTitle><DialogDescription>{action?.kind==='invite'?'The person chooses their own password using a private setup link. No email is sent automatically.':action?.kind==='deactivate'?'This immediately signs the person out and cancels their password links. Their editing history is kept.':action?.kind==='reactivate'?'This restores account access without restoring old sessions or links. If needed, create a fresh password link afterward.':action?.kind==='role'?'Changing the access level signs this person out. Owners can grant access to others; Administrators cannot.':'A new link replaces all previous password links for this account. Existing sessions are signed out when the new password is set.'}</DialogDescription>
+ <form className="admin-stack" onSubmit={submit}>
+ {action?.kind==='invite'?<><label className="admin-account-label" htmlFor="invite-name">Name<Input id="invite-name" required maxLength={160} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/></label><label className="admin-account-label" htmlFor="invite-email">Email<Input id="invite-email" type="email" autoComplete="off" required maxLength={254} value={email} disabled={busy} onChange={e=>setEmail(e.target.value)}/></label><fieldset disabled={busy} className="admin-account-roles"><legend>Access level</legend><label><Input type="radio" name="access-role" checked={role==='admin'} onChange={()=>setRole('admin')}/>Administrator — website editing</label><label><Input type="radio" name="access-role" checked={role==='owner'} onChange={()=>setRole('owner')}/>Owner — editing and account management</label></fieldset></>:<p><strong>{action?.account?.name}</strong><br/>{action?.account?.email}{action?.kind==='role'&&<><br/>New access: <strong>{action.role==='owner'?'Owner':'Administrator'}</strong></>}</p>}
+ <label className="admin-account-label" htmlFor="owner-current-password">Your current password<Input id="owner-current-password" type="password" required autoComplete="current-password" disabled={busy} value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></label>
+ {actionError&&<p className="admin-error" role="alert">{actionError}</p>}
+ <div className="admin-row admin-wrap"><Button type="submit" disabled={busy}>{busy?'Saving…':action?.kind==='invite'?'Create setup link':action?.kind==='reset'?'Create private link':action?.kind==='deactivate'?'Confirm deactivation':action?.kind==='reactivate'?'Confirm reactivation':'Confirm access change'}</Button><Button type="button" variant="outline" disabled={busy} onClick={()=>{setAction(null);setCurrentPassword('');}}>Cancel</Button></div></form></DialogContent></Dialog>
+ </div>;
+}
+
+===== END FILE src/admin/pages/AdministratorsPage.tsx =====
+
+===== FILE src/lib/admin-accounts-api.ts =====
+export type Account = {id:string;name:string;email:string;role:'owner'|'admin';status:'active'|'pending'|'disabled'};
+export type AccountAudit = {id:string;at:string;actor:string;action:string;target:string};
+export type AccountsResponse = {accounts:Account[];audit:AccountAudit[]};
+export type LinkResponse = {setupUrl?:string;expiresAt?:number;ok?:boolean};
+/** Same-origin, server-mediated account requests. Never store passwords or setup links. */
+export async function accountRequest<T>(path:string,body?:unknown):Promise<T>{
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ try{
+  const response=await fetch(path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest',...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  if(!response.headers.get('content-type')?.includes('application/json'))throw new Error('The account service is unavailable. Check that the Node server is running.');
+  const value=await response.json();
+  if(!response.ok){if(response.status===401&&['AUTH_REQUIRED','UNAUTHENTICATED'].includes(value.error?.code))window.dispatchEvent(new Event('blueoak:session-expired'));throw new Error(value.error?.message||'The account request could not be completed.');}
+  return value as T;
+ }catch(error){if(controller.signal.aborted)throw new Error('The account request timed out. Refresh the list before trying again.');throw error;}
+ finally{clearTimeout(timer);}
+}
+
+===== END FILE src/lib/admin-accounts-api.ts =====
+
+===== FILE src/lib/content-api.ts =====
+import type { PreviewSnapshot } from "../admin/data/contracts";
+export type ContentData = Pick<PreviewSnapshot, "categories" | "staff" | "announcements" | "committees" | "meetings">;
+export type DatabaseSnapshot = ContentData & { revision: number };
+type PublicRecord<T> = Omit<T, "status" | "updated_at" | "revision">;
+export interface PublicContentData {
+  categories: ContentData["categories"];
+  committees: ContentData["committees"];
+  staff: PublicRecord<ContentData["staff"][number]>[];
+  announcements: PublicRecord<ContentData["announcements"][number]>[];
+  meetings: (Omit<PublicRecord<ContentData["meetings"][number]>, "documents"> & {
+    documents: Pick<
+      ContentData["meetings"][number]["documents"][number],
+      "id" | "type" | "title" | "part" | "sort_order" | "url"
+    >[];
+  })[];
+}
+export interface ContentStatus { source: "bundled" | "mysql"; authentication_configured: boolean; uploads_enabled: false; database_configured?: boolean; council_membership_enabled?: boolean; photo_uploads_enabled?: boolean; public_councils_enabled?: boolean ; staff_content_enabled?: boolean; announcements_content_enabled?: boolean; public_staff_enabled?: boolean; public_announcements_enabled?: boolean }
+
+export interface SessionStatus {
+  authenticated: boolean;
+  email?: string;
+  serviceUnavailable?: boolean;
+  user?: {id:string;name:string;email:string;role:'owner'|'admin'};
+}
+
+export class ContentApiError extends Error {
+  constructor(public code: string, message: string, public status: number) { super(message); }
+}
+export async function contentRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), method === "GET" ? 10000 : 30000);
+  try {
+    const response = await fetch(path, { method, credentials: "same-origin", cache: "no-store", signal: controller.signal,
+      headers: body === undefined ? { Accept: "application/json" } : { Accept: "application/json", "Content-Type": "application/json" },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    if (!response.headers.get("content-type")?.includes("application/json")) throw new ContentApiError("API_UNAVAILABLE", "The content API is unavailable. Check the hosting connection and try again.", response.status);
+    const result = await response.json();
+    if (!response.ok) throw new ContentApiError(result.error?.code || "REQUEST_FAILED", result.error?.message || "The content request failed.", response.status);
+    return result as T;
+  } catch (error) {
+    if (error instanceof ContentApiError) throw error;
+    throw new ContentApiError("CONNECTION_UNAVAILABLE", controller.signal.aborted ? "The request timed out. Back up local work and reload database drafts before retrying a write." : "Unable to reach the content service. Please try again.", 0);
+  } finally { clearTimeout(timer); }
+}
+export async function readContentStatus() {
+  const status = await contentRequest<ContentStatus>("/api/content-status");
+  if (!["bundled", "mysql"].includes(status.source) || typeof status.authentication_configured !== "boolean") throw new Error("Invalid content service status.");
+  return status;
+}
+export function assertContentData<T extends ContentData | PublicContentData>(value: T): T {
+  if (!value || !["categories", "staff", "announcements", "committees", "meetings"].every(key => Array.isArray(value[key as keyof ContentData]))) throw new Error("The content service returned an invalid snapshot.");
+  return value;
+}
+
+// ---------------------------------------------------------------------------
+// Auth client helpers
+// All auth requests include X-Requested-With to satisfy the server CSRF check.
+// credentials: "same-origin" ensures the session cookie is sent automatically.
+// ---------------------------------------------------------------------------
+
+const AUTH_HEADERS = {
+  "Accept": "application/json",
+  "X-Requested-With": "XMLHttpRequest",
+};
+
+const AUTH_WRITE_HEADERS = {
+  ...AUTH_HEADERS,
+  "Content-Type": "application/json",
+};
+
+/**
+ * getSession()
+ * Returns the current session status without extending the idle timeout.
+ * Never throws; returns { authenticated: false } on any error.
+ */
+export async function getSession(): Promise<SessionStatus> {
+  try {
+    const response = await fetch("/api/auth/me", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: AUTH_HEADERS,
+    });
+    if (!response.ok) return { authenticated: false, serviceUnavailable: response.status >= 500 };
+    const data = await response.json() as SessionStatus;
+    return typeof data.authenticated === "boolean" ? data : { authenticated: false };
+  } catch {
+    return { authenticated: false, serviceUnavailable: true };
+  }
+}
+
+/**
+ * login(email, password)
+ * Returns { ok: true } on success.
+ * Throws ContentApiError on failure (code: INVALID_CREDENTIALS, RATE_LIMITED, etc.).
+ */
+export async function login(email: string, password: string): Promise<{ ok: true }> {
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: AUTH_WRITE_HEADERS,
+    body: JSON.stringify({ email, password }),
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    throw new ContentApiError(
+      result.error?.code || "LOGIN_FAILED",
+      result.error?.message || "Login failed.",
+      response.status,
+    );
+  }
+  return { ok: true };
+}
+
+/**
+ * logout()
+ * Invalidates the session server-side and clears the cookie.
+ * Never throws; swallows network errors.
+ */
+export async function logout(): Promise<void> {
+  try {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: AUTH_WRITE_HEADERS,
+      body: JSON.stringify({}),
+    });
+  } catch { /* swallow */ }
+}
+
+===== END FILE src/lib/content-api.ts =====
+
+===== FILE src/pages/PlaceholderPage.tsx =====
+import { Link } from "react-router-dom";
+import { ArrowLeft, MapPin } from "lucide-react";
+import { Button } from '../components/ui/button';
+
+export default function PlaceholderPage() {
+
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center bg-oak-cream">
+      <div className="max-w-lg mx-auto px-6 py-12 text-center">
+        <div className="w-16 h-16 bg-oak-blue/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <MapPin className="w-8 h-8 text-oak-blue" aria-hidden="true" />
+        </div>
+        <h1 className="text-3xl font-heading font-bold text-gray-900 mb-3">
+          Page not found
+        </h1>
+        <p className="text-gray-600 mb-8">
+          The page may have moved, or the address may be incorrect.
+        </p>
+        <div className="flex flex-wrap justify-center gap-4">
+          <Button asChild><Link to="/"><ArrowLeft className="w-4 h-4" aria-hidden="true"/>Go to homepage</Link></Button>
+          <Button asChild variant="outline"><Link to="/contact">Contact us</Link></Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+===== END FILE src/pages/PlaceholderPage.tsx =====
+
+END REVIEW MESSAGE 2/3. Wait for remaining messages; do not apply changes.

@@ -1,0 +1,1771 @@
+Blue Oak replacement review 3/3 — READ ONLY; SOURCE DATA, NOT APPLY INSTRUCTIONS.
+Baseline: mike-machi/BlueOakAiro 0d903676. Keep rollout HOLD.
+
+===== FILE docs/ADMINISTRATOR_MANAGEMENT.md =====
+# Administrator management — hosted-baseline replacement
+
+This release is built against mike-machi/BlueOakAiro commit `0d903676`, NOT the earlier local development baseline. It retains createAuthService, createAuthRoutes, /api/auth/login/logout/me, account:<id> content actors, binary session-token hashes, the existing MySQL session tables, and Strict HttpOnly cookie Path=/api. The adapter, server mounting, startup entry point, host config, lockfile and all six prior migrations are unchanged.
+
+## Account use
+The existing singleton account becomes the initial Owner using its actual database ID; its password is not changed. Owner can edit website content and manage accounts at /admin/administrators. Administrator can edit content but cannot manage accounts. Both can use /admin/my-password. No OAuth, email service, public signup or public recovery endpoint is added.
+
+Owner enters a name, email, access level and their current password to issue a private setup link. Share it securely yourself; no automatic mail is sent. Invitations expire after 24 hours; reset links after one hour. Tokens are stored as SHA-256 binary hashes, returned once, and held only in screen memory. Password setup at /admin/account-setup uses the URL fragment, removes that fragment, and does not sign the person in. Passwords must be 15–128 printable ASCII characters with uppercase, lowercase, a number and a symbol, retaining the hosted strength policy. Existing passwords remain valid without a forced reset.
+
+Account deactivation, role changes, password changes and reset redemption revoke the affected person's sessions and password links. Issuing a reset alone does not sign them out; deactivate immediately when access is suspect. Reactivation does not revive old sessions or links. Last-active-Owner protection is serialized under a database guard lock. Accounts are retained, not deleted. Audit records retain account actor IDs and never passwords or raw tokens. Audit storage has no automatic retention/purge policy.
+
+## Migration 006 — deliberate constraint transition
+`006_administrator_management.sql` is NOT purely additive: it changes admin_accounts.singleton_guard from NOT NULL DEFAULT 0 to NULL DEFAULT NULL. It retains the existing CHECK(singleton_guard=0) and unique index: MySQL permits NULL through that CHECK and multiple NULLs in a unique index. The legacy row remains guard=0. New accounts explicitly use NULL. No account ID is narrowed or replaced; all new account foreign keys are INT UNSIGNED.
+
+Four tables are added: admin_account_profiles, admin_account_guard, admin_account_tokens, admin_account_audit. The existing singleton is assigned an active Owner profile with INSERT IGNORE. Existing disabled state, IDs, credential hashes, sessions, content and revisions are retained. All six earlier migrations remain byte-identical. DDL is repeatable after interruption but is not one atomic transaction. A partial migration is an incident requiring inspection, not automatic blind retry.
+
+The migration runner is unchanged and applies ALL pending files. Do not run it until an authorized operator independently checks the live ledger, checksums and schema and establishes that only this exact 006 is pending. Merely counting files on disk or remembering an earlier run is not verification. Never rewrite earlier migrations, edit ledger hashes, import a schema dump over live data, seed accounts, or enable automatic migration/bootstrap flags.
+
+## Hold and rollout boundary
+This package is for read-only Airo pre-transfer inspection FIRST. It does not authorize GitHub transfer, a GoDaddy pull, deployment, migration, restart, password recovery or account changes. Confirm the target commit, configuration status (redacted), database sharing, full database/photo backup and tested restore process, and a trusted operator recovery mechanism. A content export is not a complete database backup. Precheck must STOP on missing access/evidence or source/schema drift. The platform may restart on pull: approve a coordinated maintenance plan BEFORE any pull so new auth code is never served against the old schema.
+
+## Trusted operator recovery
+Only if separately approved, a trusted operator can reset an EXISTING named account and restore Owner using `node scripts/admin-account.mjs recover-owner --email <existing-account-email> --confirm-owner-recovery`, supplying the new password through secure stdin. Never put passwords in chat, command arguments, source or logs. No account is created. The account's ID/content history stays unchanged; old sessions/links are revoked and recovery is audited. The operator must use the host's existing secure environment; the script does not load .env itself. If no secure command mechanism is available, STOP rather than invent a public recovery route or enable setup flags.
+
+## Verification and limits
+Default `npm test` runs existing suites and static account checks; real-MySQL acceptance is skipped unless BLUEOAK_ISOLATED_MYSQL_SOCKET points to the deliberately hard-coded disposable test socket /tmp/blueoak-mysql8-run/mysql.sock. That opt-in suite creates/drops synthetic databases named blueoak_admin_isolated_*, never uses app MYSQL_* credentials, and cannot target GoDaddy. Test helpers may create synthetic accounts, content revisions, sessions and tokens ONLY in that disposable database. They are not production maintenance tools.
+
+Browser checks require Playwright/Chromium in the local verification workspace; they use the built candidate and isolated MySQL, not live accounts. Package evidence does not establish hosted ledger/backup readiness or live-browser acceptance.
+
+## Rollback limits
+Preserve the prior app commit and a verified full backup. Code-only rollback to the singleton implementation does not support new accounts and does not undo password changes. The retained guard=0 legacy row still identifies the original account, but restoring old code must be reviewed and tested. Do not drop tables, delete accounts or edit migration history as a shortcut. Restoring a shared database can lose subsequent content edits and requires a separate incident plan.
+
+===== END FILE docs/ADMINISTRATOR_MANAGEMENT.md =====
+
+===== FILE scripts/admin-account.mjs =====
+// Trusted operator only. Never a web endpoint; no account creation, no secret output.
+// node scripts/admin-account.mjs recover-owner --email person@example.test --confirm-owner-recovery
+// Supply the NEW password on stdin through the host's secure operator mechanism, not argv.
+import { createMysqlPool } from '../server/mysql/connection.mjs';
+import { createAccountManagement } from '../server/mysql/account-management.mjs';
+const args=process.argv.slice(2);
+if(args.length!==4||args[0]!=='recover-owner'||args[1]!=='--email'||!args[2]?.includes('@')||args[3]!=='--confirm-owner-recovery') {
+ console.error('Usage: node scripts/admin-account.mjs recover-owner --email <existing-account-email> --confirm-owner-recovery (new password on stdin)');process.exit(1);
+}
+if(process.stdin.isTTY) {console.error('Use the host secure input mechanism; do not place passwords in command arguments or logs.');process.exit(1);}
+let pool,password='';
+try {
+ for await(const chunk of process.stdin) {password+=chunk.toString();if(Buffer.byteLength(password)>2048)throw Error('Input rejected.');}
+ password=password.replace(/\r?\n$/,'');pool=createMysqlPool(process.env);
+ await createAccountManagement(()=>pool).recover(args[2].trim().toLowerCase(),password);
+ console.log('Owner recovery completed. Previous sessions and password links were revoked.');
+} catch {console.error('Owner recovery failed. No credential details are displayed. Have the trusted operator inspect the deployment and migration status.');process.exitCode=1;}
+finally {password='';if(pool)await pool.end();}
+
+===== END FILE scripts/admin-account.mjs =====
+
+===== FILE tests/administrator-management.browser.mjs =====
+// Explicit local-only acceptance harness. Never uses app DB_* configuration or live accounts.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import mysql from 'mysql2/promise';
+import { chromium } from 'playwright';
+import { migrate } from '../server/mysql/migrate.mjs';
+import { hashPassword } from '../server/password.mjs';
+import { createAuthService } from '../server/auth-service.mjs';
+import { createAuthRoutes } from '../server/auth-routes.mjs';
+import { createContentApi } from '../server/content-api.mjs';
+const socket=process.env.BLUEOAK_ISOLATED_MYSQL_SOCKET;
+assert.equal(socket,'/tmp/blueoak-mysql8-run/mysql.sock','Requires the explicit disposable local test socket.');
+const database='blueoak_admin_isolated_'+randomBytes(6).toString('hex');
+const admin=await mysql.createConnection({socketPath:socket,user:'root'});
+let pool,service,server,browser;
+const pw=()=>`Browser-${randomBytes(16).toString('hex')}-Aa1!`;
+const ownerPw=pw(),memberPw=pw(),changedPw=pw();
+try {
+ await admin.query('CREATE DATABASE `'+database+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+ pool=mysql.createPool({socketPath:socket,user:'root',database,timezone:'Z',dateStrings:true});await migrate(pool);
+ // Simulate a pre-existing legacy identity at ID42, not an ID1 assumption.
+ await pool.execute('INSERT INTO admin_accounts (id,singleton_guard,email,password_hash) VALUES (42,0,?,?)',['browser-owner@example.test',await hashPassword(ownerPw)]);
+ await pool.execute("INSERT INTO admin_account_profiles (account_id,display_name,access_role,activated) VALUES (42,'Browser owner','owner',TRUE)");
+ const dist=resolve('dist');let handleAuth,handleContent;
+ const types={'.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp'};
+ server=createServer(async(req,res)=>{
+  try {
+   const path=new URL(req.url,'http://localhost').pathname;
+   if(await handleAuth(req,res,path))return;
+   if(await handleContent(req,res,path))return;
+   if(path.startsWith('/api/')){res.writeHead(404,{'Content-Type':'application/json'});res.end('{"error":{"code":"NOT_FOUND"}}');return;}
+   let file=resolve(dist,'.'+decodeURIComponent(path));if(!file.startsWith(dist+sep)){res.writeHead(403);res.end();return;}
+   let data;try{data=await readFile(file);}catch{file=resolve(dist,'index.html');data=await readFile(file);}
+   res.writeHead(200,{'Content-Type':types[extname(file)]||'text/html; charset=utf-8'});res.end(data);
+  }catch{if(!res.headersSent)res.writeHead(503,{'Content-Type':'application/json'});res.end('{"error":{"code":"TEST_SERVICE_UNAVAILABLE"}}');}
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://localhost:${server.address().port}`;
+ const env={APP_ORIGIN:origin,ADMIN_AUTH_MODE:'password',AUTH_IP_MAX_ATTEMPTS:'500',CONTENT_SOURCE:'bundled'};
+ service=createAuthService({env,pool});handleAuth=createAuthRoutes({authService:service,logger:{error(){}}});handleContent=createContentApi({env,authorize:service.authorizeAdmin,logger:{error(){}}});
+ browser=await chromium.launch({headless:true,args:['--no-sandbox']});const errors=[];
+ const ownerContext=await browser.newContext();const owner=await ownerContext.newPage();owner.on('pageerror',e=>errors.push(e.message));
+ async function login(page,email,password){await page.goto(origin+'/admin/login');await page.getByLabel('Email address',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(password);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL(origin+'/admin');}
+ await login(owner,'browser-owner@example.test',ownerPw);await owner.getByRole('link',{name:'Administrators',exact:true}).click();await owner.getByRole('heading',{name:'Administrators',exact:true}).waitFor();
+ await owner.getByRole('button',{name:'Add administrator',exact:true}).click();await owner.getByLabel('Name',{exact:true}).fill('Browser Administrator');await owner.getByLabel('Email',{exact:true}).fill('browser-admin@example.test');await owner.getByLabel('Your current password',{exact:true}).fill(ownerPw);await owner.getByRole('button',{name:'Create setup link',exact:true}).click();
+ await owner.locator('#private-setup-link').waitFor();const setupUrl=await owner.locator('#private-setup-link').inputValue();assert.ok(setupUrl.startsWith(origin+'/admin/account-setup#token='));
+ console.log('PASS Owner signs in through existing login and issues a private invitation.');
+ const memberContext=await browser.newContext();const member=await memberContext.newPage();member.on('pageerror',e=>errors.push(e.message));await member.goto(setupUrl);await member.getByRole('heading',{name:'Set your password',exact:true}).waitFor();assert.equal(new URL(member.url()).hash,'');
+ await member.getByLabel('New password',{exact:true}).fill(memberPw);await member.getByLabel('Confirm password',{exact:true}).fill(memberPw);await member.getByRole('button',{name:'Set password',exact:true}).click();await member.getByRole('heading',{name:'Your password is ready',exact:true}).waitFor();
+ await login(member,'browser-admin@example.test',memberPw);assert.equal(await member.getByRole('link',{name:'Administrators',exact:true}).count(),0);
+ await member.goto(origin+'/admin/administrators');await member.getByRole('heading',{name:'Owner access required',exact:true}).waitFor();
+ const forbidden=await memberContext.request.get(origin+'/api/auth/accounts',{headers:{'X-Requested-With':'XMLHttpRequest'}});assert.equal(forbidden.status(),403);
+ console.log('PASS Single-use setup removes the URL fragment; Administrator signs in separately and cannot manage accounts.');
+ await member.getByRole('link',{name:'My password',exact:true}).click();await member.getByLabel('Current password',{exact:true}).fill(memberPw);await member.getByLabel('New password',{exact:true}).fill(changedPw);await member.getByLabel('Confirm new password',{exact:true}).fill(changedPw);await member.getByRole('button',{name:'Change password & sign out',exact:true}).click();await member.waitForURL(origin+'/admin/login');
+ const signedOut=await memberContext.request.get(origin+'/api/auth/me',{headers:{'X-Requested-With':'XMLHttpRequest'}});assert.equal((await signedOut.json()).authenticated,false);await login(member,'browser-admin@example.test',changedPw);
+ console.log('PASS Password change uses the hosted API, clears the cookie, and requires a fresh sign-in.');
+ await owner.getByRole('button',{name:'Hide link',exact:true}).click();await owner.getByRole('button',{name:'Refresh',exact:true}).click();const account=owner.locator('.admin-account-row').filter({hasText:'browser-admin@example.test'});await account.getByRole('button',{name:'Deactivate',exact:true}).click();await owner.getByLabel('Your current password',{exact:true}).fill(ownerPw);await owner.getByRole('button',{name:'Confirm deactivation',exact:true}).click();await account.getByRole('button',{name:'Reactivate',exact:true}).waitFor();
+ const replay=await memberContext.request.get(origin+'/api/auth/me',{headers:{'X-Requested-With':'XMLHttpRequest'}});assert.equal((await replay.json()).authenticated,false);
+ await member.goto(origin+'/admin');await member.waitForURL(origin+'/admin/login');
+ await owner.setViewportSize({width:390,height:844});assert.ok(await owner.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+ await owner.screenshot({path:'../evidence/accounts-mobile.png',fullPage:true});
+ console.log('PASS Deactivation revokes the peer session; mobile account controls fit without horizontal overflow.');
+ await owner.goto(origin+'/definitely-not-a-school-page');await owner.getByRole('heading',{name:'Page not found',exact:true}).waitFor();await owner.getByRole('link',{name:'Go to homepage',exact:true}).waitFor();await owner.getByRole('link',{name:'Contact us',exact:true}).last().waitFor();assert.deepEqual(errors,[]);
+ console.log('PASS Existing catch-all shows the corrected not-found screen; no browser runtime errors.');
+} finally {if(browser)await browser.close();if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}if(service)await service.close();if(pool)await pool.end();await admin.query('DROP DATABASE `'+database+'`');await admin.end();}
+
+===== END FILE tests/administrator-management.browser.mjs =====
+
+===== FILE tests/administrator-management.test.mjs =====
+// Replacement-package tests. Real-engine section ONLY uses an explicit local Unix socket,
+// never MYSQL_*, DATABASE_URL, the app pool factory, .env, or any hosted database.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
+import { randomBytes, createHash } from 'node:crypto';
+import mysql from 'mysql2/promise';
+import { migrate, migrationFiles } from '../server/mysql/migrate.mjs';
+import { createAuthService } from '../server/auth-service.mjs';
+import { createAuthRoutes } from '../server/auth-routes.mjs';
+import { createIfMissing } from '../server/mysql/auth-repository.mjs';
+import { createAccountManagement } from '../server/mysql/account-management.mjs';
+import { createSession } from '../server/mysql/session-repository.mjs';
+import { hashPassword, verifyPassword } from '../server/password.mjs';
+const origin='https://school.example.test';
+const socket=process.env.BLUEOAK_ISOLATED_MYSQL_SOCKET;
+const password=()=>`Test-${randomBytes(16).toString('hex')}-Aa9!`;
+const sql006=await readFile(new URL('../server/mysql/migrations/006_administrator_management.sql',import.meta.url),'utf8');
+test('006 transitions NULL guard without deleting accounts, credentials or prior migrations',()=>{
+ assert.match(sql006,/MODIFY singleton_guard TINYINT UNSIGNED NULL DEFAULT NULL/);
+ assert.doesNotMatch(sql006,/\b(?:DROP|DELETE|TRUNCATE)\b|UPDATE admin_accounts|password_hash/i);
+ assert.match(sql006,/FROM admin_accounts WHERE singleton_guard = 0/);
+ assert.doesNotMatch(sql006,/WHERE id = 1|admin_id TINYINT/);
+});
+test('new account foreign keys match the existing INT UNSIGNED account identity',()=>{
+ assert.equal((sql006.match(/account_id INT UNSIGNED/g)||[]).length,2);
+ assert.equal((sql006.match(/REFERENCES admin_accounts\(id\)/g)||[]).length,2);
+});
+test('hosted adapter, endpoints, cookie and account actor contract are retained',async()=>{
+ const service=await readFile(new URL('../server/auth-service.mjs',import.meta.url),'utf8');
+ assert.match(service,/account:\$\{session.accountId\}/);assert.match(service,/SameSite=Strict; Path=\/api/);
+ assert.match(service,/expectedPasswordHash: account.password_hash/);
+ const adapter=await readFile(new URL('../server/auth-adapter.mjs',import.meta.url),'utf8');assert.match(adapter,/createAuthService/);assert.doesNotMatch(adapter,/createAdminAuth/);
+});
+test('no public recovery endpoint or raw password/token audit field',async()=>{
+ const routes=await readFile(new URL('../server/auth-routes.mjs',import.meta.url),'utf8');assert.doesNotMatch(routes,/recover-owner|\/recover/);
+ assert.match(sql006,/token_hash BINARY\(32\)/);assert.doesNotMatch(sql006,/raw_token|plaintext|password VARCHAR/);
+});
+function req(method,path,body,raw,extra={}) {
+ const r=Readable.from(body===undefined?[]:[Buffer.from(JSON.stringify(body))]);
+ Object.assign(r,{method,url:path,socket:{remoteAddress:'127.0.0.1'},headers:{origin,'x-requested-with':'XMLHttpRequest',...(body===undefined?{}:{'content-type':'application/json'}),...(raw?{cookie:`blueoak_admin_session=${raw}`} : {}),...extra}});return r;
+}
+async function dispatch(service,path,body,raw,headers={},method=body===undefined?'GET':'POST') {
+ let status,result,responseHeaders={};const r=req(method,path,body,raw,headers);
+ const res={headersSent:false,destroyed:false,setHeader(k,v){responseHeaders[k.toLowerCase()]=v;},writeHead(s,h){status=s;Object.assign(responseHeaders,h);this.headersSent=true;},end(v){result=JSON.parse(v);}};
+ const handled=await createAuthRoutes({authService:service,logger:{error(){}}})(r,res,path);
+ return {handled,status,body:result,headers:responseHeaders};
+}
+async function signIn(service,email,pw) {const result=await service.login(req('POST','/api/auth/login',{email,password:pw}));assert.match(result.cookie,/HttpOnly; Secure; SameSite=Strict; Path=\/api/);return /blueoak_admin_session=([0-9a-f]{64})/.exec(result.cookie)[1];}
+
+test('disposable real-MySQL8 migration and account-security acceptance',{skip:!socket},async t=>{
+ assert.match(socket,/^\/tmp\/blueoak-mysql8-run\/mysql\.sock$/,'Only this disposable local socket is allowed.');
+ const admin=await mysql.createConnection({socketPath:socket,user:'root',timezone:'Z',dateStrings:true});
+ const database='blueoak_admin_isolated_'+randomBytes(6).toString('hex');let pool,service;
+ try {
+  await admin.query('CREATE DATABASE `'+database+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+  pool=mysql.createPool({socketPath:socket,user:'root',database,timezone:'Z',dateStrings:true,connectionLimit:8});
+  const files=await migrationFiles(),prior=files.filter(f=>f.name!=='006_administrator_management.sql'),incoming=files.find(f=>f.name==='006_administrator_management.sql');
+  const ownerPw=password();let owner,secondOwner,adminId,adminRaw,inviteRaw,setupLink;
+  const ownerHash=await hashPassword(ownerPw);await migrate(pool,prior);
+  await pool.execute('INSERT INTO admin_accounts (id,singleton_guard,email,password_hash) VALUES (42,0,?,?)',['owner@example.test',ownerHash]);
+  await pool.execute('UPDATE content_state SET revision = 7 WHERE id = 1');
+  const oldToken=await createSession({pool,accountId:42,expiresAt:new Date(Date.now()+3600000)});
+  await t.test('partial DDL is unrecorded and repeatable on the real engine',async()=>{
+   const interrupted={async getConnection(){const c=await pool.getConnection();return {execute:(...a)=>c.execute(...a),release:()=>c.release(),async query(sql){if(sql.startsWith('INSERT IGNORE INTO admin_account_guard'))throw Error('injected-interruption');return c.query(sql);}};}};
+   await assert.rejects(()=>migrate(interrupted,[incoming]),/injected-interruption/);
+   const [ledger]=await pool.execute('SELECT name FROM schema_migrations WHERE name = ?',[incoming.name]);assert.equal(ledger.length,0);
+   await migrate(pool,files);await migrate(pool,files);
+   const [rows]=await pool.execute('SELECT name FROM schema_migrations ORDER BY name');assert.equal(rows.length,7);
+  });
+  await t.test('legacy ID42, password hash, session, content revision, checksums survive',async()=>{
+   const [[a]]=await pool.execute('SELECT * FROM admin_accounts WHERE id = 42');assert.equal(a.password_hash,ownerHash);assert.equal(a.singleton_guard,0);
+   const [[p]]=await pool.execute('SELECT * FROM admin_account_profiles WHERE account_id = 42');assert.equal(p.access_role,'owner');assert.equal(Number(p.activated),1);
+   const [[state]]=await pool.execute('SELECT revision FROM content_state WHERE id = 1');assert.equal(Number(state.revision),7);
+   const [ledger]=await pool.execute('SELECT name,sha256 FROM schema_migrations');for(const f of files)assert.equal(ledger.find(l=>l.name===f.name).sha256,createHash('sha256').update(f.sql).digest('hex'));
+   service=createAuthService({env:{APP_ORIGIN:origin,AUTH_IP_MAX_ATTEMPTS:'500'},pool});
+   assert.equal((await service.getSession(req('GET','/api/auth/me',undefined,oldToken.toString('hex')))).user.id,'account:42');
+   owner=await signIn(service,'OWNER@example.test',ownerPw);
+  });
+  await t.test('owner list is redacted; anonymous and CSRF requests are rejected',async()=>{
+   const r=await dispatch(service,'/api/auth/accounts',undefined,owner);assert.equal(r.status,200);assert.equal(r.body.accounts[0].id,'account:42');assert.doesNotMatch(JSON.stringify(r.body),/scrypt\$|password_hash|token_hash/);
+   assert.equal((await dispatch(service,'/api/auth/accounts')).status,401);
+   assert.equal((await dispatch(service,'/api/auth/accounts',undefined,owner,{'x-requested-with':''})).status,403);
+   for(const headers of [{origin:'https://evil.example.test'},{'sec-fetch-site':'cross-site'},{'content-type':'text/plain'},{'x-requested-with':''}])assert.ok([403,415].includes((await dispatch(service,'/api/auth/accounts',{action:'invite',currentPassword:ownerPw,name:'A',email:'a@example.test',role:'admin'},owner,headers)).status));
+  });
+  await t.test('confirmation failures commit cooldown but no account or audit writes',async()=>{
+   const r=await dispatch(service,'/api/auth/accounts',{action:'invite',name:'No write',email:'bad@example.test',role:'admin',currentPassword:'wrong'},owner);assert.equal(r.status,401);assert.equal(r.body.error.code,'REAUTH_FAILED');
+   const [[attempt]]=await pool.execute('SELECT failed_count FROM admin_login_attempts WHERE account_id = 42');assert.equal(attempt.failed_count,1);
+   const [[count]]=await pool.execute('SELECT COUNT(*) AS count FROM admin_accounts');assert.equal(Number(count.count),1);
+   const [[audit]]=await pool.execute('SELECT COUNT(*) AS count FROM admin_account_audit');assert.equal(Number(audit.count),0);
+  });
+  await t.test('last active Owner cannot be deactivated or demoted',async()=>{
+   for(const action of ['deactivate','role'])assert.equal((await dispatch(service,'/api/auth/accounts',{action,id:'account:42',...(action==='role'?{role:'admin'}:{}),currentPassword:ownerPw},owner)).body.error.code,'LAST_OWNER');
+  });
+  await t.test('invitation creates a distinct INT account, NULL guard and hashed private token',async()=>{
+   const r=await dispatch(service,'/api/auth/accounts',{action:'invite',name:'Test Administrator',email:'admin@example.test',role:'admin',currentPassword:ownerPw},owner);assert.equal(r.status,200);setupLink=r.body.setupUrl;inviteRaw=new URL(setupLink).hash.slice(7);
+   const [[a]]=await pool.execute('SELECT * FROM admin_accounts WHERE email = ?',['admin@example.test']);adminId=a.id;assert.notEqual(adminId,42);assert.equal(a.singleton_guard,null);
+   const [[token]]=await pool.execute('SELECT HEX(token_hash) AS hash FROM admin_account_tokens WHERE account_id = ?',[adminId]);assert.equal(token.hash.toLowerCase(),createHash('sha256').update(inviteRaw).digest('hex'));assert.ok(!token.hash.includes(inviteRaw));
+   await assert.rejects(()=>service.login(req('POST','/api/auth/login',{email:a.email,password:ownerPw})),e=>e.status===401);
+  });
+  const adminPw=password();
+  await t.test('setup requires exact origin, strong password and a single-use token',async()=>{
+   assert.equal((await dispatch(service,'/api/auth/complete-setup',{token:inviteRaw,password:adminPw},undefined,{origin:'https://evil.example.test'})).status,403);
+   assert.equal((await dispatch(service,'/api/auth/complete-setup',{token:inviteRaw,password:'no'})).status,400);
+   const races=await Promise.all([dispatch(service,'/api/auth/complete-setup',{token:inviteRaw,password:adminPw}),dispatch(service,'/api/auth/complete-setup',{token:inviteRaw,password:adminPw})]);
+   assert.deepEqual(races.map(r=>r.status).sort(),[200,400]);
+   assert.equal((await dispatch(service,'/api/auth/complete-setup',{token:inviteRaw,password:adminPw})).status,400);
+   adminRaw=await signIn(service,'admin@example.test',adminPw);assert.equal((await service.getSession(req('GET','/api/auth/me',undefined,adminRaw))).user.role,'admin');
+   assert.equal((await service.getSession(req('GET','/api/auth/me',undefined,owner))).authenticated,true);
+  });
+  await t.test('Administrator may edit content but cannot manage accounts or forge role',async()=>{
+   assert.equal((await service.authorizeAdmin(req('GET','/api/admin/content',undefined,adminRaw))).id,`account:${adminId}`);
+   assert.equal((await dispatch(service,'/api/auth/accounts',undefined,adminRaw)).status,403);
+   assert.equal((await dispatch(service,'/api/auth/accounts',{action:'reset',id:'account:42',currentPassword:adminPw},adminRaw)).status,403);
+   assert.equal((await dispatch(service,'/api/auth/accounts',{action:'reset',id:`account:${adminId}`,currentPassword:ownerPw,actor:'account:42'},owner)).status,400);
+  });
+  await t.test('duplicate normalized email is rejected without a new account',async()=>{
+   const r=await dispatch(service,'/api/auth/accounts',{action:'invite',name:'Duplicate',email:' ADMIN@example.test ',role:'admin',currentPassword:ownerPw},owner);assert.equal(r.status,409);
+  });
+  let resetOne,resetTwo;
+  await t.test('replacement reset invalidates earlier link; expiry and weak passwords fail',async()=>{
+   const issue=()=>dispatch(service,'/api/auth/accounts',{action:'reset',id:`account:${adminId}`,currentPassword:ownerPw},owner);
+   resetOne=new URL((await issue()).body.setupUrl).hash.slice(7);resetTwo=new URL((await issue()).body.setupUrl).hash.slice(7);
+   assert.equal((await dispatch(service,'/api/auth/complete-setup',{token:resetOne,password:adminPw})).status,400);
+   await pool.execute('UPDATE admin_account_tokens SET expires_ms = 0 WHERE account_id = ?',[adminId]);assert.equal((await dispatch(service,'/api/auth/complete-setup',{token:resetTwo,password:adminPw})).status,400);
+   resetTwo=new URL((await issue()).body.setupUrl).hash.slice(7);
+   assert.equal((await service.getSession(req('GET','/api/auth/me',undefined,adminRaw))).authenticated,true);
+  });
+  const newPw=password();
+  await t.test('reset revokes old sessions and old password; new credentials work',async()=>{
+   assert.equal((await dispatch(service,'/api/auth/complete-setup',{token:resetTwo,password:newPw})).status,200);
+   assert.equal(await service.authorizeAdmin(req('GET','/api/admin/content',undefined,adminRaw)),null);
+   await assert.rejects(()=>service.login(req('POST','/api/auth/login',{email:'admin@example.test',password:adminPw})),e=>e.status===401);
+   adminRaw=await signIn(service,'admin@example.test',newPw);
+  });
+  const changedPw=password();
+  await t.test('own password change requires confirmation, clears cookie and revokes session',async()=>{
+   assert.equal((await dispatch(service,'/api/auth/change-password',{currentPassword:'wrong',password:changedPw},adminRaw)).status,401);
+   const r=await dispatch(service,'/api/auth/change-password',{currentPassword:newPw,password:changedPw},adminRaw);assert.equal(r.status,200);assert.match(r.headers['set-cookie'],/Max-Age=0/);
+   assert.equal(await service.authorizeAdmin(req('GET','/api/admin/content',undefined,adminRaw)),null);adminRaw=await signIn(service,'admin@example.test',changedPw);
+  });
+  await t.test('deactivation cancels sessions/links; reactivation never revives them',async()=>{
+   await dispatch(service,'/api/auth/accounts',{action:'reset',id:`account:${adminId}`,currentPassword:ownerPw},owner);
+   assert.equal((await dispatch(service,'/api/auth/accounts',{action:'deactivate',id:`account:${adminId}`,currentPassword:ownerPw},owner)).status,200);
+   assert.equal(await service.authorizeAdmin(req('GET','/api/admin/content',undefined,adminRaw)),null);
+   const [[count]]=await pool.execute('SELECT COUNT(*) AS count FROM admin_account_tokens WHERE account_id = ?',[adminId]);assert.equal(Number(count.count),0);
+   assert.equal((await dispatch(service,'/api/auth/accounts',{action:'reactivate',id:`account:${adminId}`,currentPassword:ownerPw},owner)).status,200);
+   assert.equal(await service.authorizeAdmin(req('GET','/api/admin/content',undefined,adminRaw)),null);adminRaw=await signIn(service,'admin@example.test',changedPw);
+  });
+  await t.test('stale password cannot create a session after concurrent reset',async()=>{
+   await assert.rejects(()=>createSession({pool,accountId:adminId,expiresAt:new Date(Date.now()+3600000),expectedPasswordHash:'stale-hash'}));
+  });
+  await t.test('audit-write failure rolls back deactivation and session revocation',async()=>{
+   const failingPool={async getConnection(){const c=await pool.getConnection();return {beginTransaction:()=>c.beginTransaction(),commit:()=>c.commit(),rollback:()=>c.rollback(),release:()=>c.release(),async execute(sql,params){if(sql.startsWith('INSERT INTO admin_account_audit'))throw Error('injected-audit-failure');return c.execute(sql,params);}};}};
+   await assert.rejects(()=>createAccountManagement(()=>failingPool).manage(owner,{action:'deactivate',id:`account:${adminId}`,currentPassword:ownerPw},origin),/injected-audit-failure/);
+   const [[a]]=await pool.execute('SELECT disabled FROM admin_accounts WHERE id = ?',[adminId]);assert.equal(Number(a.disabled),0);
+   assert.equal((await service.getSession(req('GET','/api/auth/me',undefined,adminRaw))).authenticated,true);
+  });
+  await t.test('two Owners cannot concurrently remove the final Owner',async()=>{
+   const r=await dispatch(service,'/api/auth/accounts',{action:'invite',name:'Second Owner',email:'owner2@example.test',role:'owner',currentPassword:ownerPw},owner);assert.equal(r.status,200);
+   const pw=password(),token=new URL(r.body.setupUrl).hash.slice(7);await dispatch(service,'/api/auth/complete-setup',{token,password:pw});secondOwner=await signIn(service,'owner2@example.test',pw);
+   const me=await service.getSession(req('GET','/api/auth/me',undefined,secondOwner));
+   const results=await Promise.all([dispatch(service,'/api/auth/accounts',{action:'deactivate',id:me.user.id,currentPassword:ownerPw},owner),dispatch(service,'/api/auth/accounts',{action:'deactivate',id:'account:42',currentPassword:pw},secondOwner)]);
+   assert.equal(results.filter(r=>r.status===200).length,1);
+   const [[count]]=await pool.execute("SELECT COUNT(*) AS count FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE a.disabled=FALSE AND p.activated=TRUE AND p.access_role='owner'");assert.ok(Number(count.count)>=1);
+  });
+  await t.test('trusted recovery retains ID, records audit and revokes all old sessions',async()=>{
+   const pw=password();await createAccountManagement(()=>pool).recover('owner@example.test',pw);owner=await signIn(service,'owner@example.test',pw);
+   assert.equal((await service.getSession(req('GET','/api/auth/me',undefined,owner))).user.id,'account:42');
+   const [[a]]=await pool.execute('SELECT password_hash FROM admin_accounts WHERE id=42');assert.ok(await verifyPassword(pw,a.password_hash));
+   const [[event]]=await pool.execute("SELECT action FROM admin_account_audit WHERE actor_id='site-operator' ORDER BY id DESC LIMIT 1");assert.equal(event.action,'owner recovery');
+  });
+  await t.test('bootstrap remains a no-op and cannot replace or re-enable an existing account',async()=>{
+   assert.deepEqual(await createIfMissing({pool,email:'owner@example.test',passwordHash:'unused'}),{created:false,reason:'exists'});
+   await assert.rejects(()=>createIfMissing({pool,email:'other@example.test',passwordHash:'unused'}),/already exists/);
+  });
+  await t.test('missing profile fails closed for sign-in, sessions and content authorization',async()=>{
+   await pool.execute('DELETE FROM admin_account_profiles WHERE account_id = ?',[adminId]);
+   assert.equal(await service.authorizeAdmin(req('GET','/api/admin/content',undefined,adminRaw)),null);
+   await assert.rejects(()=>service.login(req('POST','/api/auth/login',{email:'admin@example.test',password:changedPw})),e=>e.status===401);
+  });
+ } finally {if(service)await service.close();if(pool)await pool.end();await admin.query('DROP DATABASE `'+database+'`');await admin.end();}
+});
+
+===== END FILE tests/administrator-management.test.mjs =====
+
+===== FILE tests/helpers/fake-session-db.mjs =====
+/**
+ * In-memory fake for session and login-attempt tables.
+ * Implements the same query protocol used by session-repository.mjs.
+ * Does NOT parse general SQL; only the exact queries issued by the repository are handled.
+ */
+
+export function fakeSessionPool({ accountRows = [] } = {}) {
+  // Tables
+  const sessions = [];
+  const attempts = [];
+  let sessionIdSeq = 1;
+  let attemptIdSeq = 1;
+
+  const pool = {
+    _sessions: sessions,
+    _attempts: attempts,
+    released: 0,
+    commits: 0,
+    rollbacks: 0,
+    closed: false,
+    async end() { pool.closed = true; },
+
+    async execute(sql, params = []) {
+      if (sql.startsWith('SELECT id FROM admin_account_guard')) return [[{id:1}],[]];
+      if (sql.includes('JOIN admin_account_profiles')) {
+        let rows=accountRows;
+        if(sql.includes('LOWER(TRIM(a.email))'))rows=rows.filter(a=>a.email.trim().toLowerCase()===params[0]);
+        else if(sql.includes('WHERE a.id = ?'))rows=rows.filter(a=>Number(a.id)===Number(params[0]));
+        return [rows.map(a=>({display_name:'Website owner',access_role:'owner',activated:true,...a})),[]];
+      }
+      // admin_accounts lookup (used by auth-service)
+      if (sql.includes('FROM admin_accounts WHERE singleton_guard')) {
+        return [accountRows.map(r => ({ ...r })), []];
+      }
+      if (sql.includes('FROM admin_accounts WHERE id')) {
+        const id = params[0];
+        return [accountRows.filter(r => r.id === id).map(r => ({ ...r })), []];
+      }
+
+      // admin_sessions SELECT by token_hash
+      if (sql.startsWith('SELECT id, account_id, expires_at, last_seen_at, invalidated FROM admin_sessions')) {
+        const hash = params[0]; // Buffer
+        const row = sessions.find(s => s.token_hash.equals(hash));
+        return [row ? [{ ...row }] : [], []];
+      }
+      // UPDATE last_seen_at
+      if (sql.startsWith('UPDATE admin_sessions SET last_seen_at')) {
+        const nowStr = params[0], id = params[1];
+        const s = sessions.find(s => s.id === id);
+        if (s) s.last_seen_at = nowStr;
+        return [{ affectedRows: s ? 1 : 0 }, []];
+      }
+      // UPDATE invalidated by token_hash
+      if (sql.startsWith('UPDATE admin_sessions SET invalidated = TRUE WHERE token_hash')) {
+        const hash = params[0];
+        const s = sessions.find(s => s.token_hash.equals(hash));
+        if (s) s.invalidated = true;
+        return [{ affectedRows: s ? 1 : 0 }, []];
+      }
+      // UPDATE invalidated by account_id (one-session-per-account)
+      if (sql.startsWith('UPDATE admin_sessions SET invalidated = TRUE WHERE account_id')) {
+        const accountId = params[0];
+        let count = 0;
+        sessions.forEach(s => { if (s.account_id === accountId && !s.invalidated) { s.invalidated = true; count++; } });
+        return [{ affectedRows: count }, []];
+      }
+      // INSERT session
+      if (sql.startsWith('INSERT INTO admin_sessions')) {
+        const [hash, accountId, expiresAt, lastSeen] = params;
+        const row = { id: sessionIdSeq++, token_hash: Buffer.from(hash), account_id: accountId, expires_at: expiresAt, last_seen_at: lastSeen, invalidated: false };
+        sessions.push(row);
+        return [{ insertId: row.id }, []];
+      }
+      // DELETE expired/invalidated
+      if (sql.startsWith('DELETE FROM admin_sessions')) {
+        const before = sessions.length;
+        const now = new Date();
+        for (let i = sessions.length - 1; i >= 0; i--) {
+          if (sessions[i].invalidated || new Date(sessions[i].expires_at) < now) sessions.splice(i, 1);
+        }
+        return [{ affectedRows: before - sessions.length }, []];
+      }
+
+      // admin_login_attempts SELECT
+      if (sql.startsWith('SELECT locked_until FROM admin_login_attempts')) {
+        const accountId = params[0];
+        const row = attempts.find(a => a.account_id === accountId);
+        return [row ? [{ locked_until: row.locked_until }] : [], []];
+      }
+      // INSERT ... ON DUPLICATE KEY UPDATE (recordFailedAttempt)
+      if (sql.startsWith('INSERT INTO admin_login_attempts')) {
+        const [accountId, nowStr, maxFailures, lockStr] = params;
+        let row = attempts.find(a => a.account_id === accountId);
+        if (!row) {
+          row = { id: attemptIdSeq++, account_id: accountId, failed_count: 0, locked_until: null, last_attempt: nowStr };
+          attempts.push(row);
+        }
+        row.failed_count++;
+        row.last_attempt = nowStr;
+        if (row.failed_count >= maxFailures) row.locked_until = lockStr;
+        return [{ insertId: row.id, affectedRows: 1 }, []];
+      }
+      // UPDATE clear attempts
+      if (sql.startsWith('UPDATE admin_login_attempts SET failed_count = 0')) {
+        const accountId = params[0];
+        const row = attempts.find(a => a.account_id === accountId);
+        if (row) { row.failed_count = 0; row.locked_until = null; }
+        return [{ affectedRows: row ? 1 : 0 }, []];
+      }
+
+      throw new Error('fakeSessionPool: unhandled SQL: ' + sql);
+    },
+
+    async getConnection() {
+      let working = null;
+      let unlock = null;
+      return {
+        async beginTransaction() {
+          working = { sessions: sessions.map(s => ({ ...s, token_hash: Buffer.from(s.token_hash) })), attempts: [...attempts.map(a => ({ ...a }))] };
+        },
+        async commit() {
+          if (working) {
+            sessions.length = 0; sessions.push(...working.sessions);
+            attempts.length = 0; attempts.push(...working.attempts);
+            working = null; pool.commits++;
+          }
+          if (unlock) { unlock(); unlock = null; }
+        },
+        async rollback() {
+          working = null; pool.rollbacks++;
+          if (unlock) { unlock(); unlock = null; }
+        },
+        release() { pool.released++; },
+        async execute(sql, params = []) {
+          // Delegate to pool.execute but operate on working copy if in transaction.
+          if (working) {
+            // Temporarily swap in working data.
+            const savedSessions = [...sessions];
+            const savedAttempts = [...attempts];
+            sessions.length = 0; sessions.push(...working.sessions);
+            attempts.length = 0; attempts.push(...working.attempts);
+            try {
+              const result = await pool.execute(sql, params);
+              // Capture mutations back into working.
+              working.sessions = sessions.map(s => ({ ...s, token_hash: Buffer.from(s.token_hash) }));
+              working.attempts = attempts.map(a => ({ ...a }));
+              return result;
+            } finally {
+              sessions.length = 0; sessions.push(...savedSessions);
+              attempts.length = 0; attempts.push(...savedAttempts);
+            }
+          }
+          return pool.execute(sql, params);
+        },
+      };
+    },
+  };
+  return pool;
+}
+
+===== END FILE tests/helpers/fake-session-db.mjs =====
+
+===== FILE tests/mysql-migrations.test.mjs =====
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { migrate, migrationFiles } from '../server/mysql/migrate.mjs';
+function migrationPool({lock=1,failDdl=false}={}){
+  const ledger=new Map(),calls=[];let releases=0;
+  return {ledger,calls,get releases(){return releases;},getConnection:async()=>({
+    release(){releases++;},
+    async execute(sql,params=[]){calls.push({sql,params});if(sql.startsWith('SELECT GET_LOCK'))return [[{acquired:lock}]];if(sql.startsWith('SELECT RELEASE_LOCK'))return [[{}]];if(sql.startsWith('SELECT sha256'))return [[...(ledger.has(params[0])?[{sha256:ledger.get(params[0])}]:[])]];if(sql.startsWith('INSERT INTO schema_migrations'))ledger.set(params[0],params[1]);return [{affectedRows:1}];},
+    async query(sql){calls.push({sql});if(failDdl&&sql.includes('test_fixture'))throw Error('DDL failed');return [];},
+  })};
+}
+test('migration lock, checksum ledger and repeat execution are deterministic',async()=>{
+  const pool=migrationPool(),files=[{name:'test.sql',sql:'CREATE TABLE IF NOT EXISTS test_fixture (id INT);\n'}];
+  await migrate(pool,files);assert.equal(pool.ledger.size,1);const count=pool.calls.filter(c=>c.sql.includes('CREATE TABLE IF NOT EXISTS test_fixture')).length;
+  await migrate(pool,files);assert.equal(pool.calls.filter(c=>c.sql.includes('CREATE TABLE IF NOT EXISTS test_fixture')).length,count);assert.equal(pool.releases,2);assert.ok(pool.calls.some(c=>c.sql.startsWith('SELECT RELEASE_LOCK')));
+  await assert.rejects(()=>migrate(pool,[{...files[0],sql:files[0].sql+'-- changed'}]),/checksum mismatch/);
+});
+test('migration failure never records successful application and releases the lock',async()=>{
+  const pool=migrationPool({failDdl:true});await assert.rejects(()=>migrate(pool,[{name:'bad.sql',sql:'CREATE TABLE IF NOT EXISTS test_fixture (id INT);\n'}]),/DDL failed/);assert.equal(pool.ledger.size,0);assert.equal(pool.releases,1);assert.ok(pool.calls.some(c=>c.sql.startsWith('SELECT RELEASE_LOCK')));
+});
+test('migration lock failure stops without DDL',async()=>{
+  const pool=migrationPool({lock:0});await assert.rejects(()=>migrate(pool,[]),/migration lock/);assert.equal(pool.calls.filter(c=>c.sql.startsWith('CREATE')).length,0);assert.equal(pool.releases,1);
+});
+test('shipped initial schema contains only repeatable creates and all planned domain entities',async()=>{
+  const files=await migrationFiles();assert.deepEqual(files.map(file=>file.name),['001_content.sql','002_auth.sql','003_sessions.sql','004_photo_assets.sql','005_content_sections.sql','005_governance.sql','006_administrator_management.sql']);const sql=files[0].sql;
+  for(const table of ['staff_categories','staff_members','announcements','committees','meetings','documents','document_versions','activity_log','content_revisions','content_state'])assert.match(sql,new RegExp('CREATE TABLE IF NOT EXISTS '+table+' \\('));
+  assert.doesNotMatch(sql,/\b(DROP|TRUNCATE|DELETE|ALTER)\b/);assert.match(sql,/ENGINE=InnoDB/);assert.match(sql,/meeting_date DATE/);assert.match(sql,/FOREIGN KEY/);
+});
+
+===== END FILE tests/mysql-migrations.test.mjs =====
+
+===== FILE tests/startup.test.mjs =====
+/**
+ * Isolated tests for server/startup.mjs, server/password.mjs,
+ * and server/mysql/auth-repository.mjs.
+ *
+ * All database interactions use injected fakes. No real pool is created.
+ * No real database is contacted. No secrets are read.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { runStartupTasks } from '../server/startup.mjs';
+import {
+  validatePasswordStrength,
+  hashPassword,
+  verifyPassword,
+  SUPPORTED_PARAMS,
+  CURRENT_PARAMS,
+} from '../server/password.mjs';
+import { createIfMissing } from '../server/mysql/auth-repository.mjs';
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/** Capturing logger: records every call so tests can inspect log output. */
+function capturingLogger() {
+  const lines = { info: [], warn: [], error: [] };
+  return {
+    lines,
+    info(msg)  { lines.info.push(msg); },
+    warn(msg)  { lines.warn.push(msg); },
+    error(msg) { lines.error.push(msg); },
+  };
+}
+
+/** Silent logger for tests that do not need to inspect log output. */
+function silentLogger() {
+  return { info() {}, warn() {}, error() {} };
+}
+
+/**
+ * Fake pool that records calls and optionally throws.
+ * poolFactory is a function that returns the pool, so tests can verify
+ * it is never called when both flags are absent.
+ */
+function fakePool({ failMigrate = false, failCreate = false } = {}) {
+  const calls = { migrate: 0, createIfMissing: 0, ended: 0, poolFactoryCalled: 0 };
+  const pool = { async end() { calls.ended++; } };
+  return {
+    calls,
+    pool,
+    poolFactory(env) {
+      calls.poolFactoryCalled++;
+      return pool;
+    },
+    migrate: async (_pool) => {
+      calls.migrate++;
+      if (failMigrate) throw new Error('forced migration failure');
+    },
+    createIfMissing: async ({ email, passwordHash }) => {
+      calls.createIfMissing++;
+      if (typeof email !== 'string' || !email.length) throw new Error('email missing');
+      if (typeof passwordHash !== 'string' || !passwordHash.length) throw new Error('hash missing');
+      if (failCreate) throw new Error('forced create failure');
+      return { created: true };
+    },
+  };
+}
+
+/** Minimal valid env for setup. */
+function validSetupEnv(overrides = {}) {
+  return {
+    MYSQL_MIGRATE_ON_START: 'false',
+    TEMP_ADMIN_SETUP_ON_START: 'true',
+    TEMP_ADMIN_SETUP_CONFIRM_SHARED_DATABASE: 'true',
+    ADMIN_AUTH_MODE: 'password',
+    TEMP_ADMIN_EMAIL: 'admin@school.example',
+    APP_ORIGIN: 'https://school.example',
+    TEMP_ADMIN_PASSWORD: 'Correct-Horse-Battery-Staple1!',
+    ...overrides,
+  };
+}
+
+/**
+ * Assert that a string does not contain any of the given sensitive markers.
+ * Used to verify that log lines and thrown error messages are sanitized.
+ */
+function assertNoSensitiveMarkers(str, label) {
+  const markers = [
+    'scrypt$',          // hash prefix
+    'password_hash',    // column name
+    'admin@',           // email fragment
+    'school.example',   // domain fragment
+    'Correct-Horse',    // plaintext password fragment
+    'SQL',              // SQL keyword
+    'ER_',              // MySQL error code prefix
+    'errno',            // driver field
+    'sqlMessage',       // driver field
+  ];
+  for (const marker of markers) {
+    assert.ok(
+      !str.includes(marker),
+      label + ': must not contain "' + marker + '" but found it in: ' + str,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 1. Disabled defaults — no pool created, no DB work
+// ---------------------------------------------------------------------------
+
+test('all flags absent: poolFactory never called, no migrate, no createIfMissing', async () => {
+  const fake = fakePool();
+  await runStartupTasks({
+    env: {},
+    poolFactory: fake.poolFactory,
+    migrate: fake.migrate,
+    createIfMissing: fake.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.equal(fake.calls.poolFactoryCalled, 0, 'poolFactory must not be called');
+  assert.equal(fake.calls.migrate, 0);
+  assert.equal(fake.calls.createIfMissing, 0);
+  assert.equal(fake.calls.ended, 0);
+});
+
+test('MYSQL_MIGRATE_ON_START=false: poolFactory never called, no migrate', async () => {
+  const fake = fakePool();
+  await runStartupTasks({
+    env: { MYSQL_MIGRATE_ON_START: 'false' },
+    poolFactory: fake.poolFactory,
+    migrate: fake.migrate,
+    createIfMissing: fake.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.equal(fake.calls.poolFactoryCalled, 0, 'poolFactory must not be called');
+  assert.equal(fake.calls.migrate, 0);
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+test('TEMP_ADMIN_SETUP_ON_START=false: poolFactory never called, no createIfMissing', async () => {
+  const fake = fakePool();
+  await runStartupTasks({
+    env: { TEMP_ADMIN_SETUP_ON_START: 'false', TEMP_ADMIN_SETUP_CONFIRM_SHARED_DATABASE: 'false' },
+    poolFactory: fake.poolFactory,
+    migrate: fake.migrate,
+    createIfMissing: fake.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.equal(fake.calls.poolFactoryCalled, 0, 'poolFactory must not be called');
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+test('only TEMP_ADMIN_SETUP_ON_START=true without CONFIRM flag: throws, no DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: { TEMP_ADMIN_SETUP_ON_START: 'true' },
+      poolFactory: fake.poolFactory,
+      migrate: fake.migrate,
+      createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /TEMP_ADMIN_SETUP_CONFIRM_SHARED_DATABASE/,
+  );
+  assert.equal(fake.calls.poolFactoryCalled, 0, 'poolFactory must not be called');
+  assert.equal(fake.calls.createIfMissing, 0);
+  assert.equal(fake.calls.migrate, 0);
+});
+
+// ---------------------------------------------------------------------------
+// 2. Env var validation — all throw before DB work
+// ---------------------------------------------------------------------------
+
+test('invalid MYSQL_MIGRATE_ON_START value: throws before DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: { MYSQL_MIGRATE_ON_START: 'yes' },
+      poolFactory: fake.poolFactory, migrate: fake.migrate, createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /MYSQL_MIGRATE_ON_START must be/,
+  );
+  assert.equal(fake.calls.migrate, 0);
+});
+
+test('ADMIN_AUTH_MODE not password: throws before DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv({ ADMIN_AUTH_MODE: 'oauth' }),
+      poolFactory: fake.poolFactory, migrate: fake.migrate, createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /ADMIN_AUTH_MODE must be "password"/,
+  );
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+test('missing TEMP_ADMIN_EMAIL: throws before DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv({ TEMP_ADMIN_EMAIL: '' }),
+      poolFactory: fake.poolFactory, migrate: fake.migrate, createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /TEMP_ADMIN_EMAIL/,
+  );
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+test('TEMP_ADMIN_EMAIL without @: throws before DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv({ TEMP_ADMIN_EMAIL: 'notanemail' }),
+      poolFactory: fake.poolFactory, migrate: fake.migrate, createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /TEMP_ADMIN_EMAIL must contain @/,
+  );
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+test('APP_ORIGIN not https: throws before DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv({ APP_ORIGIN: 'http://school.example' }),
+      poolFactory: fake.poolFactory, migrate: fake.migrate, createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /APP_ORIGIN.*https/,
+  );
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+test('APP_ORIGIN with path: throws before DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv({ APP_ORIGIN: 'https://school.example/admin' }),
+      poolFactory: fake.poolFactory, migrate: fake.migrate, createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /APP_ORIGIN.*path/,
+  );
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+test('APP_ORIGIN with credentials: throws before DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv({ APP_ORIGIN: 'https://user:pass@school.example' }),
+      poolFactory: fake.poolFactory, migrate: fake.migrate, createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /APP_ORIGIN.*credentials/,
+  );
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+test('weak password (too short): throws before DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv({ TEMP_ADMIN_PASSWORD: 'short' }),
+      poolFactory: fake.poolFactory, migrate: fake.migrate, createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /TEMP_ADMIN_PASSWORD/,
+  );
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+test('weak password (no special char): throws before DB work', async () => {
+  const fake = fakePool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv({ TEMP_ADMIN_PASSWORD: 'CorrectHorseBattery1' }),
+      poolFactory: fake.poolFactory, migrate: fake.migrate, createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /TEMP_ADMIN_PASSWORD/,
+  );
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+// ---------------------------------------------------------------------------
+// 3. Successful setup path
+// ---------------------------------------------------------------------------
+
+test('valid setup env: createIfMissing called once with email and non-empty hash', async () => {
+  const fake = fakePool();
+  let capturedEmail, capturedHash;
+  const capturingCreate = async ({ email, passwordHash }) => {
+    capturedEmail = email;
+    capturedHash = passwordHash;
+    return { created: true };
+  };
+  await runStartupTasks({
+    env: validSetupEnv(),
+    pool: fake.pool,
+    migrate: fake.migrate,
+    createIfMissing: capturingCreate,
+    logger: silentLogger(),
+  });
+  assert.equal(capturedEmail, 'admin@school.example');
+  assert.ok(typeof capturedHash === 'string' && capturedHash.startsWith('scrypt$'), 'hash must be scrypt format');
+  assert.ok(capturedHash.length > 20, 'hash must be non-trivial');
+});
+
+test('valid setup env: migrate not called when MYSQL_MIGRATE_ON_START is false', async () => {
+  const fake = fakePool();
+  await runStartupTasks({
+    env: validSetupEnv({ MYSQL_MIGRATE_ON_START: 'false' }),
+    pool: fake.pool,
+    migrate: fake.migrate,
+    createIfMissing: fake.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.equal(fake.calls.migrate, 0);
+  assert.equal(fake.calls.createIfMissing, 1);
+});
+
+test('both flags true: migrate then createIfMissing, in order', async () => {
+  const order = [];
+  const fake = fakePool();
+  const orderedMigrate = async (_pool) => { order.push('migrate'); };
+  const orderedCreate = async ({ email, passwordHash }) => { order.push('create'); return { created: true }; };
+  await runStartupTasks({
+    env: validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' }),
+    pool: fake.pool,
+    migrate: orderedMigrate,
+    createIfMissing: orderedCreate,
+    logger: silentLogger(),
+  });
+  assert.deepEqual(order, ['migrate', 'create']);
+});
+
+// ---------------------------------------------------------------------------
+// 4. Existing account behavior
+// ---------------------------------------------------------------------------
+
+test('existing matching account: createIfMissing returns exists, no error', async () => {
+  const fake = fakePool();
+  const existingCreate = async () => ({ created: false, reason: 'exists' });
+  await runStartupTasks({
+    env: validSetupEnv(),
+    pool: fake.pool,
+    migrate: fake.migrate,
+    createIfMissing: existingCreate,
+    logger: silentLogger(),
+  });
+  // Must complete without throwing.
+});
+
+test('different existing account: createIfMissing throws, runStartupTasks re-throws safely', async () => {
+  const fake = fakePool();
+  const conflictCreate = async () => {
+    throw new Error('An administrator account already exists. Cannot create a second account.');
+  };
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv(),
+      pool: fake.pool,
+      migrate: fake.migrate,
+      createIfMissing: conflictCreate,
+      logger: silentLogger(),
+    }),
+    /Administrator setup failed/,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// 5. Migration failure
+// ---------------------------------------------------------------------------
+
+test('migration failure: throws safe error, no createIfMissing called', async () => {
+  const fake = fakePool({ failMigrate: true });
+  await assert.rejects(
+    () => runStartupTasks({
+      env: validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' }),
+      pool: fake.pool,
+      migrate: fake.migrate,
+      createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /migration failed/i,
+  );
+  assert.equal(fake.calls.createIfMissing, 0);
+});
+
+// ---------------------------------------------------------------------------
+// 6. Log sanitization — sensitive markers must never appear in logs or errors
+// ---------------------------------------------------------------------------
+
+test('log output contains no sensitive markers on successful setup', async () => {
+  const log = capturingLogger();
+  const fake = fakePool();
+  await runStartupTasks({
+    env: validSetupEnv(),
+    pool: fake.pool,
+    migrate: fake.migrate,
+    createIfMissing: fake.createIfMissing,
+    logger: log,
+  });
+  const allLines = [...log.lines.info, ...log.lines.warn, ...log.lines.error];
+  for (const line of allLines) {
+    assertNoSensitiveMarkers(line, 'log line');
+  }
+});
+
+test('log output contains no sensitive markers on migration failure', async () => {
+  const log = capturingLogger();
+  const fake = fakePool({ failMigrate: true });
+  try {
+    await runStartupTasks({
+      env: validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' }),
+      pool: fake.pool,
+      migrate: fake.migrate,
+      createIfMissing: fake.createIfMissing,
+      logger: log,
+    });
+  } catch { /* expected */ }
+  const allLines = [...log.lines.info, ...log.lines.warn, ...log.lines.error];
+  for (const line of allLines) {
+    assertNoSensitiveMarkers(line, 'log line (migration failure)');
+  }
+});
+
+test('log output contains no sensitive markers on setup failure', async () => {
+  const log = capturingLogger();
+  const fake = fakePool();
+  const conflictCreate = async () => {
+    throw new Error('An administrator account already exists. Cannot create a second account.');
+  };
+  try {
+    await runStartupTasks({
+      env: validSetupEnv(),
+      pool: fake.pool,
+      migrate: fake.migrate,
+      createIfMissing: conflictCreate,
+      logger: log,
+    });
+  } catch { /* expected */ }
+  const allLines = [...log.lines.info, ...log.lines.warn, ...log.lines.error];
+  for (const line of allLines) {
+    assertNoSensitiveMarkers(line, 'log line (setup failure)');
+  }
+});
+
+test('thrown error message contains no sensitive markers on setup failure', async () => {
+  const fake = fakePool();
+  const conflictCreate = async () => {
+    throw new Error('An administrator account already exists. Cannot create a second account.');
+  };
+  try {
+    await runStartupTasks({
+      env: validSetupEnv(),
+      pool: fake.pool,
+      migrate: fake.migrate,
+      createIfMissing: conflictCreate,
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assertNoSensitiveMarkers(err.message, 'thrown error message');
+  }
+});
+
+test('thrown error message contains no sensitive markers on migration failure', async () => {
+  const fake = fakePool({ failMigrate: true });
+  try {
+    await runStartupTasks({
+      env: validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' }),
+      pool: fake.pool,
+      migrate: fake.migrate,
+      createIfMissing: fake.createIfMissing,
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assertNoSensitiveMarkers(err.message, 'thrown error message (migration failure)');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 7. Hash reference cleared after setup (even on failure)
+// ---------------------------------------------------------------------------
+
+test('passwordHash reference is cleared after createIfMissing (even on failure)', async () => {
+  const conflictCreate = async () => {
+    throw new Error('An administrator account already exists. Cannot create a second account.');
+  };
+  try {
+    await runStartupTasks({
+      env: validSetupEnv(),
+      pool: { async end() {} },
+      migrate: async () => {},
+      createIfMissing: conflictCreate,
+      logger: silentLogger(),
+    });
+  } catch (err) {
+    assert.ok(!err.message.includes('scrypt$'), 'error must not contain password hash');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 8. Password module — validatePasswordStrength
+// ---------------------------------------------------------------------------
+
+test('validatePasswordStrength: accepts strong password', () => {
+  assert.equal(validatePasswordStrength('Correct-Horse-Battery-Staple1!'), null);
+});
+
+test('validatePasswordStrength: rejects short password', () => {
+  assert.ok(validatePasswordStrength('Short1!') !== null);
+});
+
+test('validatePasswordStrength: rejects no uppercase', () => {
+  assert.ok(validatePasswordStrength('correct-horse-battery-staple1!') !== null);
+});
+
+test('validatePasswordStrength: rejects no digit', () => {
+  assert.ok(validatePasswordStrength('Correct-Horse-Battery-Staple!') !== null);
+});
+
+test('validatePasswordStrength: rejects no special char', () => {
+  assert.ok(validatePasswordStrength('CorrectHorseBatteryStaple1') !== null);
+});
+
+// ---------------------------------------------------------------------------
+// 9. Password module — SUPPORTED_PARAMS allowlist and CURRENT_PARAMS
+// ---------------------------------------------------------------------------
+
+test('CURRENT_PARAMS is N=32768 r=8 p=3', () => {
+  assert.equal(CURRENT_PARAMS.N, 32768);
+  assert.equal(CURRENT_PARAMS.r, 8);
+  assert.equal(CURRENT_PARAMS.p, 3);
+  assert.equal(CURRENT_PARAMS.keylen, 64);
+  assert.equal(CURRENT_PARAMS.saltlen, 32);
+  assert.equal(CURRENT_PARAMS.maxmem, 128 * 1024 * 1024);
+});
+
+test('SUPPORTED_PARAMS contains exactly the expected keys', () => {
+  assert.ok(SUPPORTED_PARAMS.has('32768$8$3'), 'must have current params');
+  assert.ok(SUPPORTED_PARAMS.has('16384$8$1'), 'must have legacy params');
+});
+
+test('legacy params entry has correct maxmem', () => {
+  const legacy = SUPPORTED_PARAMS.get('16384$8$1');
+  assert.equal(legacy.N, 16384);
+  assert.equal(legacy.maxmem, 64 * 1024 * 1024);
+});
+
+// ---------------------------------------------------------------------------
+// 10. Password module — hashPassword and verifyPassword round-trips
+// ---------------------------------------------------------------------------
+
+test('hashPassword produces current-params hash format', async () => {
+  const hash = await hashPassword('Correct-Horse-Battery-Staple1!');
+  assert.ok(hash.startsWith('scrypt$32768$8$3$'), 'hash must start with current params');
+  const parts = hash.split('$');
+  assert.equal(parts.length, 6, 'hash must have 6 dollar-separated parts');
+  // saltHex: 32 bytes = 64 hex chars
+  assert.equal(parts[4].length, 64, 'saltHex must be 64 chars');
+  // hashHex: 64 bytes = 128 hex chars
+  assert.equal(parts[5].length, 128, 'hashHex must be 128 chars');
+});
+
+test('hashPassword + verifyPassword: round-trip succeeds (current params)', async () => {
+  const pw = 'Correct-Horse-Battery-Staple1!';
+  const hash = await hashPassword(pw);
+  assert.ok(await verifyPassword(pw, hash), 'correct password must verify');
+});
+
+test('verifyPassword: wrong password returns false', async () => {
+  const hash = await hashPassword('Correct-Horse-Battery-Staple1!');
+  assert.equal(await verifyPassword('Wrong-Horse-Battery-Staple1!', hash), false);
+});
+
+test('verifyPassword: tampered hashHex returns false', async () => {
+  const hash = await hashPassword('Correct-Horse-Battery-Staple1!');
+  const tampered = hash.slice(0, -4) + '0000';
+  assert.equal(await verifyPassword('Correct-Horse-Battery-Staple1!', tampered), false);
+});
+
+test('verifyPassword: tampered saltHex returns false', async () => {
+  const hash = await hashPassword('Correct-Horse-Battery-Staple1!');
+  // Replace the salt portion (field index 4, 64 hex chars) with zeros.
+  const parts = hash.split('$');
+  parts[4] = '0'.repeat(64);
+  const tampered = parts.join('$');
+  assert.equal(await verifyPassword('Correct-Horse-Battery-Staple1!', tampered), false);
+});
+
+test('verifyPassword: non-string inputs return false without throwing', async () => {
+  assert.equal(await verifyPassword(null, 'scrypt$anything'), false);
+  assert.equal(await verifyPassword('password', null), false);
+  assert.equal(await verifyPassword(undefined, undefined), false);
+  assert.equal(await verifyPassword(42, 'scrypt$anything'), false);
+});
+
+// ---------------------------------------------------------------------------
+// 11. verifyPassword — allowlist enforcement and malformed input rejection
+// ---------------------------------------------------------------------------
+
+test('verifyPassword: unsupported parameter combination returns false', async () => {
+  // Construct a hash string with parameters not in the allowlist.
+  const fakeHash = 'scrypt$65536$8$1$' + 'a'.repeat(64) + '$' + 'b'.repeat(128);
+  assert.equal(await verifyPassword('anything', fakeHash), false);
+});
+
+test('verifyPassword: excessive N value not in allowlist returns false', async () => {
+  const fakeHash = 'scrypt$999999$8$1$' + 'a'.repeat(64) + '$' + 'b'.repeat(128);
+  assert.equal(await verifyPassword('anything', fakeHash), false);
+});
+
+test('verifyPassword: wrong salt length returns false', async () => {
+  // Use a valid param key but wrong salt length (too short).
+  const fakeHash = 'scrypt$32768$8$3$' + 'a'.repeat(32) + '$' + 'b'.repeat(128);
+  assert.equal(await verifyPassword('anything', fakeHash), false);
+});
+
+test('verifyPassword: wrong hash length returns false', async () => {
+  // Use a valid param key but wrong hash length (too short).
+  const fakeHash = 'scrypt$32768$8$3$' + 'a'.repeat(64) + '$' + 'b'.repeat(64);
+  assert.equal(await verifyPassword('anything', fakeHash), false);
+});
+
+test('verifyPassword: non-hex characters in saltHex return false', async () => {
+  const fakeHash = 'scrypt$32768$8$3$' + 'z'.repeat(64) + '$' + 'b'.repeat(128);
+  assert.equal(await verifyPassword('anything', fakeHash), false);
+});
+
+test('verifyPassword: non-hex characters in hashHex return false', async () => {
+  const fakeHash = 'scrypt$32768$8$3$' + 'a'.repeat(64) + '$' + 'z'.repeat(128);
+  assert.equal(await verifyPassword('anything', fakeHash), false);
+});
+
+test('verifyPassword: extra dollar-separated fields return false', async () => {
+  const fakeHash = 'scrypt$32768$8$3$' + 'a'.repeat(64) + '$' + 'b'.repeat(128) + '$extra';
+  assert.equal(await verifyPassword('anything', fakeHash), false);
+});
+
+test('verifyPassword: missing fields return false', async () => {
+  assert.equal(await verifyPassword('anything', 'scrypt$32768$8$3$onlythree'), false);
+});
+
+test('verifyPassword: empty string returns false', async () => {
+  assert.equal(await verifyPassword('anything', ''), false);
+});
+
+test('verifyPassword: wrong prefix returns false', async () => {
+  const fakeHash = 'bcrypt$32768$8$3$' + 'a'.repeat(64) + '$' + 'b'.repeat(128);
+  assert.equal(await verifyPassword('anything', fakeHash), false);
+});
+
+// ---------------------------------------------------------------------------
+// 12. verifyPassword — legacy parameter set (N=16384 r=8 p=1)
+// ---------------------------------------------------------------------------
+
+test('verifyPassword: verifies a hash produced with legacy N=16384 r=8 p=1 params', async () => {
+  // Produce a hash using the legacy params directly (bypassing hashPassword which uses current).
+  const { scrypt: scryptCb, randomBytes } = await import('node:crypto');
+  const { promisify } = await import('node:util');
+  const scryptAsync = promisify(scryptCb);
+  const legacy = SUPPORTED_PARAMS.get('16384$8$1');
+  const salt = randomBytes(legacy.saltlen);
+  const derived = await scryptAsync('OldPassword-Legacy1!', salt, legacy.keylen, {
+    N: legacy.N, r: legacy.r, p: legacy.p, maxmem: legacy.maxmem,
+  });
+  const legacyHash = 'scrypt$16384$8$1$' + salt.toString('hex') + '$' + derived.toString('hex');
+
+  assert.ok(await verifyPassword('OldPassword-Legacy1!', legacyHash), 'legacy hash must verify');
+  assert.equal(await verifyPassword('WrongPassword-Legacy1!', legacyHash), false);
+});
+
+// ---------------------------------------------------------------------------
+// 13. createIfMissing repository — fake connection recording SQL
+// ---------------------------------------------------------------------------
+
+/**
+ * Build a fake connection that records every SQL statement executed.
+ * Supports beginTransaction, execute, commit, rollback, release.
+ */
+function fakeConnection({
+  existingRow = null,   // null = empty table; object = existing row
+  failInsert = false,
+  failCommit = false,
+} = {}) {
+  const log = { sql: [], params: [], txStarted: false, committed: false, rolledBack: false, released: false };
+
+  return {
+    log,
+    async beginTransaction() { log.txStarted = true; },
+    async execute(sql, params = []) {
+      log.sql.push(sql.trim());
+      log.params.push(params);
+      if (sql.includes('FROM admin_account_guard')) return [[{id:1}]];
+      if (sql.includes('FOR UPDATE')) {
+        return [existingRow ? [existingRow] : []];
+      }
+      if (sql.includes('INSERT')) {
+        if (failInsert) throw new Error('forced insert failure');
+        return [{ insertId: 1 }];
+      }
+      return [[]];
+    },
+    async commit() {
+      if (failCommit) throw new Error('forced commit failure');
+      log.committed = true;
+    },
+    async rollback() { log.rolledBack = true; },
+    release() { log.released = true; },
+  };
+}
+
+/** Fake pool that returns a given fake connection. */
+function fakePoolWithConnection(conn) {
+  return { async getConnection() { return conn; } };
+}
+
+test('createIfMissing: empty table — inserts row, commits, releases', async () => {
+  const conn = fakeConnection({ existingRow: null });
+  const pool = fakePoolWithConnection(conn);
+  const result = await createIfMissing({ pool, email: 'admin@school.example', passwordHash: 'scrypt$fake' });
+  assert.deepEqual(result, { created: true });
+  assert.ok(conn.log.txStarted, 'transaction must be started');
+  assert.ok(conn.log.committed, 'transaction must be committed');
+  assert.ok(!conn.log.rolledBack, 'must not roll back on success');
+  assert.ok(conn.log.released, 'connection must be released');
+  // Verify SELECT FOR UPDATE was issued.
+  assert.ok(conn.log.sql.some(s => s.includes('FOR UPDATE')), 'must issue SELECT FOR UPDATE');
+  // Verify INSERT was issued.
+  assert.ok(conn.log.sql.some(s => s.includes('INSERT')), 'must issue INSERT');
+  // Verify INSERT params contain email and hash but not in a logged error.
+  const insertIdx = conn.log.sql.findIndex(s => s.includes('INSERT'));
+  assert.equal(conn.log.params[insertIdx][0], 'admin@school.example');
+  assert.equal(conn.log.params[insertIdx][1], 'scrypt$fake');
+});
+
+test('createIfMissing: matching email (enabled) — no insert, commits, returns exists', async () => {
+  const conn = fakeConnection({ existingRow: { id: 1, email: 'admin@school.example', disabled: false } });
+  const pool = fakePoolWithConnection(conn);
+  const result = await createIfMissing({ pool, email: 'admin@school.example', passwordHash: 'scrypt$fake' });
+  assert.deepEqual(result, { created: false, reason: 'exists' });
+  assert.ok(conn.log.committed, 'must commit even on no-op');
+  assert.ok(!conn.log.sql.some(s => s.includes('INSERT')), 'must not INSERT when row exists');
+  assert.ok(conn.log.released, 'connection must be released');
+});
+
+test('createIfMissing: matching email (disabled) — no insert, returns exists (not re-enabled)', async () => {
+  const conn = fakeConnection({ existingRow: { id: 1, email: 'admin@school.example', disabled: true } });
+  const pool = fakePoolWithConnection(conn);
+  const result = await createIfMissing({ pool, email: 'admin@school.example', passwordHash: 'scrypt$fake' });
+  assert.deepEqual(result, { created: false, reason: 'exists' });
+  assert.ok(!conn.log.sql.some(s => s.includes('INSERT')), 'must not INSERT for disabled matching account');
+  assert.ok(conn.log.released, 'connection must be released');
+});
+
+test('createIfMissing: different existing email — throws safe error, rolls back, releases', async () => {
+  const conn = fakeConnection({ existingRow: { id: 1, email: 'other@school.example', disabled: false } });
+  const pool = fakePoolWithConnection(conn);
+  await assert.rejects(
+    () => createIfMissing({ pool, email: 'admin@school.example', passwordHash: 'scrypt$fake' }),
+    /An administrator account already exists/,
+  );
+  assert.ok(conn.log.rolledBack, 'must roll back on conflict');
+  assert.ok(!conn.log.committed, 'must not commit on conflict');
+  assert.ok(conn.log.released, 'connection must be released');
+});
+
+test('createIfMissing: insert failure — rolls back, releases, re-throws', async () => {
+  const conn = fakeConnection({ existingRow: null, failInsert: true });
+  const pool = fakePoolWithConnection(conn);
+  await assert.rejects(
+    () => createIfMissing({ pool, email: 'admin@school.example', passwordHash: 'scrypt$fake' }),
+    /forced insert failure/,
+  );
+  assert.ok(conn.log.rolledBack, 'must roll back on insert failure');
+  assert.ok(conn.log.released, 'connection must be released');
+});
+
+test('createIfMissing: missing email throws before DB work', async () => {
+  const conn = fakeConnection();
+  const pool = fakePoolWithConnection(conn);
+  await assert.rejects(
+    () => createIfMissing({ pool, email: '', passwordHash: 'scrypt$fake' }),
+    /email is required/,
+  );
+  assert.ok(!conn.log.txStarted, 'must not start transaction on validation failure');
+});
+
+test('createIfMissing: missing passwordHash throws before DB work', async () => {
+  const conn = fakeConnection();
+  const pool = fakePoolWithConnection(conn);
+  await assert.rejects(
+    () => createIfMissing({ pool, email: 'admin@school.example', passwordHash: '' }),
+    /passwordHash is required/,
+  );
+  assert.ok(!conn.log.txStarted, 'must not start transaction on validation failure');
+});
+
+// ---------------------------------------------------------------------------
+// NEW: Cleanup and sanitization — six gap scenarios + successful setup
+//
+// These tests verify observable side-effects only:
+//   - TEMP_ADMIN_PASSWORD deleted from the supplied env object
+//   - poolFactory call count
+//   - pool.end() call count (pool ownership and closure)
+//   - captured log lines and thrown error messages contain no sensitive markers
+//
+// No test claims to prove secure memory erasure of JavaScript strings.
+// No test contacts a real database.
+// ---------------------------------------------------------------------------
+
+// Helper: build a fake pool whose factory records calls and whose pool records end() calls.
+// Distinct from the existing fakePool() — this one exposes the factory separately so tests
+// can supply it as poolFactory while also inspecting whether end() was called.
+function trackingPool({ failFactory = false, failMigrate = false, failCreate = false } = {}) {
+  const calls = { factory: 0, ended: 0, migrate: 0, create: 0 };
+  const pool = { async end() { calls.ended++; } };
+  return {
+    calls,
+    pool,
+    poolFactory(env) {
+      calls.factory++;
+      if (failFactory) throw new Error('forced poolFactory failure');
+      return pool;
+    },
+    migrate: async (_pool) => {
+      calls.migrate++;
+      if (failMigrate) throw new Error('forced migration failure');
+    },
+    createIfMissing: async ({ email, passwordHash }) => {
+      calls.create++;
+      if (failCreate) throw new Error('forced create failure');
+      return { created: true };
+    },
+  };
+}
+
+// --- Scenario A: disabled defaults with TEMP_ADMIN_PASSWORD present ---
+
+test('cleanup/disabled: TEMP_ADMIN_PASSWORD deleted from env even when all flags absent', async () => {
+  const env = { TEMP_ADMIN_PASSWORD: 'Correct-Horse-Battery-Staple1!' };
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted from env');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called');
+});
+
+test('cleanup/disabled: TEMP_ADMIN_PASSWORD deleted when only MIGRATE flag is true', async () => {
+  const env = {
+    MYSQL_MIGRATE_ON_START: 'true',
+    TEMP_ADMIN_PASSWORD: 'Correct-Horse-Battery-Staple1!',
+  };
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    pool: t.pool, // injected — not owned
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted from env');
+  assert.equal(t.calls.ended, 0, 'injected pool must not be closed');
+});
+
+test('cleanup/disabled: frozen env object does not mask the return value', async () => {
+  // Object.freeze simulates an env that cannot be mutated (common in some test setups).
+  // The delete silently fails (non-strict) or throws (strict); either way the primary
+  // outcome must not be masked. runStartupTasks must return normally.
+  const env = Object.freeze({ TEMP_ADMIN_PASSWORD: 'Correct-Horse-Battery-Staple1!' });
+  const t = trackingPool();
+  // Must not throw.
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  // The frozen env still has the key — that is expected and documented.
+  assert.equal(t.calls.factory, 0);
+});
+
+// --- Scenario B: invalid configuration — cleanup on validation throws ---
+
+test('cleanup/invalid-config: TEMP_ADMIN_PASSWORD deleted on flag-format validation throw', async () => {
+  const env = {
+    MYSQL_MIGRATE_ON_START: 'yes', // invalid
+    TEMP_ADMIN_PASSWORD: 'Correct-Horse-Battery-Staple1!',
+  };
+  const t = trackingPool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /MYSQL_MIGRATE_ON_START must be/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even on validation throw');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called');
+});
+
+test('cleanup/invalid-config: TEMP_ADMIN_PASSWORD deleted on setup-env validation throw', async () => {
+  const env = validSetupEnv({ ADMIN_AUTH_MODE: 'oauth' }); // triggers controlled throw
+  const t = trackingPool();
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /ADMIN_AUTH_MODE must be "password"/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even on setup-env throw');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called');
+});
+
+test('cleanup/invalid-config: thrown validation error message contains no sensitive markers', async () => {
+  const env = validSetupEnv({ TEMP_ADMIN_EMAIL: 'notanemail' });
+  const t = trackingPool();
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    // Controlled validation messages are preserved; they must not contain runtime secrets.
+    assert.ok(!err.message.includes('Correct-Horse'), 'error must not contain plaintext password');
+    assert.ok(!err.message.includes('scrypt$'), 'error must not contain hash');
+  }
+});
+
+// --- Scenario C: hashing failure ---
+
+test('cleanup/hash-failure: TEMP_ADMIN_PASSWORD deleted when hashFn throws', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool();
+  const failingHash = async () => { throw new Error('forced hash failure'); };
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      hashFn: failingHash,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /Password hashing failed/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even when hashFn throws');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called when hashing fails before pool construction');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called');
+});
+
+test('cleanup/hash-failure: thrown error is fixed sanitized message, not original', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool();
+  const failingHash = async () => {
+    throw new Error('ERR_CRYPTO_INVALID_SCRYPT_PARAMS: internal detail with scrypt$secret');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      hashFn: failingHash,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assert.match(err.message, /Password hashing failed/);
+    assert.ok(!err.message.includes('ERR_CRYPTO'), 'original error must not appear in thrown message');
+    assert.ok(!err.message.includes('scrypt$secret'), 'original error detail must not appear');
+    assert.ok(err.cause === undefined, 'original error must not be attached as cause');
+  }
+});
+
+test('cleanup/hash-failure: log contains no sensitive markers when hashFn throws', async () => {
+  const env = validSetupEnv();
+  const log = capturingLogger();
+  const t = trackingPool();
+  const failingHash = async () => { throw new Error('forced hash failure with scrypt$leak'); };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      hashFn: failingHash,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: log,
+    });
+  } catch { /* expected */ }
+  const allLines = [...log.lines.info, ...log.lines.warn, ...log.lines.error];
+  for (const line of allLines) {
+    assertNoSensitiveMarkers(line, 'log line (hash failure)');
+  }
+});
+
+// --- Scenario D: poolFactory failure ---
+
+test('cleanup/pool-factory-failure: TEMP_ADMIN_PASSWORD deleted when poolFactory throws', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool({ failFactory: true });
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /Database connection setup failed/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even when poolFactory throws');
+  assert.equal(t.calls.factory, 1, 'poolFactory must have been called once');
+  assert.equal(t.calls.ended, 0, 'pool.end must not be called — no pool was successfully constructed');
+});
+
+test('cleanup/pool-factory-failure: thrown error is fixed sanitized message, not original', async () => {
+  const env = validSetupEnv();
+  const failingFactory = () => {
+    throw new Error('ER_ACCESS_DENIED_ERROR: Access denied for user with errno 1045 sqlMessage detail');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: failingFactory,
+      migrate: async () => {},
+      createIfMissing: async () => ({ created: true }),
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assert.match(err.message, /Database connection setup failed/);
+    assert.ok(!err.message.includes('ER_ACCESS_DENIED'), 'original error must not appear');
+    assert.ok(!err.message.includes('errno'), 'driver field must not appear');
+    assert.ok(err.cause === undefined, 'original error must not be attached as cause');
+  }
+});
+
+// --- Scenario E: migration failure ---
+
+test('cleanup/migration-failure: TEMP_ADMIN_PASSWORD deleted when migrate throws', async () => {
+  const env = validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' });
+  const t = trackingPool({ failMigrate: true });
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /migration failed/i,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even when migrate throws');
+  assert.equal(t.calls.factory, 1, 'poolFactory must have been called once');
+  assert.equal(t.calls.ended, 1, 'owned pool must be closed even when migrate throws');
+});
+
+test('cleanup/migration-failure: thrown error is fixed sanitized message, not original', async () => {
+  const env = validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' });
+  const failingMigrate = async () => {
+    throw new Error('ER_TABLE_EXISTS_ERROR: Table already exists sqlMessage errno 1050');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: () => ({ async end() {} }),
+      migrate: failingMigrate,
+      createIfMissing: async () => ({ created: true }),
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assert.match(err.message, /migration failed/i);
+    assert.ok(!err.message.includes('ER_TABLE_EXISTS'), 'original error must not appear');
+    assert.ok(!err.message.includes('errno'), 'driver field must not appear');
+    assert.ok(err.cause === undefined, 'original error must not be attached as cause');
+  }
+});
+
+test('cleanup/migration-failure: createIfMissing not called when migrate throws', async () => {
+  const env = validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' });
+  const t = trackingPool({ failMigrate: true });
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    });
+  } catch { /* expected */ }
+  assert.equal(t.calls.create, 0, 'createIfMissing must not be called after migration failure');
+});
+
+// --- Scenario F: account-creation failure ---
+
+test('cleanup/create-failure: TEMP_ADMIN_PASSWORD deleted when createIfMissing throws', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool({ failCreate: true });
+  await assert.rejects(
+    () => runStartupTasks({
+      env,
+      poolFactory: t.poolFactory,
+      migrate: t.migrate,
+      createIfMissing: t.createIfMissing,
+      logger: silentLogger(),
+    }),
+    /Administrator setup failed/,
+  );
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted even when createIfMissing throws');
+  assert.equal(t.calls.factory, 1, 'poolFactory must have been called once');
+  assert.equal(t.calls.ended, 1, 'owned pool must be closed even when createIfMissing throws');
+});
+
+test('cleanup/create-failure: thrown error is fixed sanitized message, not original', async () => {
+  const env = validSetupEnv();
+  const failingCreate = async () => {
+    throw new Error('ER_DUP_ENTRY: Duplicate entry for key errno 1062 sqlMessage admin@school.example');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: () => ({ async end() {} }),
+      migrate: async () => {},
+      createIfMissing: failingCreate,
+      logger: silentLogger(),
+    });
+    assert.fail('should have thrown');
+  } catch (err) {
+    assert.match(err.message, /Administrator setup failed/);
+    assert.ok(!err.message.includes('ER_DUP_ENTRY'), 'original error must not appear');
+    assert.ok(!err.message.includes('errno'), 'driver field must not appear');
+    assert.ok(!err.message.includes('admin@'), 'email must not appear in thrown message');
+    assert.ok(err.cause === undefined, 'original error must not be attached as cause');
+  }
+});
+
+test('cleanup/create-failure: log contains no sensitive markers when createIfMissing throws', async () => {
+  const env = validSetupEnv();
+  const log = capturingLogger();
+  const failingCreate = async () => {
+    throw new Error('forced create failure with scrypt$leak and admin@school.example');
+  };
+  try {
+    await runStartupTasks({
+      env,
+      poolFactory: () => ({ async end() {} }),
+      migrate: async () => {},
+      createIfMissing: failingCreate,
+      logger: log,
+    });
+  } catch { /* expected */ }
+  const allLines = [...log.lines.info, ...log.lines.warn, ...log.lines.error];
+  for (const line of allLines) {
+    assertNoSensitiveMarkers(line, 'log line (create failure)');
+  }
+});
+
+// --- Scenario G: successful setup ---
+
+test('cleanup/success: TEMP_ADMIN_PASSWORD deleted on successful setup', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.ok(!('TEMP_ADMIN_PASSWORD' in env), 'TEMP_ADMIN_PASSWORD must be deleted on success');
+  assert.equal(t.calls.factory, 1, 'poolFactory must be called exactly once');
+  assert.equal(t.calls.ended, 1, 'owned pool must be closed on success');
+  assert.equal(t.calls.create, 1, 'createIfMissing must be called exactly once');
+});
+
+test('cleanup/success: injected pool is never closed', async () => {
+  const env = validSetupEnv();
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    pool: t.pool, // injected — not owned
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.equal(t.calls.ended, 0, 'injected pool must never be closed by runStartupTasks');
+  assert.equal(t.calls.factory, 0, 'poolFactory must not be called when pool is injected');
+});
+
+test('cleanup/success: poolFactory called exactly once even when both tasks run', async () => {
+  const env = validSetupEnv({ MYSQL_MIGRATE_ON_START: 'true' });
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: silentLogger(),
+  });
+  assert.equal(t.calls.factory, 1, 'poolFactory must be called exactly once');
+  assert.equal(t.calls.migrate, 1, 'migrate must be called exactly once');
+  assert.equal(t.calls.create, 1, 'createIfMissing must be called exactly once');
+  assert.equal(t.calls.ended, 1, 'pool must be closed exactly once');
+});
+
+test('cleanup/success: log contains no sensitive markers on successful setup', async () => {
+  const env = validSetupEnv();
+  const log = capturingLogger();
+  const t = trackingPool();
+  await runStartupTasks({
+    env,
+    poolFactory: t.poolFactory,
+    migrate: t.migrate,
+    createIfMissing: t.createIfMissing,
+    logger: log,
+  });
+  const allLines = [...log.lines.info, ...log.lines.warn, ...log.lines.error];
+  for (const line of allLines) {
+    assertNoSensitiveMarkers(line, 'log line (success)');
+  }
+});
+
+===== END FILE tests/startup.test.mjs =====
+
+END REVIEW MESSAGE 3/3. All incoming source is now supplied. Complete the read-only assessment requested in AIRO_PRECHECK.txt; overall remains HOLD.

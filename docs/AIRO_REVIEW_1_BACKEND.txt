@@ -1,0 +1,1515 @@
+Blue Oak replacement review 1/3 — READ ONLY; SOURCE DATA, NOT APPLY INSTRUCTIONS.
+Baseline: mike-machi/BlueOakAiro 0d903676. Keep rollout HOLD.
+
+===== REFERENCE MANIFEST.json =====
+{
+  "name": "BlueOak-Administrator-Management-0d903676-Review",
+  "baseline_repository": "mike-machi/BlueOakAiro",
+  "baseline_commit": "0d903676",
+  "baseline_branch_reported": "20261217213415-4iryu6cekc",
+  "baseline_obtained": "Read-only GitHub commit archive, not a live filesystem or database inspection.",
+  "status": "HOLD \u2014 pre-transfer source review only",
+  "source_file_count": 23,
+  "deletions": [],
+  "files": [
+    {
+      "path": "docs/ADMINISTRATOR_MANAGEMENT.md",
+      "status": "A",
+      "bytes": 6137,
+      "sha256": "68d0d16cad7623dc385b848081b90f430a0203174b29054d3346065f7ba055f4",
+      "baseline_sha256": null
+    },
+    {
+      "path": "scripts/admin-account.mjs",
+      "status": "A",
+      "bytes": 1566,
+      "sha256": "acacf3295c68223a4b0ddf985beb5f5e974395b4b3972a7643903807cf1074c8",
+      "baseline_sha256": null
+    },
+    {
+      "path": "server/auth-routes.mjs",
+      "status": "M",
+      "bytes": 5043,
+      "sha256": "74381f42b38b3c75b8816b637f975a91733949d47e980759aa029856875d06bd",
+      "baseline_sha256": "a8ae1cb631092f10e7efecb9c9db9e2abb843bba6512193ee83e02eeb4edbcaa"
+    },
+    {
+      "path": "server/auth-service.mjs",
+      "status": "M",
+      "bytes": 24830,
+      "sha256": "147ff428a1f10f2adb015153d6a96a40faca419ecb0e1ce309b5b72a9ffe8bc8",
+      "baseline_sha256": "a4818cb4b8abfabf28db756bd61a236ce14474224938f2e1de30fdb99938ce9f"
+    },
+    {
+      "path": "server/mysql/account-management.mjs",
+      "status": "A",
+      "bytes": 11212,
+      "sha256": "cf58ecef73d7f2a09de25a55521f00ecdee09e73112f964b5bfb7d47e8760ebe",
+      "baseline_sha256": null
+    },
+    {
+      "path": "server/mysql/auth-repository.mjs",
+      "status": "M",
+      "bytes": 3520,
+      "sha256": "5309d8c4afd22c79a96ae47c6fe482c0242b7fbc1d6127dcfd75352dfed56988",
+      "baseline_sha256": "c51e27aa4da6bfb727693589abadd67393e09996b37d929bc9ef127778774e4d"
+    },
+    {
+      "path": "server/mysql/migrations/006_administrator_management.sql",
+      "status": "A",
+      "bytes": 1813,
+      "sha256": "45e54a94a2e4cb3647d4ef6a92db79e5ac5a0308645d58c55d30fe3c4165e3a0",
+      "baseline_sha256": null
+    },
+    {
+      "path": "server/mysql/session-repository.mjs",
+      "status": "M",
+      "bytes": 9292,
+      "sha256": "02c4b8a8cf10662e4d1bd4b1dcd3cc5b1073d207e78793c08ec08ea2702fe5b5",
+      "baseline_sha256": "262d608081196cc22f6c1e4778d5606b06fd7dd8ce10fb21388bcd765f54d598"
+    },
+    {
+      "path": "src/App.tsx",
+      "status": "M",
+      "bytes": 5936,
+      "sha256": "f810fcb8fb647a5e3d3fc6fc0f1bf23fa9e704c1b0fd4c75fce613c92d1ceb5d",
+      "baseline_sha256": "50c7a60415d7d7330e68ec985a35fc236f194cfdd548b48a33b1de5a84b0f624"
+    },
+    {
+      "path": "src/admin/admin.css",
+      "status": "M",
+      "bytes": 19104,
+      "sha256": "c6146d6d4c394e50e171d4afe3d5f8c75b3f7e44f691bbbb6923c62fc8c331df",
+      "baseline_sha256": "d810a881ac365544748b7f6fff8c4509c26c153d2979679e402e7abebde7eeb8"
+    },
+    {
+      "path": "src/admin/components/AdminAuthGuard.tsx",
+      "status": "M",
+      "bytes": 3319,
+      "sha256": "32dc0d7052b03e32a228413940b8a9764314ee68d887250e7584951f56e32905",
+      "baseline_sha256": "43edf4272c7cb3bf9fe52c0fe5e09ae57ee3aded35c10d94114179e6f6b3cc22"
+    },
+    {
+      "path": "src/admin/components/AdminShell.tsx",
+      "status": "M",
+      "bytes": 8845,
+      "sha256": "ed1b90fb39539e52519b81540db2b24cefd2044265f9e9d5c4f5200b21a3d917",
+      "baseline_sha256": "9eb86fc0c85e78f965c93b80853cac7738c1c88fc551a3fc32fd63a6c34bd08c"
+    },
+    {
+      "path": "src/admin/pages/AccountSecurityPage.tsx",
+      "status": "A",
+      "bytes": 2833,
+      "sha256": "a4bf739ab4075c852a5a730e35cc885bdacf972565380bc9757164aa4bb2d866",
+      "baseline_sha256": null
+    },
+    {
+      "path": "src/admin/pages/AccountSetupPage.tsx",
+      "status": "A",
+      "bytes": 3499,
+      "sha256": "ea2e772ad5c04f1d2bb36d00a6552fc31241e33de728119177467075bf9b8a98",
+      "baseline_sha256": null
+    },
+    {
+      "path": "src/admin/pages/AdministratorsPage.tsx",
+      "status": "A",
+      "bytes": 12180,
+      "sha256": "fc120053326ac3dfa2a48035574cf101452052488cf223ff1a956202b0e5453b",
+      "baseline_sha256": null
+    },
+    {
+      "path": "src/lib/admin-accounts-api.ts",
+      "status": "A",
+      "bytes": 1643,
+      "sha256": "6be94e0dcc336c8b2ec7d2bb0722bc312180b7f122244bd1ead188be78474853",
+      "baseline_sha256": null
+    },
+    {
+      "path": "src/lib/content-api.ts",
+      "status": "M",
+      "bytes": 5903,
+      "sha256": "32e41db2935f7d7aa39f4f999d7f2d9afc01bcf4eb5eaba8b1b5e18218cc35e3",
+      "baseline_sha256": "33e23bf33882e3ae88770f5f575c275f00206fcded24f9be3a3f470a8c20431d"
+    },
+    {
+      "path": "src/pages/PlaceholderPage.tsx",
+      "status": "M",
+      "bytes": 1100,
+      "sha256": "10f3df175f461a517d108aec95fb7750ecc26b708e15af08026c5ca44c7fb972",
+      "baseline_sha256": "1dedd2d9defe1a382cf595b2f5a15165f5886a6387459e0d03ff9fb5ec498f50"
+    },
+    {
+      "path": "tests/administrator-management.browser.mjs",
+      "status": "A",
+      "bytes": 8499,
+      "sha256": "2dfc3f1692831395115fc26ab430d5bebe21e7ee05677292bdfc7f5955cafdaa",
+      "baseline_sha256": null
+    },
+    {
+      "path": "tests/administrator-management.test.mjs",
+      "status": "A",
+      "bytes": 18847,
+      "sha256": "3c8382ab54e4c4a4487b359e8e9adc51fd0a7dae0bd60d82ec7e05e86c9145d4",
+      "baseline_sha256": null
+    },
+    {
+      "path": "tests/helpers/fake-session-db.mjs",
+      "status": "M",
+      "bytes": 6797,
+      "sha256": "29a5bf1f4620d5b7db40deea5a2eea32eb5c2a4390c93a96569dd507ac1920dc",
+      "baseline_sha256": "11e524af6ff463a1176a8204bbe53d79bc566cd1356d893e2f7c053a3d819929"
+    },
+    {
+      "path": "tests/mysql-migrations.test.mjs",
+      "status": "M",
+      "bytes": 3061,
+      "sha256": "8ae3af41d19c45b323dea0ed4b503fa7f84b8a0a086d65064418c4d3c7af2160",
+      "baseline_sha256": "85110d8dad365cef2899d6598551e869ebca71f3191e5049a2f233d1dc545393"
+    },
+    {
+      "path": "tests/startup.test.mjs",
+      "status": "M",
+      "bytes": 48270,
+      "sha256": "551726d6a9c599054fea7326dc9451611e918d478a03036dfabf0f6cb7a0229c",
+      "baseline_sha256": "bc965d1b31e2c919b2c370f9216fa15bcde0c785627cec68996c23b6d567859f"
+    }
+  ],
+  "required_unchanged": [
+    {
+      "path": "server.mjs",
+      "sha256": "eab479e97c5598f343ca4f8ff750d5c89269416b72a1882db630f909fabeb087"
+    },
+    {
+      "path": "server/auth-adapter.mjs",
+      "sha256": "be8f94fd70092e1e89c962a19b95303a25cec645295f3884dcea801438030771"
+    },
+    {
+      "path": "server/startup.mjs",
+      "sha256": "edad2dbda4d978fe677acbc6f3a8928ac9db3025c78fe7f488f3854019dd0290"
+    },
+    {
+      "path": "server/password.mjs",
+      "sha256": "840395c67b8256278bc22571f631499762ae234c90d18ab16c7892d76291a24a"
+    },
+    {
+      "path": "server/admin-policy.mjs",
+      "sha256": "be817880625772327c801c7aa088753d6fa81dc8e4015fc710f915b300d83c2a"
+    },
+    {
+      "path": "server/content-api.mjs",
+      "sha256": "6a54b4ff8a3b2a26d6330c9bb2a64e302b54a45016275a5562088149dda8d369"
+    },
+    {
+      "path": "server/content-model.mjs",
+      "sha256": "5990d98b7d593b3bf63514b413610eaa715dcf3f9e9f6a1133bf39be89352354"
+    },
+    {
+      "path": "server/mysql/connection.mjs",
+      "sha256": "ae3880c582654408b9e4c20bef4056d9b7fd82e9fda34dd6117a11861c69cb3e"
+    },
+    {
+      "path": "server/mysql/migrate.mjs",
+      "sha256": "339606aeaeda3722375171aac49a44a9c2c7b5d210a2482d7f31b35e0ac4eb3f"
+    },
+    {
+      "path": "scripts/mysql.mjs",
+      "sha256": "91e7ee836907a8a0a4630f059a5ee93214c6476e798ecb5ec3325335845f1fc9"
+    },
+    {
+      "path": "src/admin/pages/LoginPage.tsx",
+      "sha256": "0a69b141224509120c86919340614b0c689fb4174515d2569ab357bd619d7daa"
+    },
+    {
+      "path": "src/admin/AdminLayout.tsx",
+      "sha256": "c8fd134af22838953187c865a4e96f7e8188d968c7489315d14f2c208ded1ec8"
+    },
+    {
+      "path": "src/admin/data/PreviewProvider.tsx",
+      "sha256": "12e16cdb2e1cac15de3e0d073b808b054e66af4bfeb0679817fda8de3376574c"
+    },
+    {
+      "path": "src/admin/data/CouncilProvider.tsx",
+      "sha256": "0025dcccec41e9df2e0f6558d662f4e9d315406df7fc53c0dceb94f2d63826cf"
+    },
+    {
+      "path": "src/admin/data/contracts.ts",
+      "sha256": "8f5de6a3a245ebcad7b1d3f7af0b6e4a29900dcd9e9e0c200f0753a80d0cc80e"
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "sha256": "fae9680cd8f96161ac90dae68fa0a5ca31d5f6dc2d2ee9e5098aa28fa98b2d82"
+    },
+    {
+      "path": "src/components/ui/input.tsx",
+      "sha256": "15a2c9b9d53fc91567b5cf93d0c1a99df3d2135c5f4d1e644e84ea19b6b3b4b7"
+    },
+    {
+      "path": "src/components/ui/dialog.tsx",
+      "sha256": "51a3e443f6dff354c56716076437add8f284c0d7bc67dd49db54009db56e2c2c"
+    },
+    {
+      "path": "vite.config.ts",
+      "sha256": "6bf982aab5bfcc695469e499ed71f98ad2b947282b82292d9a0bdb57f52c4f36"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "7c1a883430a55bb0de626149312deed7be220b359cfcb14fd5344e027f379487"
+    },
+    {
+      "path": "server/mysql/migrations/001_content.sql",
+      "sha256": "5014e95fd0413e11c8e95813586d446caa3f9f2e381ed2b2e92ef156e5371e7c"
+    },
+    {
+      "path": "server/mysql/migrations/002_auth.sql",
+      "sha256": "83802082e14ac284736c7890d75629e1bd11ff02b85c1d9e17830dcb996ce37a"
+    },
+    {
+      "path": "server/mysql/migrations/003_sessions.sql",
+      "sha256": "54c98c895366592abf89cd2f67895c7214c3b3dff40ddd6da3f294e3a46c933c"
+    },
+    {
+      "path": "server/mysql/migrations/004_photo_assets.sql",
+      "sha256": "4e01c71e5f91498db72a77868d65d49e6d137a3c599c9d6bd8bdb5936c1b79a8"
+    },
+    {
+      "path": "server/mysql/migrations/005_content_sections.sql",
+      "sha256": "6cc052eaf41b0d9bb9b5d50f1ef791fa447a0b51e532238fd929a3262f016df7"
+    },
+    {
+      "path": "server/mysql/migrations/005_governance.sql",
+      "sha256": "396d0f8d1a03b7ef8b78bbcfcaecddf0dfe4d4420e8f4f3a88f52d8b9b414416"
+    }
+  ],
+  "package_json_patch": {
+    "field": "scripts.test:authorization",
+    "before": "node --test tests/admin-policy.test.mjs tests/admin-boundary.test.mjs",
+    "after": "node --test tests/admin-policy.test.mjs tests/admin-boundary.test.mjs tests/administrator-management.test.mjs",
+    "unchanged_fields_sha256": "0e8ce2403ff27537818caafa69be0414b3a70f98b91af6ebe2ee7d859c175c02"
+  },
+  "migration": "006 only; explicit nullable-singleton transition plus four tables, INT UNSIGNED account FKs; prior migrations unchanged",
+  "live_host_accessed": false,
+  "live_database_accessed": false,
+  "github_writes": false,
+  "deployment_performed": false
+}
+
+===== END REFERENCE =====
+
+===== REFERENCE PACKAGE_JSON_PATCH.json =====
+{
+  "field": "scripts.test:authorization",
+  "before": "node --test tests/admin-policy.test.mjs tests/admin-boundary.test.mjs",
+  "after": "node --test tests/admin-policy.test.mjs tests/admin-boundary.test.mjs tests/administrator-management.test.mjs",
+  "unchanged_fields_sha256": "0e8ce2403ff27537818caafa69be0414b3a70f98b91af6ebe2ee7d859c175c02"
+}
+
+===== END REFERENCE =====
+
+===== REFERENCE VERIFICATION.json =====
+{
+  "status": "LOCAL VERIFICATION PASS; HOSTED ROLLOUT HOLD",
+  "baseline_commit": "0d903676",
+  "tests_passed": 344,
+  "tests_failed": 0,
+  "tests_skipped": 0,
+  "real_mysql": "Oracle MySQL 8.0.36, isolated Unix socket, networking disabled, synthetic databases only",
+  "account_management_suite_checks": 24,
+  "real_mysql_subtests": 19,
+  "browser_workflow_groups": 5,
+  "browser_runtime_errors": 0,
+  "production_build": "PASS; existing large-chunk advisory",
+  "prior_migrations_byte_identical": 6,
+  "source_files": 23,
+  "package_json_changes": [
+    "scripts.test:authorization only"
+  ],
+  "hosted_ledger": "UNVERIFIED",
+  "hosted_backups_restore": "UNVERIFIED",
+  "hosted_browser_acceptance": "NOT RUN",
+  "github_writes": false,
+  "hosted_files_changed": false,
+  "live_database_accessed": false,
+  "accounts_or_settings_changed_on_host": false
+}
+
+===== END REFERENCE =====
+
+===== FILE server/auth-routes.mjs =====
+/**
+ * Auth route handler factory.
+ *
+ * createAuthRoutes({ authService }) returns an async handler:
+ *   (req, res, pathname) => Promise<boolean>
+ *
+ * Returns true if the request was handled (regardless of status), false otherwise.
+ * Mount this BEFORE createContentApi in both server.mjs and vite.config.ts.
+ *
+ * Routes:
+ *   POST /api/auth/login   — issue session
+ *   POST /api/auth/logout  — invalidate session
+ *   GET  /api/auth/me      — session status (does not extend idle timeout)
+ *
+ * CSRF, throttling, and body-size enforcement are handled by auth-service.mjs.
+ * This module only dispatches and serializes responses.
+ *
+ * Error code contract (for UI distinction):
+ *   AUTH_UNAVAILABLE      — 503: DB or service outage; retry later
+ *   AUTH_NOT_CONFIGURED   — 503: ADMIN_AUTH_MODE != password (from content-api)
+ *   INVALID_CREDENTIALS   — 401: wrong email/password
+ *   ACCOUNT_LOCKED        — 429: per-account DB cooldown
+ *   RATE_LIMITED          — 429: per-IP in-process throttle
+ *   CSRF_REQUIRED         — 403: missing X-Requested-With
+ *   ORIGIN_FORBIDDEN      — 403: bad Origin or cross-site Fetch Metadata
+ *   JSON_REQUIRED         — 415: wrong Content-Type
+ *   UNAUTHENTICATED       — 401: no valid session (from content-api on /api/admin/*)
+ */
+
+const AUTH_PATHS = new Set(['/api/auth/login', '/api/auth/logout', '/api/auth/me', '/api/auth/accounts', '/api/auth/complete-setup', '/api/auth/change-password']);
+
+function send(res, status, payload) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(JSON.stringify(payload));
+}
+
+/**
+ * @param {object} opts
+ * @param {object} opts.authService  — result of createAuthService(...)
+ * @param {object} [opts.logger]     — logger with .error (default: console)
+ */
+export function createAuthRoutes({ authService, logger = console }) {
+  return async function handleAuthRoute(req, res, pathname) {
+    if (!AUTH_PATHS.has(pathname)) return false;
+
+    try {
+      if (!authService) {
+        send(res, 503, { error: { code: 'AUTH_NOT_CONFIGURED', message: 'Administrator sign-in is not configured.' } });
+        return true;
+      }
+      if (['/api/auth/accounts','/api/auth/complete-setup','/api/auth/change-password'].includes(pathname)) {
+        const read = pathname === '/api/auth/accounts' && req.method === 'GET';
+        if (!read && req.method !== 'POST') { send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use POST.'}});return true; }
+        const result = await authService.accountRequest(req,pathname);
+        if (result.cookie) { res.setHeader('Set-Cookie',result.cookie);delete result.cookie; }
+        send(res,200,result);return true;
+      }
+      // POST /api/auth/login
+      if (pathname === '/api/auth/login') {
+        if (req.method !== 'POST') {
+          send(res, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'Use POST.' } });
+          return true;
+        }
+        const result = await authService.login(req);
+        res.setHeader('Set-Cookie', result.cookie);
+        send(res, 200, { ok: true });
+        return true;
+      }
+
+      // POST /api/auth/logout
+      if (pathname === '/api/auth/logout') {
+        if (req.method !== 'POST') {
+          send(res, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'Use POST.' } });
+          return true;
+        }
+        const result = await authService.logout(req);
+        res.setHeader('Set-Cookie', result.cookie);
+        send(res, 200, { ok: true });
+        return true;
+      }
+
+      // GET /api/auth/me
+      if (pathname === '/api/auth/me') {
+        if (req.method !== 'GET') {
+          send(res, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'Use GET.' } });
+          return true;
+        }
+        const session = await authService.getSession(req, { updateLastSeen: false });
+        if (session.serviceUnavailable) {
+          send(res, 503, { error: { code: 'AUTH_UNAVAILABLE', message: 'Authentication service is temporarily unavailable.' } });
+          return true;
+        }
+        if (session.authenticated) {
+          send(res, 200, { authenticated: true, email: session.email, user: session.user });
+        } else {
+          send(res, 200, { authenticated: false });
+        }
+        return true;
+      }
+    } catch (error) {
+      if (res.destroyed || res.headersSent) return true;
+      if (error && typeof error.status === 'number' && error.code) {
+        // Known AuthError from auth-service.
+        send(res, error.status, { error: { code: error.code, message: error.message } });
+        return true;
+      }
+      // Unknown error: log sanitized, return 503.
+      logger.error('Auth route error:', String(error?.code || error?.name || 'Error').replace(/[^A-Z0-9_]/gi, '').slice(0, 60));
+      send(res, 503, { error: { code: 'AUTH_UNAVAILABLE', message: 'Authentication service is temporarily unavailable.' } });
+      return true;
+    }
+
+    return false;
+  };
+}
+
+===== END FILE server/auth-routes.mjs =====
+
+===== FILE server/auth-service.mjs =====
+/**
+ * Auth service factory.
+ *
+ * createAuthService({ env, pool? }) returns an auth service with:
+ *   login(req)         — verifies credentials, issues session cookie
+ *   logout(req)        — invalidates session, clears cookie
+ *   getSession(req)    — returns session info without extending idle timeout
+ *   authorizeAdmin(req) — returns actor or null; satisfies content-api.mjs contract
+ *   close()            — closes the owned pool (if any); no-op if pool was injected
+ *
+ * Design:
+ *   - One lazy, owned auth pool created on first use. No pool is created at module
+ *     import time. If a pool is injected (for tests), it is used directly and never
+ *     closed by this service.
+ *   - All DB errors produce sanitized 503 responses; invalid/missing sessions produce 401.
+ *     The UI can distinguish these via the error code field.
+ *   - Email comparison is case-insensitive (normalized to lower-case on both sides).
+ *   - Password verification uses the real scrypt verifyPassword. For invalid-account
+ *     cases a dummy hash is verified to provide comparable timing work.
+ *   - Per-account failure/cooldown is DB-backed (survives restarts).
+ *   - Per-IP throttling is in-process (bounded map, does not trust forwarded headers).
+ *   - A hashing-concurrency semaphore prevents resource exhaustion under parallel login storms.
+ *   - Session defaults: 8-hour absolute lifetime, 30-minute idle timeout, one active session.
+ *   - Status polling (GET /api/auth/me) does not extend idle lifetime.
+ *   - Secure/HttpOnly/SameSite=Strict cookie; Secure omitted only for http://localhost dev.
+ *   - Cookie Path=/api so it is not sent with static asset or SPA requests.
+ *
+ * CSRF protection for login, logout, and all authenticated mutations:
+ *   - Exact configured Origin header required (missing → rejected).
+ *   - sec-fetch-site: cross-site rejected.
+ *   - Content-Type: application/json required on POST/PUT/PATCH/DELETE.
+ *   - Custom header X-Requested-With: XMLHttpRequest required on all auth routes.
+ *   - No permissive CORS headers are emitted.
+ *   Missing-header handling:
+ *     - Missing Origin on a mutating request → 403 ORIGIN_FORBIDDEN.
+ *     - sec-fetch-site present and cross-site → 403 ORIGIN_FORBIDDEN (even if Origin matches).
+ *     - Missing X-Requested-With → 403 CSRF_REQUIRED.
+ *     - Missing Content-Type on POST → 415 JSON_REQUIRED.
+ *   GET /api/auth/me is read-only; it requires X-Requested-With but not Origin or Content-Type.
+ *
+ * Actor ID format: "account:<id>" — stable, server-derived, distinguishable from future
+ * OAuth actor IDs in the audit ledger. Never the token, email, or session ID.
+ */
+
+import { randomBytes } from 'node:crypto';
+import { createAccountManagement, accountUser } from './mysql/account-management.mjs';
+import { createMysqlPool } from './mysql/connection.mjs';
+import { verifyPassword, hashPassword } from './password.mjs';
+import { ADMIN_PERMISSIONS } from './admin-policy.mjs';
+import {
+  createSession,
+  lookupSession,
+  invalidateSession,
+  deleteExpiredSessions,
+  recordFailedAttempt,
+  checkAccountCooldown,
+  clearFailedAttempts,
+} from './mysql/session-repository.mjs';
+
+// ---------------------------------------------------------------------------
+// Constants (all injectable via env)
+// ---------------------------------------------------------------------------
+
+const DEFAULT_SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;       // 8 hours
+const DEFAULT_IDLE_TIMEOUT_SECONDS    = 30 * 60;            // 30 minutes
+const DEFAULT_MAX_FAILURES            = 5;                  // per-account DB cooldown threshold
+const DEFAULT_COOLDOWN_SECONDS        = 15 * 60;            // 15-minute account cooldown
+const DEFAULT_IP_MAX_ATTEMPTS         = 20;                 // per-IP in-process window
+const DEFAULT_IP_WINDOW_MS            = 15 * 60 * 1000;     // 15-minute IP window
+const MAX_IP_MAP_SIZE                 = 4096;
+const MAX_HASH_CONCURRENCY            = 4;                  // simultaneous scrypt operations
+const LOGIN_BODY_LIMIT                = 4096;               // bytes; well above any valid login body
+const COOKIE_NAME                     = 'blueoak_admin_session';
+
+// A dummy hash used for constant-time work when no account exists.
+// Pre-computed once at module load; never used for real verification.
+let _dummyHash = null;
+async function getDummyHash() {
+  if (!_dummyHash) _dummyHash = await hashPassword('DummyConstantTimeWork!1');
+  return _dummyHash;
+}
+
+// ---------------------------------------------------------------------------
+// CSRF helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * Enforce CSRF controls for auth routes.
+ *
+ * For mutating requests (POST/PUT/PATCH/DELETE):
+ *   - Origin must exactly match APP_ORIGIN.
+ *   - sec-fetch-site must not be 'cross-site'.
+ *   - Content-Type must be application/json.
+ *   - X-Requested-With must be 'XMLHttpRequest'.
+ *
+ * For read requests (GET):
+ *   - X-Requested-With must be 'XMLHttpRequest'.
+ *   - Origin and Content-Type are not required.
+ *
+ * Returns null on success, or an AuthError to send.
+ */
+function checkAuthCsrf(req, appOrigin, isWrite) {
+  const xrw = req.headers['x-requested-with'];
+  if (xrw !== 'XMLHttpRequest') {
+    return new AuthError(403, 'CSRF_REQUIRED', 'This endpoint requires X-Requested-With: XMLHttpRequest.');
+  }
+  if (!isWrite) return null;
+  // Reject cross-site Fetch Metadata unconditionally, even if Origin matches.
+  if (req.headers['sec-fetch-site'] === 'cross-site') {
+    return new AuthError(403, 'ORIGIN_FORBIDDEN', 'Cross-site requests are not permitted.');
+  }
+  const origin = req.headers['origin'];
+  if (!origin) {
+    return new AuthError(403, 'ORIGIN_FORBIDDEN', 'Origin header is required for this request.');
+  }
+  if (origin !== appOrigin) {
+    return new AuthError(403, 'ORIGIN_FORBIDDEN', 'This request did not originate from the approved site.');
+  }
+  const ct = req.headers['content-type'] || '';
+  if (!/^application\/json(?:\s*;|$)/i.test(ct)) {
+    return new AuthError(415, 'JSON_REQUIRED', 'Send application/json.');
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Per-IP in-process throttle (does not trust forwarded headers)
+// ---------------------------------------------------------------------------
+
+class IpThrottle {
+  constructor(maxAttempts, windowMs) {
+    this._max = maxAttempts;
+    this._window = windowMs;
+    this._map = new Map();
+  }
+  /** Returns true if the IP is over the limit. */
+  check(req) {
+    // Use only the direct socket address; never trust X-Forwarded-For or similar.
+    const ip = req.socket?.remoteAddress || 'unknown';
+    const now = Date.now();
+    let entry = this._map.get(ip);
+    if (!entry || entry.resetAt <= now) {
+      entry = { count: 0, resetAt: now + this._window };
+      this._map.set(ip, entry);
+    }
+    // Evict oldest entries if map grows too large.
+    if (this._map.size > MAX_IP_MAP_SIZE) {
+      const oldest = this._map.keys().next().value;
+      this._map.delete(oldest);
+    }
+    entry.count++;
+    return entry.count > this._max;
+  }
+  /** Reset counter for an IP on successful login. */
+  reset(req) {
+    const ip = req.socket?.remoteAddress || 'unknown';
+    this._map.delete(ip);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Hashing concurrency semaphore
+// ---------------------------------------------------------------------------
+
+class HashSemaphore {
+  constructor(limit) {
+    this._limit = limit;
+    this._active = 0;
+    this._queue = [];
+  }
+  async run(fn) {
+    if (this._active >= this._limit) {
+      await new Promise(resolve => this._queue.push(resolve));
+    }
+    this._active++;
+    try {
+      return await fn();
+    } finally {
+      this._active--;
+      if (this._queue.length) this._queue.shift()();
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// AuthError
+// ---------------------------------------------------------------------------
+
+class AuthError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// JSON body reader (bounded)
+// ---------------------------------------------------------------------------
+
+function readLoginBody(req) {
+  return new Promise((resolve, reject) => {
+    const ct = req.headers['content-type'] || '';
+    if (!/^application\/json(?:\s*;|$)/i.test(ct)) {
+      return reject(new AuthError(415, 'JSON_REQUIRED', 'Send application/json.'));
+    }
+    const len = req.headers['content-length'];
+    if (len && (!/^\d+$/.test(len) || Number(len) > LOGIN_BODY_LIMIT)) {
+      req.resume();
+      return reject(new AuthError(413, 'BODY_TOO_LARGE', 'Login request body is too large.'));
+    }
+    const chunks = [];
+    let size = 0;
+    let settled = false;
+    const settle = (fn, v) => { if (!settled) { settled = true; fn(v); } };
+    const timer = setTimeout(() => settle(reject, new AuthError(408, 'REQUEST_TIMEOUT', 'Login request timed out.')), 10000);
+    timer.unref?.();
+    req.on('data', chunk => {
+      if (settled) return;
+      size += chunk.length;
+      if (size > LOGIN_BODY_LIMIT) {
+        chunks.length = 0;
+        settle(reject, new AuthError(413, 'BODY_TOO_LARGE', 'Login request body is too large.'));
+      } else {
+        chunks.push(chunk);
+      }
+    });
+    req.on('end', () => {
+      if (settled) return;
+      clearTimeout(timer);
+      try {
+        settle(resolve, JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      } catch {
+        settle(reject, new AuthError(400, 'INVALID_JSON', 'Request body must be valid JSON.'));
+      }
+    });
+    req.on('error', () => settle(reject, new AuthError(400, 'REQUEST_INTERRUPTED', 'Request was interrupted.')));
+    req.on('aborted', () => settle(reject, new AuthError(400, 'REQUEST_ABORTED', 'Request was interrupted.')));
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Cookie helpers
+// ---------------------------------------------------------------------------
+
+function parseCookie(header) {
+  if (!header) return {};
+  return Object.fromEntries(
+    header.split(';').map(s => s.trim().split('=').map(p => decodeURIComponent(p.trim()))),
+  );
+}
+
+function buildSetCookie(token, maxAge, appOrigin, clear = false) {
+  const hex = clear ? '' : token.toString('hex');
+  const age = clear ? 0 : maxAge;
+  const isLocalhost = appOrigin.startsWith('http://localhost') ||
+    appOrigin.startsWith('http://127.0.0.1') ||
+    appOrigin.startsWith('http://[::1]');
+  const secure = isLocalhost ? '' : '; Secure';
+  return `${COOKIE_NAME}=${hex}; HttpOnly${secure}; SameSite=Strict; Path=/api; Max-Age=${age}`;
+}
+
+// ---------------------------------------------------------------------------
+// Response helper
+// ---------------------------------------------------------------------------
+
+function send(res, status, payload) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(JSON.stringify(payload));
+}
+
+// ---------------------------------------------------------------------------
+// Factory
+// ---------------------------------------------------------------------------
+
+/**
+ * createAuthService({ env, pool? })
+ *
+ * @param {object}  env   - environment variables (default: process.env)
+ * @param {object}  [pool] - injected pool for tests; if omitted, a lazy owned pool is created
+ * @returns auth service object
+ */
+export function createAuthService({ env = process.env, pool: injectedPool } = {}) {
+  // Validate required config eagerly so misconfiguration fails at startup, not first request.
+  const appOrigin = resolveAppOrigin(env);
+  const sessionMaxAge = resolveInt(env.SESSION_MAX_AGE_SECONDS, DEFAULT_SESSION_MAX_AGE_SECONDS, 300, 86400, 'SESSION_MAX_AGE_SECONDS');
+  const idleTimeout   = resolveInt(env.SESSION_IDLE_TIMEOUT_SECONDS, DEFAULT_IDLE_TIMEOUT_SECONDS, 60, 86400, 'SESSION_IDLE_TIMEOUT_SECONDS');
+  const maxFailures   = resolveInt(env.AUTH_MAX_FAILURES, DEFAULT_MAX_FAILURES, 1, 100, 'AUTH_MAX_FAILURES');
+  const cooldownMs    = resolveInt(env.AUTH_COOLDOWN_SECONDS, DEFAULT_COOLDOWN_SECONDS, 30, 3600, 'AUTH_COOLDOWN_SECONDS') * 1000;
+  const ipMax         = resolveInt(env.AUTH_IP_MAX_ATTEMPTS, DEFAULT_IP_MAX_ATTEMPTS, 1, 500, 'AUTH_IP_MAX_ATTEMPTS');
+  const ipWindowMs    = resolveInt(env.AUTH_IP_WINDOW_SECONDS, DEFAULT_IP_WINDOW_MS / 1000, 30, 3600, 'AUTH_IP_WINDOW_SECONDS') * 1000;
+
+  let _ownedPool = null;
+  const getPool = () => {
+    if (injectedPool) return injectedPool;
+    if (!_ownedPool) _ownedPool = createMysqlPool(env);
+    return _ownedPool;
+  };
+
+  const ipThrottle = new IpThrottle(ipMax, ipWindowMs);
+  const hashSem    = new HashSemaphore(MAX_HASH_CONCURRENCY);
+
+  // ---------------------------------------------------------------------------
+  // login(req) → { cookie, ok } | throws AuthError
+  // ---------------------------------------------------------------------------
+  async function login(req) {
+    // CSRF check first (before reading body).
+    const csrfErr = checkAuthCsrf(req, appOrigin, true);
+    if (csrfErr) throw csrfErr;
+
+    // Per-IP throttle (in-process, direct socket address only).
+    if (ipThrottle.check(req)) {
+      throw new AuthError(429, 'RATE_LIMITED', 'Too many login attempts. Try again later.');
+    }
+
+    const body = await readLoginBody(req);
+
+    // Input validation.
+    if (!body || Array.isArray(body) || typeof body !== 'object' || Object.keys(body).some(k=>!['email','password'].includes(k)) || typeof body.email !== 'string' || typeof body.password !== 'string') {
+      throw new AuthError(400, 'INVALID_INPUT', 'Email and password are required.');
+    }
+    const email    = body.email.trim().toLowerCase();
+    const password = body.password;
+    if (!email || email.length > 254 || !email.includes('@')) {
+      throw new AuthError(400, 'INVALID_INPUT', 'A valid email address is required.');
+    }
+    if (!password || password.length > 1024) {
+      throw new AuthError(400, 'INVALID_INPUT', 'Password is required and must not exceed 1024 characters.');
+    }
+
+    const pool = getPool();
+
+    // Look up the singleton account.
+    let account = null;
+    try {
+      const [rows] = await pool.execute(
+        'SELECT a.id, a.email, a.password_hash, a.disabled, p.display_name, p.access_role, p.activated FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE LOWER(TRIM(a.email)) = ?',
+        [email],
+      );
+      if (rows.length) account = rows[0];
+    } catch {
+      throw new AuthError(503, 'AUTH_UNAVAILABLE', 'Authentication service is temporarily unavailable.');
+    }
+
+    // Per-account DB cooldown check (before hashing to avoid wasted work).
+    if (account) {
+      let cooldown;
+      try {
+        cooldown = await checkAccountCooldown({ pool, accountId: account.id });
+      } catch {
+        throw new AuthError(503, 'AUTH_UNAVAILABLE', 'Authentication service is temporarily unavailable.');
+      }
+      if (cooldown.locked) {
+        throw new AuthError(429, 'ACCOUNT_LOCKED', 'Too many failed attempts. Try again later.');
+      }
+    }
+
+    // Password verification — always do comparable work even when no account exists.
+    // This prevents timing-based account enumeration.
+    let verified = false;
+    if (account) {
+      verified = await hashSem.run(() => verifyPassword(password, account.password_hash));
+    } else {
+      // No account: verify against dummy hash for comparable timing.
+      await hashSem.run(async () => verifyPassword(password, await getDummyHash()));
+    }
+
+    // Normalize stored email for comparison.
+    const emailMatch = account && account.email.trim().toLowerCase() === email;
+
+    if (!account || account.disabled || !Number(account.activated) || !['owner','admin'].includes(account.access_role) || !emailMatch || !verified) {
+      // Record failure against account if one exists (DB-backed cooldown).
+      if (account) {
+        try {
+          await recordFailedAttempt({ pool, accountId: account.id, maxFailures, cooldownMs });
+        } catch { /* swallow — do not mask the 401 */ }
+      }
+      // Generic message: no indication of which field was wrong or whether account exists.
+      throw new AuthError(401, 'INVALID_CREDENTIALS', 'Invalid credentials.');
+    }
+
+    // Success: clear failure counter, create session.
+    try {
+      await clearFailedAttempts({ pool, accountId: account.id });
+    } catch { /* swallow */ }
+
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + sessionMaxAge * 1000);
+    let token;
+    try {
+      token = await createSession({ pool, accountId: account.id, expiresAt, now, expectedPasswordHash: account.password_hash });
+    } catch {
+      throw new AuthError(503, 'AUTH_UNAVAILABLE', 'Authentication service is temporarily unavailable.');
+    }
+
+    // Fire-and-forget cleanup.
+    deleteExpiredSessions({ pool }).catch(() => {});
+    ipThrottle.reset(req);
+
+    return {
+      cookie: buildSetCookie(token, sessionMaxAge, appOrigin),
+      accountId: account.id,
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // logout(req) → { cookie } | throws AuthError
+  // ---------------------------------------------------------------------------
+  async function logout(req) {
+    const csrfErr = checkAuthCsrf(req, appOrigin, true);
+    if (csrfErr) throw csrfErr;
+
+    const cookies = parseCookie(req.headers['cookie']);
+    const raw = cookies[COOKIE_NAME];
+    if (raw && /^[0-9a-f]{64}$/.test(raw)) {
+      const tokenBuffer = Buffer.from(raw, 'hex');
+      try {
+        await invalidateSession({ pool: getPool(), tokenBuffer });
+      } catch { /* swallow — logout is idempotent */ }
+    }
+    return { cookie: buildSetCookie(null, 0, appOrigin, true) };
+  }
+
+  // ---------------------------------------------------------------------------
+  // getSession(req, { updateLastSeen }) → { authenticated, accountId? }
+  // ---------------------------------------------------------------------------
+  async function getSession(req, { updateLastSeen = false } = {}) {
+    const csrfErr = checkAuthCsrf(req, appOrigin, false);
+    if (csrfErr) throw csrfErr;
+
+    const cookies = parseCookie(req.headers['cookie']);
+    const raw = cookies[COOKIE_NAME];
+    if (!raw || !/^[0-9a-f]{64}$/.test(raw)) return { authenticated: false };
+
+    const tokenBuffer = Buffer.from(raw, 'hex');
+    let session;
+    try {
+      session = await lookupSession({
+        pool: getPool(),
+        tokenBuffer,
+        idleTimeoutMs: idleTimeout * 1000,
+        updateLastSeen,
+      });
+    } catch {
+      // DB unavailable: return unauthenticated rather than throwing so the UI
+      // can distinguish service-unavailable from signed-out.
+      return { authenticated: false, serviceUnavailable: true };
+    }
+    if (!session) return { authenticated: false };
+
+    // Per-request disabled check (ON DELETE CASCADE does not fire on disabled=TRUE).
+    let account;
+    try {
+      const [rows] = await getPool().execute(
+        'SELECT a.id, a.email, a.disabled, p.display_name, p.access_role, p.activated FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE a.id = ?',
+        [session.accountId],
+      );
+      account = rows[0] || null;
+    } catch {
+      return { authenticated: false, serviceUnavailable: true };
+    }
+    if (!account || Number(account.disabled) || !Number(account.activated) || !['owner','admin'].includes(account.access_role)) return { authenticated: false };
+
+    return { authenticated: true, accountId: session.accountId, email: account.email, user: accountUser(account) };
+  }
+
+  // ---------------------------------------------------------------------------
+  // authorizeAdmin(req) — content-api.mjs contract
+  // Returns: null | { id: string, permissions: string[] }
+  // Authentication outages return null (→ 401 UNAUTHENTICATED from content-api).
+  // The caller (content-api) wraps exceptions in 503 CONTENT_UNAVAILABLE.
+  // ---------------------------------------------------------------------------
+  async function authorizeAdmin(req) {
+    const cookies = parseCookie(req.headers['cookie']);
+    const raw = cookies[COOKIE_NAME];
+    if (!raw || !/^[0-9a-f]{64}$/.test(raw)) return null;
+
+    const tokenBuffer = Buffer.from(raw, 'hex');
+    let session;
+    try {
+      session = await lookupSession({
+        pool: getPool(),
+        tokenBuffer,
+        idleTimeoutMs: idleTimeout * 1000,
+        updateLastSeen: true,
+      });
+    } catch {
+      // DB unavailable: fail closed → null → 401 from content-api.
+      return null;
+    }
+    if (!session) return null;
+
+    // Per-request disabled check.
+    try {
+      const [rows] = await getPool().execute(
+        'SELECT a.disabled,p.activated,p.access_role FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE a.id = ?',
+        [session.accountId],
+      );
+      if (!rows.length || Number(rows[0].disabled) || !Number(rows[0].activated) || !['owner','admin'].includes(rows[0].access_role)) return null;
+    } catch {
+      return null;
+    }
+
+    return {
+      id: `account:${session.accountId}`,
+      permissions: ADMIN_PERMISSIONS,
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // close() — shut down owned pool
+  // ---------------------------------------------------------------------------
+  async function close() {
+    if (_ownedPool) {
+      const p = _ownedPool;
+      _ownedPool = null;
+      await p.end();
+    }
+  }
+
+  const accounts = createAccountManagement(getPool,{idleTimeoutMs:idleTimeout*1000,maxFailures,cooldownMs});
+  async function accountRequest(req,path) {
+    const read = path === '/api/auth/accounts' && req.method === 'GET';
+    const csrf = checkAuthCsrf(req,appOrigin,!read);if(csrf)throw csrf;
+    if (ipThrottle.check(req)) throw new AuthError(429,'RATE_LIMITED','Too many account requests. Try again later.');
+    const raw = parseCookie(req.headers.cookie)[COOKIE_NAME];
+    if(read)return accounts.list(raw);
+    const body=await readLoginBody(req);
+    if(!body||Array.isArray(body)||typeof body!=='object')throw new AuthError(400,'INVALID_INPUT','Send a JSON object.');
+    const actions={invite:['action','name','email','role','currentPassword'],reset:['action','id','currentPassword'],deactivate:['action','id','currentPassword'],reactivate:['action','id','currentPassword'],role:['action','id','role','currentPassword']};
+    const allowed=path.endsWith('/complete-setup')?['token','password']:path.endsWith('/change-password')?['currentPassword','password']:Object.hasOwn(actions,body.action)?actions[body.action]:null;
+    if(!allowed||Object.keys(body).some(k=>!allowed.includes(k))||(!path.endsWith('/complete-setup')&&(typeof body.currentPassword!=='string'||body.currentPassword.length>1024)))throw new AuthError(400,'INVALID_INPUT','Provide only the required account fields.');
+    try {
+      const result=await hashSem.run(()=>path.endsWith('/complete-setup')?accounts.complete(body.token,body.password):path.endsWith('/change-password')?accounts.change(raw,body):accounts.manage(raw,body,appOrigin));
+      if(result.reauthFailed)throw new AuthError(401,'REAUTH_FAILED','Your current password is incorrect.');
+      if(path.endsWith('/change-password'))result.cookie=buildSetCookie(null,0,appOrigin,true);
+      return result;
+    } finally {body.password='';body.currentPassword='';body.token='';}
+  }
+  return { login, logout, getSession, authorizeAdmin, accountRequest, close };
+}
+
+// ---------------------------------------------------------------------------
+// Config helpers
+// ---------------------------------------------------------------------------
+
+function resolveAppOrigin(env) {
+  const v = env.APP_ORIGIN;
+  if (!v) return '';  // Empty string: CSRF checks will reject all writes (fail-closed).
+  try {
+    const u = new URL(v);
+    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
+    if ((u.protocol !== 'https:' && !(u.protocol === 'http:' && isLocal)) ||
+        u.username || u.password || u.pathname !== '/' || u.search || u.hash) return '';
+    return u.origin;
+  } catch {
+    return '';
+  }
+}
+
+function resolveInt(value, defaultVal, min, max, name) {
+  if (value === undefined || value === null || value === '') return defaultVal;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < min || n > max) {
+    throw new Error(`${name} must be an integer between ${min} and ${max}.`);
+  }
+  return n;
+}
+
+===== END FILE server/auth-service.mjs =====
+
+===== FILE server/mysql/account-management.mjs =====
+import { createHash, randomBytes } from 'node:crypto';
+import { hashPassword, verifyPassword, validatePasswordStrength } from '../password.mjs';
+import { checkAccountCooldown, recordFailedAttempt, clearFailedAttempts } from './session-repository.mjs';
+export const accountSelect = 'SELECT a.*, p.display_name, p.access_role, p.activated FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id';
+export const accountUser = a => ({id:`account:${a.id}`,name:a.display_name,email:a.email,role:a.access_role});
+export const fail = (status,code,message) => {throw Object.assign(new Error(message),{status,code});};
+const digest = value => createHash('sha256').update(value).digest();
+const numericId = value => {
+ if(typeof value !== 'string'||!/^account:[1-9][0-9]{0,9}$/.test(value))fail(400,'INVALID_ACCOUNT','Select a valid administrator.');
+ const id=Number(value.slice(8));if(id>4294967295)fail(400,'INVALID_ACCOUNT','Select a valid administrator.');return id;
+};
+const validRole = role => ['owner','admin'].includes(role);
+const sameEmail = (a,b) => a.trim().toLowerCase()===b.trim().toLowerCase();
+const dbTime = value => new Date(value).getTime();
+export function createAccountManagement(getPool,{idleTimeoutMs=1800000,maxFailures=5,cooldownMs=900000}={}) {
+ async function tx(work) {
+  const c=await getPool().getConnection();
+  try {await c.beginTransaction();const [rows]=await c.execute('SELECT id FROM admin_account_guard WHERE id = 1 FOR UPDATE');
+   if(rows.length!==1)fail(503,'AUTH_UNAVAILABLE','The administrator update is incomplete. Contact the site operator.');
+   const value=await work(c);await c.commit();return value;
+  } catch(e) {await c.rollback().catch(()=>{});throw e;} finally {c.release();}
+ }
+ async function authenticated(c,raw,now,owner=false) {
+  if(typeof raw!=='string'||!/^\w{64}$/.test(raw)||!/^[0-9a-f]{64}$/.test(raw))fail(401,'AUTH_REQUIRED','Sign in again.');
+  const [sessions]=await c.execute('SELECT id,account_id,expires_at,last_seen_at,invalidated FROM admin_sessions WHERE token_hash = ? FOR UPDATE',[digest(Buffer.from(raw,'hex'))]);
+  const s=sessions[0];
+  if(!s||Number(s.invalidated)||!Number.isFinite(dbTime(s.expires_at))||!Number.isFinite(dbTime(s.last_seen_at))||now>=dbTime(s.expires_at)||now-dbTime(s.last_seen_at)>=idleTimeoutMs)fail(401,'AUTH_REQUIRED','Sign in again.');
+  const [rows]=await c.execute(accountSelect+' WHERE a.id = ? FOR UPDATE',[Number(s.account_id)]);const a=rows[0];
+  if(!a||Number(a.disabled)||!Number(a.activated)||!validRole(a.access_role))fail(401,'AUTH_REQUIRED','Sign in again.');
+  if(owner&&a.access_role!=='owner')fail(403,'OWNER_REQUIRED','Only an Owner can manage administrator accounts.');
+  await c.execute('UPDATE admin_sessions SET last_seen_at = ? WHERE id = ?',[new Date(now).toISOString().replace('T',' ').replace('Z',''),s.id]);
+  return a;
+ }
+ async function reauth(c,a,password) {
+  const cooldown=await checkAccountCooldown({pool:c,accountId:a.id});
+  if(cooldown.locked)fail(429,'ACCOUNT_LOCKED','Too many failed attempts. Try again later.');
+  if(!await verifyPassword(password,a.password_hash)) {
+   await recordFailedAttempt({pool:c,accountId:a.id,maxFailures,cooldownMs});return false;
+  }
+  await clearFailedAttempts({pool:c,accountId:a.id});return true;
+ }
+ async function audit(c,now,actor,action,target) {await c.execute('INSERT INTO admin_account_audit (at_ms,actor_id,action,target_id) VALUES (?,?,?,?)',[now,actor,action,target]);}
+ async function revoke(c,id) {await c.execute('UPDATE admin_sessions SET invalidated = TRUE WHERE account_id = ? AND invalidated = FALSE',[id]);await c.execute('DELETE FROM admin_account_tokens WHERE account_id = ?',[id]);}
+ async function lastOwner(c,a) {
+  if(a.access_role!=='owner'||Number(a.disabled)||!Number(a.activated))return;
+  const [owners]=await c.execute("SELECT a.id FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE p.access_role = 'owner' AND p.activated = TRUE AND a.disabled = FALSE FOR UPDATE");
+  if(owners.length<=1)fail(409,'LAST_OWNER','Keep at least one active Owner. Add another Owner first.');
+ }
+ function passwordCheck(value) {
+  if(typeof value!=='string'||value.length>128||value.length<15)fail(400,'INVALID_PASSWORD','Use 15–128 characters with uppercase, lowercase, a number and a symbol.');
+  const error=validatePasswordStrength(value);if(error)fail(400,'INVALID_PASSWORD',error);
+ }
+ return {
+  async list(raw,now=Date.now()) {return tx(async c=>{
+   await authenticated(c,raw,now,true);const [rows]=await c.execute(accountSelect+' ORDER BY a.id');
+   const [events]=await c.execute('SELECT id,at_ms,actor_id,action,target_id FROM admin_account_audit ORDER BY id DESC LIMIT 100');
+   const names=new Map(rows.map(a=>[`account:${a.id}`,`${a.display_name} (${a.email})`]));
+   return {accounts:rows.map(a=>({...accountUser(a),status:Number(a.disabled)?'disabled':Number(a.activated)?'active':'pending'})),audit:events.map(e=>({id:String(e.id),at:new Date(Number(e.at_ms)).toISOString(),actor:names.get(e.actor_id)||e.actor_id,action:e.action,target:names.get(e.target_id)||e.target_id}))};
+  });},
+  async manage(raw,body,origin,now=Date.now()) {return tx(async c=>{
+   const actor=await authenticated(c,raw,now,true);
+   if(!await reauth(c,actor,body.currentPassword))return {reauthFailed:true};
+   let id,purpose;
+   if(body.action==='invite') {
+    const name=typeof body.name==='string'?body.name.trim():'',email=typeof body.email==='string'?body.email.trim().toLowerCase():'';
+    if(!name||name.length>160||/[\u0000-\u001f\u007f]/.test(name))fail(400,'INVALID_NAME','Enter a name of up to 160 characters.');
+    if(email.length>254||! /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}$/.test(email))fail(400,'INVALID_EMAIL','Enter a valid email address.');
+    if(!validRole(body.role))fail(400,'INVALID_ROLE','Choose Owner or Administrator.');
+    const [accounts]=await c.execute('SELECT id,email FROM admin_accounts ORDER BY id FOR UPDATE');
+    if(accounts.some(a=>sameEmail(a.email,email)))fail(409,'ACCOUNT_EXISTS','This email already has an account. Reset or reactivate it instead.');
+    const hash=await hashPassword(randomBytes(32).toString('base64url'));
+    const [insert]=await c.execute('INSERT INTO admin_accounts (singleton_guard,email,password_hash,disabled) VALUES (NULL,?,?,FALSE)',[email,hash]);id=Number(insert.insertId);
+    if(!Number.isInteger(id)||id<1||id>4294967295)fail(503,'AUTH_UNAVAILABLE','The account could not be created.');
+    await c.execute('INSERT INTO admin_account_profiles (account_id,display_name,access_role,activated) VALUES (?,?,?,FALSE)',[id,name,body.role]);purpose='invite';
+   } else {
+    id=numericId(body.id);const [rows]=await c.execute(accountSelect+' WHERE a.id = ? FOR UPDATE',[id]);const a=rows[0];
+    if(!a)fail(404,'ACCOUNT_NOT_FOUND','Administrator not found.');
+    if(body.action==='deactivate') {
+     await lastOwner(c,a);await c.execute('UPDATE admin_accounts SET disabled = TRUE WHERE id = ?',[id]);await revoke(c,id);await audit(c,now,`account:${actor.id}`,'deactivated',`account:${id}`);return {ok:true};
+    }
+    if(body.action==='reactivate') {
+     if(!Number(a.disabled))fail(409,'ALREADY_ACTIVE','This account is already active.');
+     await c.execute('UPDATE admin_accounts SET disabled = FALSE WHERE id = ?',[id]);await clearFailedAttempts({pool:c,accountId:id});await revoke(c,id);await audit(c,now,`account:${actor.id}`,'reactivated',`account:${id}`);return {ok:true};
+    }
+    if(body.action==='role') {
+     if(!validRole(body.role))fail(400,'INVALID_ROLE','Choose Owner or Administrator.');
+     if(body.role!==a.access_role) {if(body.role==='admin')await lastOwner(c,a);await c.execute('UPDATE admin_account_profiles SET access_role = ? WHERE account_id = ?',[body.role,id]);await revoke(c,id);await audit(c,now,`account:${actor.id}`,'role changed to '+body.role,`account:${id}`);}return {ok:true};
+    }
+    if(body.action!=='reset')fail(400,'INVALID_ACTION','Select a supported account action.');
+    if(Number(a.disabled))fail(409,'ACCOUNT_DISABLED','Reactivate this account before issuing a link.');purpose=Number(a.activated)?'reset':'invite';
+   }
+   await c.execute('DELETE FROM admin_account_tokens WHERE account_id = ?',[id]);
+   const token=randomBytes(32).toString('base64url'),expiresAt=now+(purpose==='invite'?24:1)*3600000;
+   await c.execute('INSERT INTO admin_account_tokens (token_hash,account_id,purpose,expires_ms) VALUES (?,?,?,?)',[digest(token),id,purpose,expiresAt]);
+   await audit(c,now,`account:${actor.id}`,purpose==='invite'?'setup link issued':'reset link issued',`account:${id}`);
+   return {setupUrl:`${origin}/admin/account-setup#token=${token}`,expiresAt};
+  });},
+  async complete(token,password,now=Date.now()) {
+   if(typeof token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(token))fail(400,'INVALID_SETUP','Use a valid private setup link.');passwordCheck(password);
+   return tx(async c=>{
+    const [tokens]=await c.execute('SELECT * FROM admin_account_tokens WHERE token_hash = ? FOR UPDATE',[digest(token)]),t=tokens[0];
+    if(!t||now>=Number(t.expires_ms))fail(400,'SETUP_EXPIRED','This link is invalid, expired, or already used. Ask an Owner for a new one.');
+    const [rows]=await c.execute(accountSelect+' WHERE a.id = ? FOR UPDATE',[t.account_id]),a=rows[0];
+    if(!a||Number(a.disabled)||(t.purpose==='invite'&&Number(a.activated))||(t.purpose==='reset'&&!Number(a.activated)))fail(400,'SETUP_EXPIRED','This link is no longer valid.');
+    await c.execute('UPDATE admin_accounts SET password_hash = ? WHERE id = ?',[await hashPassword(password),a.id]);
+    await c.execute('UPDATE admin_account_profiles SET activated = TRUE WHERE account_id = ?',[a.id]);await clearFailedAttempts({pool:c,accountId:a.id});await revoke(c,a.id);
+    await audit(c,now,`account:${a.id}`,t.purpose==='invite'?'account setup completed':'password reset completed',`account:${a.id}`);return {ok:true};
+   });
+  },
+  async change(raw,body,now=Date.now()) {passwordCheck(body.password);return tx(async c=>{
+   const a=await authenticated(c,raw,now);if(!await reauth(c,a,body.currentPassword))return {reauthFailed:true};
+   await c.execute('UPDATE admin_accounts SET password_hash = ? WHERE id = ?',[await hashPassword(body.password),a.id]);await revoke(c,a.id);
+   await audit(c,now,`account:${a.id}`,'password changed',`account:${a.id}`);return {ok:true};
+  });},
+  async recover(email,password,now=Date.now()) {passwordCheck(password);return tx(async c=>{
+   const [rows]=await c.execute(accountSelect+' ORDER BY a.id FOR UPDATE');const a=rows.find(a=>sameEmail(a.email,email));
+   if(!a)fail(404,'ACCOUNT_NOT_FOUND','The named account was not found. Recovery never creates an account.');
+   await c.execute('UPDATE admin_accounts SET password_hash = ?, disabled = FALSE WHERE id = ?',[await hashPassword(password),a.id]);
+   await c.execute("UPDATE admin_account_profiles SET access_role = 'owner', activated = TRUE WHERE account_id = ?",[a.id]);
+   await clearFailedAttempts({pool:c,accountId:a.id});await revoke(c,a.id);await audit(c,now,'site-operator','owner recovery',`account:${a.id}`);return {ok:true};
+  });},
+ };
+}
+
+===== END FILE server/mysql/account-management.mjs =====
+
+===== FILE server/mysql/auth-repository.mjs =====
+/**
+ * Auth repository: admin_accounts table operations.
+ *
+ * Only createIfMissing is exposed. There is no update, reset, re-enable, or overwrite path.
+ * Requires the 002_auth.sql migration to have been applied.
+ *
+ * createIfMissing outcomes:
+ *   { created: true }                       — new row inserted
+ *   { created: false, reason: 'exists' }    — matching email already present (enabled or disabled)
+ *   throws Error('An administrator account already exists. Cannot create a second account.')
+ *                                           — a different email already occupies the singleton row
+ *
+ * The disabled column is intentionally not checked: a disabled account with a matching
+ * email is treated as existing and is not re-enabled or overwritten. Re-enabling is a
+ * separate administrative operation not implemented here.
+ *
+ * Error handling:
+ *   - Raw driver errors, SQL text, and connection details are never included in thrown
+ *     error messages. The caller receives only the safe strings listed above.
+ *   - Rollback is attempted on any error; rollback failures are silently swallowed.
+ */
+
+export async function createIfMissing({ pool, email, passwordHash }) {
+  if (typeof email !== 'string' || !email.length)
+    throw new Error('email is required.');
+  if (typeof passwordHash !== 'string' || !passwordHash.length)
+    throw new Error('passwordHash is required.');
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    // Migration 006 serializes bootstrap with account-management writes.
+    const [guard] = await connection.execute('SELECT id FROM admin_account_guard WHERE id = 1 FOR UPDATE');
+    if (guard.length !== 1) throw new Error('Administrator migration is incomplete.');
+
+    // Lock the singleton row (or the gap) for the duration of this transaction.
+    const [rows] = await connection.execute(
+      'SELECT id, email, disabled FROM admin_accounts WHERE singleton_guard = 0 FOR UPDATE',
+    );
+
+    let result;
+    if (rows.length === 0) {
+      const [existingAccounts] = await connection.execute('SELECT id FROM admin_accounts LIMIT 1');
+      if (existingAccounts.length) throw new Error('Existing accounts require operator recovery, not bootstrap.');
+      const [insert] = await connection.execute(
+        'INSERT INTO admin_accounts (singleton_guard, email, password_hash, disabled) VALUES (0, ?, ?, FALSE)',
+        [email, passwordHash],
+      );
+      await connection.execute("INSERT INTO admin_account_profiles (account_id,display_name,access_role,activated) VALUES (?,'Website owner','owner',TRUE)",[insert.insertId]);
+      result = { created: true };
+    } else {
+      const existing = rows[0];
+      if (existing.email === email) {
+        // Matching email — idempotent no-op regardless of disabled state.
+        result = { created: false, reason: 'exists' };
+      } else {
+        // Different account already exists. Throw a safe message; do not include
+        // the existing email, the new email, or any driver details.
+        throw new Error(
+          'An administrator account already exists. Cannot create a second account.',
+        );
+      }
+    }
+
+    await connection.commit();
+    return result;
+  } catch (err) {
+    await connection.rollback().catch(() => {});
+    // Re-throw the original error. The caller (startup.mjs) is responsible for
+    // replacing it with a fixed log message and a safe re-thrown error.
+    throw err;
+  } finally {
+    connection.release();
+  }
+}
+
+===== END FILE server/mysql/auth-repository.mjs =====
+
+===== FILE server/mysql/migrations/006_administrator_management.sql =====
+-- Replacement release for BlueOakAiro baseline 0d903676 ONLY.
+-- MySQL 8.0+: repeatable after partial failure; earlier migrations stay byte-identical.
+-- UNIQUE allows multiple NULLs; CHECK(singleton_guard=0) accepts NULL (UNKNOWN).
+-- Preserve the original singleton's guard=0, ID, credentials and session foreign keys.
+ALTER TABLE admin_accounts MODIFY singleton_guard TINYINT UNSIGNED NULL DEFAULT NULL;
+CREATE TABLE IF NOT EXISTS admin_account_profiles (
+  account_id INT UNSIGNED PRIMARY KEY,
+  display_name VARCHAR(160) NOT NULL,
+  access_role ENUM('owner','admin') NOT NULL,
+  activated BOOLEAN NOT NULL DEFAULT FALSE,
+  CONSTRAINT fk_profile_account FOREIGN KEY (account_id) REFERENCES admin_accounts(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS admin_account_guard (
+  id TINYINT UNSIGNED PRIMARY KEY
+) ENGINE=InnoDB;
+INSERT IGNORE INTO admin_account_guard (id) VALUES (1);
+INSERT IGNORE INTO admin_account_profiles (account_id,display_name,access_role,activated)
+  SELECT id,'Website owner','owner',TRUE FROM admin_accounts WHERE singleton_guard = 0;
+CREATE TABLE IF NOT EXISTS admin_account_tokens (
+  token_hash BINARY(32) PRIMARY KEY,
+  account_id INT UNSIGNED NOT NULL,
+  purpose ENUM('invite','reset') NOT NULL,
+  expires_ms BIGINT UNSIGNED NOT NULL,
+  CONSTRAINT fk_setup_account FOREIGN KEY (account_id) REFERENCES admin_accounts(id),
+  INDEX idx_setup_account (account_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS admin_account_audit (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  at_ms BIGINT UNSIGNED NOT NULL,
+  actor_id VARCHAR(160) NOT NULL,
+  action VARCHAR(64) NOT NULL,
+  target_id VARCHAR(160) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+===== END FILE server/mysql/migrations/006_administrator_management.sql =====
+
+===== FILE server/mysql/session-repository.mjs =====
+/**
+ * Session repository: admin_sessions and admin_login_attempts table operations.
+ *
+ * Requires 003_sessions.sql migration to have been applied.
+ *
+ * Design notes:
+ *   - token_hash is BINARY(32): the raw 32-byte SHA-256 digest of the random token.
+ *     The plaintext token is never stored; callers encode it as 64 hex chars for cookies.
+ *   - One active session per account is enforced at application level here (not a DB
+ *     unique constraint, because "active" is a compound condition). createSession
+ *     invalidates any existing active session for the account before inserting.
+ *   - last_seen_at is updated on every lookupSession call so idle-timeout can be checked.
+ *   - All driver errors are caught and replaced with fixed sanitized messages.
+ *     No SQL text, table names, column names, errno, sqlMessage, or ER_* codes
+ *     appear in thrown errors or logs.
+ *   - ON DELETE CASCADE in the schema removes sessions when the account row is deleted,
+ *     but does NOT fire when disabled is set to TRUE. The adapter checks disabled on
+ *     every request; orphaned rows for disabled accounts are cleaned by deleteExpiredSessions.
+ */
+
+import { randomBytes, createHash } from 'node:crypto';
+
+// ---------------------------------------------------------------------------
+// Internal helpers
+// ---------------------------------------------------------------------------
+
+/** SHA-256 of a Buffer → 32-byte Buffer. */
+function sha256(buf) {
+  return createHash('sha256').update(buf).digest();
+}
+
+/** Sanitize a driver error into a fixed safe message. */
+function sanitize(operation) {
+  return new Error(`Session storage is temporarily unavailable (${operation}). Try again.`);
+}
+
+// ---------------------------------------------------------------------------
+// Exports
+// ---------------------------------------------------------------------------
+
+/**
+ * createSession({ pool, accountId, expiresAt, now? })
+ *
+ * Invalidates any existing active session for the account, then inserts a new one.
+ * Returns the raw 32-byte token Buffer. The caller encodes it as 64 hex chars for
+ * the Set-Cookie header. The token is never stored in the database.
+ *
+ * @param {object} pool         - mysql2 pool
+ * @param {number} accountId    - admin_accounts.id
+ * @param {Date}   expiresAt    - absolute session expiry
+ * @param {Date}   [now]        - current time (injectable for tests; defaults to new Date())
+ * @returns {Promise<Buffer>}   - 32-byte random token
+ */
+export async function createSession({ pool, accountId, expiresAt, now = new Date(), expectedPasswordHash }) {
+  const token = randomBytes(32);
+  const hash = sha256(token);
+  const expiresStr = expiresAt.toISOString().replace('T', ' ').replace('Z', '');
+  const nowStr = now.toISOString().replace('T', ' ').replace('Z', '');
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    if (expectedPasswordHash !== undefined) {
+      const [guard] = await connection.execute('SELECT id FROM admin_account_guard WHERE id = 1 FOR UPDATE');
+      if (guard.length !== 1) throw new Error('Account update incomplete.');
+      const [rows] = await connection.execute('SELECT a.password_hash,a.disabled,p.activated,p.access_role FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE a.id = ? FOR UPDATE',[accountId]);
+      const a=rows[0];
+      if (!a || Number(a.disabled) || !Number(a.activated) || !['owner','admin'].includes(a.access_role) || a.password_hash !== expectedPasswordHash) throw new Error('Account changed during sign-in.');
+    }
+    // Invalidate any existing active session for this account (one-session-per-account).
+    await connection.execute(
+      'UPDATE admin_sessions SET invalidated = TRUE WHERE account_id = ? AND invalidated = FALSE',
+      [accountId],
+    );
+    await connection.execute(
+      'INSERT INTO admin_sessions (token_hash, account_id, expires_at, last_seen_at) VALUES (?, ?, ?, ?)',
+      [hash, accountId, expiresStr, nowStr],
+    );
+    await connection.commit();
+    return token;
+  } catch {
+    try { await connection.rollback(); } catch { /* swallow */ }
+    throw sanitize('create');
+  } finally {
+    connection.release();
+  }
+}
+
+/**
+ * lookupSession({ pool, tokenBuffer, idleTimeoutMs, now? })
+ *
+ * Looks up a session by token hash. Returns null if not found, invalidated, expired,
+ * or idle-timed-out. On success, updates last_seen_at and returns { accountId, sessionId }.
+ *
+ * The idle-timeout check is performed here against last_seen_at. The caller supplies
+ * idleTimeoutMs so the repository has no knowledge of configuration.
+ *
+ * Status polling (GET /api/auth/me) must NOT update last_seen_at; callers pass
+ * updateLastSeen=false for polling requests.
+ *
+ * @param {object}  pool
+ * @param {Buffer}  tokenBuffer      - 32-byte raw token
+ * @param {number}  idleTimeoutMs    - milliseconds of inactivity before session expires
+ * @param {boolean} [updateLastSeen] - default true; pass false for status-only polls
+ * @param {Date}    [now]
+ * @returns {Promise<{accountId:number, sessionId:bigint}|null>}
+ */
+export async function lookupSession({ pool, tokenBuffer, idleTimeoutMs, updateLastSeen = true, now = new Date() }) {
+  const hash = sha256(tokenBuffer);
+  const nowStr = now.toISOString().replace('T', ' ').replace('Z', '');
+  try {
+    const [rows] = await pool.execute(
+      'SELECT id, account_id, expires_at, last_seen_at, invalidated FROM admin_sessions WHERE token_hash = ?',
+      [hash],
+    );
+    if (!rows.length) return null;
+    const row = rows[0];
+    if (row.invalidated) return null;
+    const expiresAt = new Date(row.expires_at);
+    if (expiresAt <= now) return null;
+    // Idle-timeout check: last_seen_at is a TIMESTAMP(3) string from MySQL.
+    const lastSeen = new Date(row.last_seen_at);
+    if (now - lastSeen > idleTimeoutMs) return null;
+    // Update last_seen_at only for real authenticated requests, not status polls.
+    if (updateLastSeen) {
+      await pool.execute(
+        'UPDATE admin_sessions SET last_seen_at = ? WHERE id = ?',
+        [nowStr, row.id],
+      );
+    }
+    return { accountId: Number(row.account_id), sessionId: row.id };
+  } catch {
+    throw sanitize('lookup');
+  }
+}
+
+/**
+ * invalidateSession({ pool, tokenBuffer })
+ *
+ * Sets invalidated=TRUE for the session matching the token hash. Idempotent.
+ */
+export async function invalidateSession({ pool, tokenBuffer }) {
+  const hash = sha256(tokenBuffer);
+  try {
+    await pool.execute(
+      'UPDATE admin_sessions SET invalidated = TRUE WHERE token_hash = ?',
+      [hash],
+    );
+  } catch {
+    throw sanitize('invalidate');
+  }
+}
+
+/**
+ * deleteExpiredSessions({ pool })
+ *
+ * Removes sessions that are expired or invalidated. Called opportunistically on login.
+ * Errors are swallowed by the caller (fire-and-forget).
+ */
+export async function deleteExpiredSessions({ pool }) {
+  try {
+    await pool.execute(
+      'DELETE FROM admin_sessions WHERE expires_at < NOW() OR invalidated = TRUE',
+    );
+  } catch {
+    throw sanitize('delete-expired');
+  }
+}
+
+/**
+ * recordFailedAttempt({ pool, accountId, maxFailures, cooldownMs, now? })
+ *
+ * Increments the failure counter for the account. If failed_count reaches maxFailures,
+ * sets locked_until = now + cooldownMs.
+ *
+ * Uses INSERT ... ON DUPLICATE KEY UPDATE for atomicity.
+ */
+export async function recordFailedAttempt({ pool, accountId, maxFailures, cooldownMs, now = new Date() }) {
+  const nowStr = now.toISOString().replace('T', ' ').replace('Z', '');
+  const lockUntil = new Date(now.getTime() + cooldownMs);
+  const lockStr = lockUntil.toISOString().replace('T', ' ').replace('Z', '');
+  try {
+    // Insert or increment. If count reaches maxFailures, set locked_until.
+    await pool.execute(
+      `INSERT INTO admin_login_attempts (account_id, failed_count, locked_until, last_attempt)
+       VALUES (?, 1, NULL, ?)
+       ON DUPLICATE KEY UPDATE
+         failed_count = failed_count + 1,
+         last_attempt = VALUES(last_attempt),
+         locked_until = IF(failed_count + 1 >= ?, ?, locked_until)`,
+      [accountId, nowStr, maxFailures, lockStr],
+    );
+  } catch {
+    throw sanitize('record-attempt');
+  }
+}
+
+/**
+ * checkAccountCooldown({ pool, accountId, now? })
+ *
+ * Returns { locked: true, until: Date } if the account is in cooldown,
+ * or { locked: false } if not.
+ */
+export async function checkAccountCooldown({ pool, accountId, now = new Date() }) {
+  try {
+    const [rows] = await pool.execute(
+      'SELECT locked_until FROM admin_login_attempts WHERE account_id = ?',
+      [accountId],
+    );
+    if (!rows.length || rows[0].locked_until === null) return { locked: false };
+    const until = new Date(rows[0].locked_until);
+    if (until <= now) return { locked: false };
+    return { locked: true, until };
+  } catch {
+    throw sanitize('check-cooldown');
+  }
+}
+
+/**
+ * clearFailedAttempts({ pool, accountId })
+ *
+ * Resets the failure counter and cooldown after a successful login.
+ */
+export async function clearFailedAttempts({ pool, accountId }) {
+  try {
+    await pool.execute(
+      'UPDATE admin_login_attempts SET failed_count = 0, locked_until = NULL WHERE account_id = ?',
+      [accountId],
+    );
+  } catch {
+    throw sanitize('clear-attempts');
+  }
+}
+
+===== END FILE server/mysql/session-repository.mjs =====
+
+END REVIEW MESSAGE 1/3. Wait for remaining messages; do not apply changes.
