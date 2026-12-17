@@ -1,0 +1,45 @@
+BlueOak Public Councils — ONE read-only precheck
+
+Run from the existing repository root. Execute the two commands below in order; STOP on any failure and report it without repairs. Each command is under 4,000 bytes. Do not create scripts, copy source, install, commit, pull/sync, restart, query the database, change flags, upload or publish. Existing council/photo settings stay unchanged; CONTENT_SOURCE stays bundled. This checks only the source needed for the next update, not completed Batch 3 acceptance.
+
+Delivery-safe revision 2: accept only untracked/newly added PUBLIC_COUNCILS_AIRO_PRECHECK.txt or PUBLIC_COUNCILS_AIRO_VALIDATE.txt under docs, and docs/pasted-content-*.txt retry notes, carrying this update's PREFLIGHT_V1 or POSTCHECK_V1 marker. These are instruction artifacts, not application edits. Do not stage/delete them. Unrelated pending files and modified tracked files still STOP. Committed instruction-delivery documents are accepted.
+
+COMMAND 1 — selected baseline and actual BASE_SHA:
+node --input-type=module <<'NODE'
+// BLUEOAK_PUBLIC_COUNCILS_PREFLIGHT_V1
+import {readFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim();
+assert.equal(git('rev-parse','--show-toplevel'),process.cwd(),'Run from repository root');
+assert.notEqual(process.env.PUBLIC_COUNCILS_ENABLED,'true','STOP: public council gate must remain off');
+const pending=git('status','--porcelain=v1','--untracked-files=all').split('\n').filter(Boolean);
+const instruction=p=>/^docs[/](?:pasted-content-[A-Za-z0-9T._-]+|PUBLIC_COUNCILS_AIRO_(?:PRECHECK|VALIDATE))[.]txt$/.test(p);
+const deliveries=pending.filter(s=>/^(?:[?][?]|A ) /.test(s)&&instruction(s.slice(3))&&/BLUEOAK_PUBLIC_COUNCILS_(?:PREFLIGHT|POSTCHECK)_V1/.test(readFileSync(s.slice(3),'utf8')));
+assert.ok(pending.every(s=>deliveries.includes(s)),'STOP: pending work; report paths without repairing');
+const expected=[["server/content-api.mjs","5f2efc8275fb9a2718ebf5d6010d4c9e0ab7041d3e9abb3a296ea6d44ce31e9b"],["server/mysql/governance-repository.mjs","9d78bd650a84817043c163f0fd9040b0ee78ba0db5f6d7f2446894be9fea8ae3"],["src/components/shared/CouncilRoster.tsx",null],["src/lib/PublicContentProvider.tsx","f5643314f729e9bd2b58d2e1a95bd52f0b5fee6e9fac2958e0e0b6a21d089364"],["src/lib/PublicCouncilProvider.tsx",null],["src/lib/council-public.ts",null],["src/pages/CharterCouncilPage.tsx","c65a061643874e5ddb58efaa4ec1b735f15f2266b52d716168820ea829e84e71"],["src/pages/CouncilsCommitteesPage.tsx","c7835bc539c1c0b36de7f7f75bbf058a2587626c2eec6b569c7d8e295cbac26c"],["src/pages/FinanceCommitteePage.tsx","aa6b7dcd606f35ca87eb66caeffc130b72524c9f4a23b009b19bb15d15dd3bdf"],["src/pages/ParentCouncilPage.tsx","1cfe37f33d90509c4e5d7ed06d6439de6a7318eedc33c6e7951cc4332e41852c"],["tests/helpers/run-public-councils.mjs",null],["tests/public-councils.test.mjs",null]];
+for(const[p,h]of expected){if(h)assert.equal(hash(p),h,'STOP: baseline mismatch '+p);else assert.ok(!existsSync(p),'STOP: addition already exists '+p);}
+console.log('BASE_SHA='+git('rev-parse','HEAD'));
+console.log('PASS: seven baseline files; five additions absent.');
+NODE
+
+COMMAND 2 — protected source/config fingerprint:
+node --input-type=module <<'NODE'
+import {readFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim();
+assert.equal(git('rev-parse','--show-toplevel'),process.cwd(),'Run from repository root');
+assert.notEqual(process.env.PUBLIC_COUNCILS_ENABLED,'true','STOP: public council gate must remain off');
+import {inflateSync} from 'node:zlib';
+const names=inflateSync(Buffer.from('eJyFWN122ygQvu+7yG6bJ0icZNOzzdYnzqaXORjGEg0CFpBjv/0OQrLBAvnGx57vA+aPGcYLkPsFHEirBXzhksFh0bhWfNGEfpAaKqHox+KPVXKUhB+WGq6dXRLWclkZIIxLsHbhwLqFsyccDloZV1ElHUi3aP+coUZZx2UdlsRAe7T/iUQyKsNAC3VMIdw+ERjcThmoiLXgbAJZ7uCsa0U6xtO1XpWqNymIwezBRF8Hc7USnB4TeecaXEi0u+B7uVEdbjwR+++cQiwf3FS1ioGIgVrhpySSwhTr3TWcBFqhkcocp4RtJ5kAhscCG2IYw3i0BOq4ktOlLa8NcVACcI1dfv367X2MMkIzvO/vXtcrpJt3iyHyP6bEOSuHVQVPaEyKT2VYImuUU0l0tIGd4HXjYqEBtI5yARVvzzkXMOuIcZ0OIkOXt1rjHTj03/uMWd76z5/kiJlwgYRso9ZGMqrwCImetGHhLfrrr46g3unaS94Tpjbm3zxp04AQZc5KyR037T0nQtVztM5744F5H1+lvSgBj8q0ZeI9sc1WoYm/9v5awOcc1ZEtsbAmEmYMCar9+2OG0demu845TPoi6xnAl6lrlv4Dn/YaZ+1T7ZGDmAnkxpHdLrsRQ7tHh66N2vNprHvK2oB34BzFX1RDKJZHZ6dYf0JFMRhYcB3hYo5mMLQVjPrOsnbe8rm98Gp+WKz1kOEIqAk9VvgdclvoYPSpqE4ZeyI46+tLCmpsLHg1pPRKQOuD8EwkCs3ad7vUe4E8BOEa7ZTTRcZPVXNZRIfMu6rOBrD4lFGfULktoqRrVAupC4qs1evtHcFWYYqMB4nRFn6XjQNd3ukJjCqCz7yv43ekfE5/m56VJZwWORvaKCV+g0CgbPkrtn3eKok1r6zuGxEdrLkQxGRJoq/ukfVlNw3UR6XcLOGink8JFx0lItiGGGDLW0qx3fGovk05q9C1N0P3LxN99pRVGkls94YXcZYTovIGxmZjMrJ84mKQJTwcUEFbUK7j+LRJSngKsrSTpSCXOu8/xATZRv0lxSQWkj1gtRHotQLHwQHfBUBOcF+GCMNaiaYQEbywDs+PoSQFysVFjBBDGzyXVe1QGvKo9Z5LoJoIAeaYOSx+WUK7xZg0XBcYiXhQoWKKdlNNJdnzOqm2oUyDZH5Rr2E/FcRdqKf4l5u5kE0NcumV7YEwvYxPKcG3p/c00XwkeTFTn1IowmKZTlzTS7otPvPH0aXy7SXBIxWwv7nEWI93LuqcLeHnBB1azg5v/5AEcV0e0BpdRewzl354yBGGaI9dIkdxzm+CkcuAKyI8aHJQiEsW6SQmPZ63Mtzy3KH3mNsud+C5MmbAR0I74Y7hzk/hJ6zAGfHfPuSmxtc3yAz8qyv7d41XU7oXsKozNOvgtcCXSKMEg5yPXkKarv0oyLPrw9GvuH8WdR27osBvIpgy+BjsaJ9cOUpzXOEpNuccxIr+2ftJ2E/+/R3wmTyO8lviaPP9PJRPsJsChpmB2XTMo8PEfInFY/AFhlOKxmK03JEPrEx+tgvHf5vllMBxLGTbDMOXgjD1V+6oIfwZkOGZTlaJk65SbgqULaEfePmmFgVD+3KVuiP2QFWHR/AcI6rZM7Sx6OUoO9MXPpZHz8N6Htf+gAKUras5ZjTEZ/HQRYyy/TMqZWT+CLhkDFP7hTjtLCfMUj8Y1+GfE399FoPA2f8BIBlI+w==','base64')).toString().split('\n');
+const fingerprint=createHash('sha256').update(names.map(n=>n+'\t'+hash(n)+'\n').join('')).digest('hex');
+assert.equal(fingerprint,'6a3d5bbb08c3519e0565aec1790843c489ebf4358abe184835b9f3eeca1c0839','STOP: protected baseline mismatch');
+console.log('PASS: 163 protected baseline files unchanged.');
+NODE
+
+Return only BASE_SHA, selected baseline PASS/failure, protected baseline PASS/failure. Stop. Do not begin the transfer.
