@@ -11,9 +11,12 @@ import {
   Sun,
 } from "lucide-react";
 import PageHeader from "../components/shared/PageHeader";
+import { usePublicCouncils } from "../lib/PublicCouncilProvider";
+import { CouncilRosterSection } from "../components/shared/CouncilRoster";
 import { parentCouncil } from "../data/governance";
 
 export default function ParentCouncilPage() {
+  const content = usePublicCouncils();
   return (
     <>
       <PageHeader
@@ -131,6 +134,8 @@ export default function ParentCouncilPage() {
         </div>
       </section>
 
+      {/* Managed delivery is independently gated; preserve the complete bundled roster while off. */}
+      {content.state === "ready" && content.source === "bundled" ? <>
       {/* Officers & Liaisons */}
       <section className="py-6 lg:py-8 bg-oak-cream">
         <div className="max-w-7xl mx-auto px-6">
@@ -282,6 +287,8 @@ export default function ParentCouncilPage() {
           </div>
         </div>
       </section>
+
+      </> : <CouncilRosterSection council="bopc" />}
 
       {/* Events & Fundraising */}
       <section className="py-6 lg:py-8 bg-oak-cream">

@@ -49,5 +49,19 @@ export function createGovernanceRepository(getPool){
       await c.commit();return payload;
     }catch(e){await c.rollback().catch(()=>{});throw e;}finally{c.release();}
   }
-  return {readCouncilDraft:()=>read(false),readCouncilPublic:()=>read(true),saveCouncilDraft:(raw,opts)=>write(raw,opts),publishCouncil:opts=>write(null,opts,true),reconcileCouncilDraft:(raw,opts)=>write(raw,opts,false,true)};
+  // Public delivery reads only the publication pointer, never private draft payloads.
+  async function readCouncilPublication(){
+    const c=await getPool().getConnection();
+    try{
+      await c.beginTransaction();
+      const [rows]=await c.execute('SELECT revision,draft_revision_id,published_revision_id,import_sha256 FROM governance_state WHERE id=1');
+      if(!rows.length)throw new ContentError(503,'COUNCIL_SCHEMA_REQUIRED','Council membership is unavailable.');
+      if(!rows[0].published_revision_id)throw new ContentError(503,'COUNCIL_NOT_PUBLISHED','Council membership has not been published yet.');
+      const [published]=await c.execute('SELECT snapshot_json FROM governance_revisions WHERE id=?',[rows[0].published_revision_id]);
+      if(!published.length)throw new ContentError(503,'COUNCIL_REVISION_MISSING','Published council membership is unavailable.');
+      const result=publicGovernance(decode(published[0].snapshot_json));
+      await c.commit();return result;
+    }catch(error){await c.rollback().catch(()=>{});throw error;}finally{c.release();}
+  }
+  return {readCouncilPublication,readCouncilDraft:()=>read(false),readCouncilPublic:()=>read(true),saveCouncilDraft:(raw,opts)=>write(raw,opts),publishCouncil:opts=>write(null,opts,true),reconcileCouncilDraft:(raw,opts)=>write(raw,opts,false,true)};
 }

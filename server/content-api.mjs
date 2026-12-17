@@ -41,6 +41,8 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
   if(!['bundled','mysql'].includes(source))throw new Error('CONTENT_SOURCE must be bundled or mysql.');
   const councilsEnabled=env.COUNCIL_MEMBERSHIP_ENABLED==='true';
   const photosEnabled=env.PHOTO_UPLOADS_ENABLED==='true';
+  // Independent public council gate; private enablement alone never exposes a roster.
+  const publicCouncilsEnabled=councilsEnabled&&env.PUBLIC_COUNCILS_ENABLED==='true';
   let repo=repository;
   const getRepo=()=>repo ||= createMysqlRepository(env);
   const requests=new Map();
@@ -57,17 +59,32 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
       rateLimit(req,writeMethods.has(req.method));
       if(pathname==='/api/content-status'){
         if(req.method!=='GET')return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET.'}},{Allow:'GET'}),true;
-        const e=env;const database_configured=!!(e.DB_HOST&&e.DB_PORT&&e.DB_NAME&&e.DB_USER&&e.DB_PASSWORD);send(res,200,{source,authentication_configured:typeof authorize==='function',uploads_enabled:false,database_configured,photo_uploads_enabled:typeof authorize==='function'&&photosEnabled,council_membership_enabled:typeof authorize==='function'&&councilsEnabled});return true;
+        const e=env;const database_configured=!!(e.DB_HOST&&e.DB_PORT&&e.DB_NAME&&e.DB_USER&&e.DB_PASSWORD);send(res,200,{source,authentication_configured:typeof authorize==='function',uploads_enabled:false,database_configured,photo_uploads_enabled:typeof authorize==='function'&&photosEnabled,council_membership_enabled:typeof authorize==='function'&&councilsEnabled,public_councils_enabled:publicCouncilsEnabled});return true;
       }
       const publicPhoto = new RegExp(`^/api/public/photos/(${PHOTO_ID_PATTERN})$`).exec(pathname);
       if(publicPhoto){
         if(!['GET','HEAD'].includes(req.method)) return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET or HEAD.'}},{Allow:'GET, HEAD'}),true;
-        if(!photosEnabled || source!=='mysql') throw new ContentError(404,'PHOTO_NOT_FOUND','Photo not found.');
-        const published = publicSnapshot(await getRepo().readPublic());
-        const staffUse=published.staff.some(r=>r.image===photoUrl(publicPhoto[1]));
-        const councils=!staffUse && councilsEnabled ? await getRepo().readCouncilPublic() : {people:[]};
-        if(!staffUse && !councils.people.some(r=>r.image===photoUrl(publicPhoto[1]))) throw new ContentError(404,'PHOTO_NOT_FOUND','Photo not found.');
+        if(!photosEnabled) throw new ContentError(404,'PHOTO_NOT_FOUND','Photo not found.');
+        let councilUse=false,staffUse=false;
+        if(publicCouncilsEnabled){
+          try{
+            const council=await getRepo().readCouncilPublication();
+            councilUse=council.appointments.some(a=>a.show_photo&&council.people.some(p=>p.id===a.person_id&&p.image===photoUrl(publicPhoto[1])));
+          }catch(error){if(!(error instanceof ContentError&&error.code==='COUNCIL_NOT_PUBLISHED'))throw error;}
+        }
+        if(!councilUse&&source==='mysql'){
+          const published=publicSnapshot(await getRepo().readPublic());
+          staffUse=published.staff.some(r=>r.image===photoUrl(publicPhoto[1]));
+          // Preserve the previously supported full-MySQL path; bundled school content never uses it.
+          if(!staffUse&&councilsEnabled&&!publicCouncilsEnabled){const council=await getRepo().readCouncilPublic();councilUse=council.appointments.some(a=>a.show_photo&&council.people.some(p=>p.id===a.person_id&&p.image===photoUrl(publicPhoto[1])));}
+        }
+        if(!staffUse&&!councilUse) throw new ContentError(404,'PHOTO_NOT_FOUND','Photo not found.');
         sendPhoto(res,await getRepo().getPhoto(publicPhoto[1]),req.method);return true;
+      }
+      if(pathname==='/api/public/governance'){
+        if(req.method!=='GET')return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET.'}},{Allow:'GET'}),true;
+        if(!publicCouncilsEnabled)throw new ContentError(503,'PUBLIC_COUNCILS_DISABLED','Public council delivery is not enabled.');
+        send(res,200,{data:await getRepo().readCouncilPublication()});return true;
       }
       if(pathname==='/api/public/snapshot'){
         if(req.method!=='GET')return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET.'}},{Allow:'GET'}),true;
