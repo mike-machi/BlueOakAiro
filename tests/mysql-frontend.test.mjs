@@ -42,7 +42,7 @@ test('prepared import retains source coverage and requires acknowledgement, with
 });
 test('public readers use the provider and do not read admin draft state',async()=>{
   for(const name of ['src/pages/FacultyStaffPage.tsx','src/pages/AgendasMinutesPage.tsx','src/pages/ArchivedMeetingsPage.tsx','src/components/home/Announcements.tsx']){
-    const source=await readFile(name,'utf8');assert.match(source,/usePublicContent/);assert.match(source,/PublicContentNotice/);assert.doesNotMatch(source,/usePreview|PreviewProvider/);
+    const source=await readFile(name,'utf8');assert.match(source,/usePublicContent|useSectionPublicContent/);assert.match(source,/PublicContentNotice/);assert.doesNotMatch(source,/usePreview|PreviewProvider/);
   }
   const browser=await readFile('src/lib/content-api.ts','utf8');assert.doesNotMatch(browser,/DB_PASSWORD|process\.env|mysql2|supabase/);
 });

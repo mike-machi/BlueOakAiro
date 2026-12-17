@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createSectionRoutes, sectionFlags } from './section-api.mjs';
 import { ContentError, collections, emptySnapshot, publicSnapshot, object, identifier } from './content-model.mjs';
 import { createMysqlRepository } from './mysql/repository.mjs';
 import { normalizePhoto, sendPhoto, photoUrl, PHOTO_JSON_BYTES, PHOTO_ID_PATTERN } from './photos.mjs';
@@ -45,6 +46,7 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
   const publicCouncilsEnabled=councilsEnabled&&env.PUBLIC_COUNCILS_ENABLED==='true';
   let repo=repository;
   const getRepo=()=>repo ||= createMysqlRepository(env);
+  const sections=createSectionRoutes({env,getRepo,send,readJson,expected});
   const requests=new Map();
   function rateLimit(req,privateWrite) {
     const now=Date.now(),key=`${req.socket?.remoteAddress || 'unknown'}:${privateWrite?'write':'read'}`;
@@ -59,8 +61,9 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
       rateLimit(req,writeMethods.has(req.method));
       if(pathname==='/api/content-status'){
         if(req.method!=='GET')return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET.'}},{Allow:'GET'}),true;
-        const e=env;const database_configured=!!(e.DB_HOST&&e.DB_PORT&&e.DB_NAME&&e.DB_USER&&e.DB_PASSWORD);send(res,200,{source,authentication_configured:typeof authorize==='function',uploads_enabled:false,database_configured,photo_uploads_enabled:typeof authorize==='function'&&photosEnabled,council_membership_enabled:typeof authorize==='function'&&councilsEnabled,public_councils_enabled:publicCouncilsEnabled});return true;
+        const e=env;const database_configured=!!(e.DB_HOST&&e.DB_PORT&&e.DB_NAME&&e.DB_USER&&e.DB_PASSWORD);send(res,200,{source,authentication_configured:typeof authorize==='function',uploads_enabled:false,...sectionFlags(env,authorize),database_configured,photo_uploads_enabled:typeof authorize==='function'&&photosEnabled,council_membership_enabled:typeof authorize==='function'&&councilsEnabled,public_councils_enabled:publicCouncilsEnabled});return true;
       }
+      if(await sections.publicRoute(req,res,pathname))return true;
       const publicPhoto = new RegExp(`^/api/public/photos/(${PHOTO_ID_PATTERN})$`).exec(pathname);
       if(publicPhoto){
         if(!['GET','HEAD'].includes(req.method)) return send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use GET or HEAD.'}},{Allow:'GET, HEAD'}),true;
@@ -72,9 +75,10 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
             councilUse=council.appointments.some(a=>a.show_photo&&council.people.some(p=>p.id===a.person_id&&p.image===photoUrl(publicPhoto[1])));
           }catch(error){if(!(error instanceof ContentError&&error.code==='COUNCIL_NOT_PUBLISHED'))throw error;}
         }
-        if(!councilUse&&source==='mysql'){
+        if(!councilUse)staffUse=await sections.staffPhotoUsed(publicPhoto[1]);
+        if(!councilUse&&!staffUse&&source==='mysql'){
           const published=publicSnapshot(await getRepo().readPublic());
-          staffUse=published.staff.some(r=>r.image===photoUrl(publicPhoto[1]));
+          staffUse=!sectionFlags(env,authorize).public_staff_enabled&&published.staff.some(r=>r.image===photoUrl(publicPhoto[1]));
           // Preserve the previously supported full-MySQL path; bundled school content never uses it.
           if(!staffUse&&councilsEnabled&&!publicCouncilsEnabled){const council=await getRepo().readCouncilPublic();councilUse=council.appointments.some(a=>a.show_photo&&council.people.some(p=>p.id===a.person_id&&p.image===photoUrl(publicPhoto[1])));}
         }
@@ -104,6 +108,7 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
         const permission=['GET','HEAD'].includes(req.method)?'content:read':pathname.endsWith('/publish')?'content:publish':'content:write';
         if(!actor.permissions.includes(permission))throw new ContentError(403,'FORBIDDEN','You do not have permission for this operation.');
         if(writeMethods.has(req.method))checkOrigin(req,env);
+        if(await sections.privateRoute(req,res,pathname,actor))return true;
         if((pathname==='/api/admin/photos'||pathname.startsWith('/api/admin/photos/'))&&!photosEnabled)
           throw new ContentError(503,'PHOTO_UPLOADS_DISABLED','Photo storage remains disabled until migrations, capacity and backup checks are approved.');
         const privatePhoto = new RegExp(`^/api/admin/photos/(${PHOTO_ID_PATTERN})$`).exec(pathname);

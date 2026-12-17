@@ -4,7 +4,7 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { NativeSelect } from "../../components/ui/native-select";
-import { usePreview } from "../data/PreviewProvider";
+import { useSectionEditor as usePreview } from "../data/SectionEditorProvider";
 import type { NewsRecord } from "../data/contracts";
 import {
   newId,
@@ -27,7 +27,9 @@ const newsCategories = [
   "achievement",
 ] as const;
 export default function NewsEditor() {
-  const { announcements, update } = usePreview();
+  const editor = usePreview();
+  const { announcements, update, databaseBusy } = editor;
+  const databaseMode = 'sectionMode' in editor && editor.sectionMode;
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("active");
   const [category, setCategory] = useState("all");
@@ -242,7 +244,7 @@ export default function NewsEditor() {
             </p>
           )}
           <div className="admin-inline-actions">
-            <Button type="submit">Save preview draft</Button>
+            <Button type="submit" disabled={databaseBusy}>{databaseMode?'Add changes to workspace':'Save preview draft'}</Button>
             <Button variant="outline" onClick={() => setPreview(draft)}>
               Preview posting
             </Button>
@@ -370,7 +372,7 @@ export default function NewsEditor() {
           ))}
         </div>
       )}
-      <PublishControl />
+      <PublishControl section="announcements" editing={draft!==null} />
       <PreviewDialog
         open={!!preview}
         onOpenChange={(open) => !open && setPreview(null)}

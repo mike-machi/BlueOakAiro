@@ -30,7 +30,7 @@ async function initialized(env={}){
 
 test('status retains GoDaddy database_configured and adds only explicit false feature flags',async()=>{
  const guard=forbidden(),api=makeApi({repository:guard.repository});const r=await call(api,'/api/content-status');
- assert.deepEqual(r.body,{source:'mysql',authentication_configured:true,uploads_enabled:false,database_configured:false,photo_uploads_enabled:false,council_membership_enabled:false,public_councils_enabled:false});assert.equal(guard.count(),0);
+ assert.deepEqual(r.body,{source:'mysql',authentication_configured:true,uploads_enabled:false,database_configured:false,photo_uploads_enabled:false,council_membership_enabled:false,public_councils_enabled:false,staff_content_enabled:false,announcements_content_enabled:false,public_staff_enabled:false,public_announcements_enabled:false});assert.equal(guard.count(),0);
 });
 test('status uses the injected configuration, requires all DB fields, and never exposes values',async()=>{
  const env={DB_HOST:'synthetic.invalid',DB_PORT:'3306',DB_NAME:'synthetic',DB_USER:'synthetic',DB_PASSWORD:'synthetic-test-only'};

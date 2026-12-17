@@ -34,8 +34,9 @@ export function PublicContentProvider({children}:{children:ReactNode}) {
   return <Context.Provider value={{...views,source,state,error,retry:()=>setAttempt(n=>n+1)}}><PublicCouncilProvider>{children}</PublicCouncilProvider></Context.Provider>;
 }
 export function usePublicContent() {const value=useContext(Context);if(!value)throw new Error("Public content provider is missing.");return value;}
-export function PublicContentNotice({label}:{label:string}) {
-  const content=usePublicContent();
+export function PublicContentNotice({label,content:override}:{label:string;content?:Pick<ContextValue,'state'|'error'|'retry'>}) {
+  const base=usePublicContent();
+  const content=override||base;
   return <section className="max-w-7xl mx-auto px-6 py-12" aria-label={label} aria-live="polite">
     <h2 className="text-2xl font-heading text-oak-blue mb-4">{label}</h2>
     {content.state === "loading" ? <div role="status"><span className="sr-only">Loading {label}</span><div className="grid gap-4 md:grid-cols-3">{[0,1,2].map(i=><div key={i} className="h-32 rounded-xl bg-oak-sand/40 motion-safe:animate-pulse" />)}</div></div> : <div role="alert" className="space-y-4"><p>{content.error || "Published content is temporarily unavailable."}</p><div className="flex gap-3"><Button variant="outline" onClick={content.retry}>Try again</Button><Button asChild variant="ghost"><Link to="/contact">Contact the school</Link></Button></div></div>}
