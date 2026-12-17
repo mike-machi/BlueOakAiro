@@ -1,0 +1,21 @@
+I have synced the updated/added files to the existing GitHub repository and pulled those changes into GoDaddy. Validate the source now present in this existing app. This is a follow-up to the Staff/Announcements functionality already installed, not a new app or initial database setup.
+
+1. Report the current branch and commit if that information is available. Confirm the already-pulled source contains the intended admin workflow changes:
+   - Staff and Announcements use Save & Update: one completed form action saves the selected changes and updates the public website atomically, matching Council's one-action workflow. There is no routine separate Publish or workspace-save step, and no keystroke autosave.
+   - Archive/restore, pin/unpin, display order and category actions also update the selected records publicly immediately. Unrelated private edits, other sections, Council and meetings remain untouched. Pin/order actions must reject pending private edits on affected records rather than publishing unreviewed text; those records must be reviewed with Save & Update first. Review all bundled starting content before the first revision-zero Save & Update; populated sections must not be reimported.
+   - POST /api/admin/sections/staff/snapshot/update-live and the equivalent announcements route require write AND publish permissions, the trusted origin, the current revision, and already-enabled editing/public-delivery flags. The existing schema stores distinct immutable draft/public revisions; both pointers and the audit entry commit together. Failures must not leave a private-only partial save. The old private save/publish APIs remain for compatibility but are not the routine editor workflow.
+   - Overview reads Council, Staff and Announcements independently, excludes archived records, and handles loading, empty and error states. Council counts active roles, not unique people. Counts describe private saved drafts; public-delivery indicators are separate.
+   - Setup & Backups retains section draft downloads, legacy recovery and future Agendas & Minutes preparation. Whole-workspace save/publication stays locked when isolated sections are enabled or status is unknown. Meetings are not migrated.
+   - The existing authentication/session wiring and unfinished-form navigation guards remain intact. Only scripts.build in package.json is intended to change; dependencies, lockfile and other scripts stay unchanged.
+
+2. Run these checks against the already-pulled source, if command execution is available:
+   node --test tests/admin-overview-data.test.mjs tests/mysql-photo-ui.test.mjs tests/mysql-sections.test.mjs tests/mysql-section-live.test.mjs tests/mysql-section-live-ui.test.mjs
+   npm test
+   npm run build
+   Keep the existing host authentication and startup tests. Report command results and build warnings accurately. If a command cannot be run, say it was not run; do not replace missing evidence with an assumed pass.
+
+3. Check the available admin screens and signed-out public pages without changing content. Review Overview counts against the corresponding section editors; check navigation, loading/error states, existing photos and representative meeting/PDF links. Distinguish what you actually observed in GoDaddy from what source review or automated tests establish. If browser access is unavailable, report that limitation.
+
+Preserve credentials, environment settings, database/photo settings, public assets, .npmrc, deploy-assets.json, startup switches, migration history and all existing draft/published data. Do not run migrations, initial setup, seed imports, database resets, flag changes, content edits or publication. Do not replace the project, change dependencies, create commits, push to GitHub or initiate another sync or pull. Do not initiate a separate deployment or restart outside the established owner-controlled GoDaddy workflow.
+
+If expected changes are missing or checks fail, stop and report the specific findings to me. Do not repair unrelated code or attempt to install the update yourself. Summarize confirmed changes, tests/build results, observed browser behavior and remaining acceptance checks. Live save/reopen and section-publication checks require my separate intentional acceptance actions; do not create test records in the live database.
