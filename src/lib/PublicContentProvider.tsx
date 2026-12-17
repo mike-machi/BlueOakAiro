@@ -7,6 +7,7 @@ import { committees as bundledCommittees, currentFiscalYear as bundledYear } fro
 import { archivedYears as bundledArchives } from "../data/archived-meetings";
 import { contentRequest, readContentStatus, assertContentData, type PublicContentData } from "./content-api";
 import { databasePublicViews } from "./public-content-views";
+import { PublicCouncilProvider } from './PublicCouncilProvider';
 const bundled = {staffData:bundledStaff,announcements:bundledNews,committees:bundledCommittees,archivedYears:bundledArchives,currentFiscalYear:bundledYear};
 type ContextValue = typeof bundled & { source: "bundled" | "mysql" | null; state: "loading" | "ready" | "error"; error: string | null; retry: () => void };
 const Context = createContext<ContextValue | null>(null);
@@ -30,7 +31,7 @@ export function PublicContentProvider({children}:{children:ReactNode}) {
     return()=>{current=false;};
   },[attempt]);
   const views=useMemo(()=>source === "mysql" && data ? databasePublicViews(data) : bundled,[source,data]);
-  return <Context.Provider value={{...views,source,state,error,retry:()=>setAttempt(n=>n+1)}}>{children}</Context.Provider>;
+  return <Context.Provider value={{...views,source,state,error,retry:()=>setAttempt(n=>n+1)}}><PublicCouncilProvider>{children}</PublicCouncilProvider></Context.Provider>;
 }
 export function usePublicContent() {const value=useContext(Context);if(!value)throw new Error("Public content provider is missing.");return value;}
 export function PublicContentNotice({label}:{label:string}) {

@@ -9,6 +9,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import PageHeader from "../components/shared/PageHeader";
+import { usePublicCouncils } from "../lib/PublicCouncilProvider";
+import { CouncilRosterSection } from "../components/shared/CouncilRoster";
 import { charterCouncil } from "../data/governance";
 
 const typeColors: Record<string, string> = {
@@ -26,6 +28,7 @@ const typeLabels: Record<string, string> = {
 };
 
 export default function CharterCouncilPage() {
+  const content = usePublicCouncils();
   return (
     <>
       <title>Charter Council — Blue Oak Charter School</title>
@@ -189,6 +192,8 @@ export default function CharterCouncilPage() {
         </div>
       </section>
 
+      {/* Managed delivery is independently gated; preserve the complete bundled roster while off. */}
+      {content.state === "ready" && content.source === "bundled" ? <>
       {/* Current Members */}
       <section className="py-6 lg:py-8 bg-oak-cream">
         <div className="max-w-7xl mx-auto px-6">
@@ -263,6 +268,8 @@ export default function CharterCouncilPage() {
           </div>
         </div>
       </section>
+
+      </> : <CouncilRosterSection council="bocc" />}
 
       {/* Join CTA */}
       <section className="py-6 lg:py-8 bg-white">

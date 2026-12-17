@@ -13,6 +13,9 @@ import {
   ArrowRight,
 } from "lucide-react";
 import PageHeader from "../components/shared/PageHeader";
+import { usePublicCouncils, PublicCouncilNotice } from "../lib/PublicCouncilProvider";
+import { councilMemberCount } from "../lib/council-public";
+import type { CouncilKey } from "../data/governance-membership";
 import { charterCouncil, financeCommittee, parentCouncil, advisoryTeams } from "../data/governance";
 
 const councilCards = [
@@ -61,6 +64,7 @@ const advisoryIcons = [
 ];
 
 export default function CouncilsCommitteesPage() {
+  const content = usePublicCouncils();
   return (
     <>
       <PageHeader
@@ -97,6 +101,8 @@ export default function CouncilsCommitteesPage() {
             Governing Bodies
           </h2>
 
+          {(content.state === "error" || content.state === "unpublished") && <PublicCouncilNotice label="Council membership counts" />}
+          {content.source === "published" && content.state === "ready" && <p className="text-sm text-gray-600 mb-6">Counts include distinct people in filled roles across each council. Vacancies are excluded.</p>}
           <div className="grid lg:grid-cols-3 gap-6">
             {councilCards.map((council) => (
               <Link
@@ -142,7 +148,11 @@ export default function CouncilsCommitteesPage() {
                     </div>
                     <div className="flex items-center gap-2 text-xs text-gray-500">
                       <Users className="w-3.5 h-3.5" />
-                      {council.members} current members
+                      {content.state === 'ready'
+                        ? `${content.source === 'bundled' ? council.members : councilMemberCount(content.data!,council.abbreviation.toLowerCase() as CouncilKey)} current members`
+                        : content.state === 'loading'
+                          ? <span role="status" className="inline-block h-4 w-32 rounded bg-oak-sand/40 motion-safe:animate-pulse"><span className="sr-only">Loading membership count</span></span>
+                          : 'Membership count unavailable'}
                     </div>
                   </div>
 
