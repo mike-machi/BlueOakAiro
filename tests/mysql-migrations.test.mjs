@@ -22,7 +22,7 @@ test('migration lock failure stops without DDL',async()=>{
   const pool=migrationPool({lock:0});await assert.rejects(()=>migrate(pool,[]),/migration lock/);assert.equal(pool.calls.filter(c=>c.sql.startsWith('CREATE')).length,0);assert.equal(pool.releases,1);
 });
 test('shipped initial schema contains only repeatable creates and all planned domain entities',async()=>{
-  const files=await migrationFiles();assert.deepEqual(files.map(file=>file.name),['001_content.sql','002_auth.sql','003_sessions.sql','005_content_sections.sql']);const sql=files[0].sql;
+  const files=await migrationFiles();assert.deepEqual(files.map(file=>file.name),['001_content.sql','002_auth.sql','003_sessions.sql','004_photo_assets.sql','005_content_sections.sql','005_governance.sql']);const sql=files[0].sql;
   for(const table of ['staff_categories','staff_members','announcements','committees','meetings','documents','document_versions','activity_log','content_revisions','content_state'])assert.match(sql,new RegExp('CREATE TABLE IF NOT EXISTS '+table+' \\('));
   assert.doesNotMatch(sql,/\b(DROP|TRUNCATE|DELETE|ALTER)\b/);assert.match(sql,/ENGINE=InnoDB/);assert.match(sql,/meeting_date DATE/);assert.match(sql,/FOREIGN KEY/);
 });
