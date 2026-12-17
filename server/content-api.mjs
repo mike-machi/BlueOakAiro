@@ -118,6 +118,13 @@ export function createContentApi({env=process.env,repository,authorize,logger=co
         if(/\/(?:uploads|upload-intents)(?:\/|$)/.test(pathname))throw new ContentError(503,'STORAGE_NOT_CONFIGURED','Document uploads are not configured. No file bytes are accepted.');
         if((pathname==='/api/admin/governance'||pathname.startsWith('/api/admin/governance/'))&&!councilsEnabled)
           throw new ContentError(503,'COUNCIL_MEMBERSHIP_DISABLED','Council membership remains disabled until its schema and activation checks are approved.');
+        if(pathname==='/api/admin/governance/live' && req.method==='GET'){send(res,200,{data:await getRepo().readCouncilLive()});return true;}
+        if(pathname==='/api/admin/governance/role/update-live' && req.method==='POST'){
+          if(!publicCouncilsEnabled)throw new ContentError(503,'PUBLIC_COUNCILS_DISABLED','Public council delivery must already be enabled before using live editing.');
+          if(!actor.permissions.includes('content:publish'))throw new ContentError(403,'FORBIDDEN','Publishing permission is required to update the public roster.');
+          const body=await readJson(req);object(body,['position_id','changes','expected_revision']);
+          send(res,200,{data:await getRepo().updateCouncilRole({position_id:body.position_id,changes:body.changes},{expectedRevision:expected(body),actorId:actor.id})});return true;
+        }
         if(pathname==='/api/admin/governance/snapshot' && req.method==='GET'){send(res,200,{data:await getRepo().readCouncilDraft()});return true;}
         if(pathname==='/api/admin/governance/snapshot' && req.method==='PUT'){
           const body=await readJson(req);object(body,['data','expected_revision']);

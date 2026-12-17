@@ -5,6 +5,7 @@ import {Textarea} from '../../components/ui/textarea';
 import {NativeSelect} from '../../components/ui/native-select';
 import {Field} from './EditorUI';
 import PhotoField from './PhotoField';
+import {downloadBlob} from '../../lib/download';
 import {councilNames, type CouncilKey, type CouncilSection, type GovernanceData} from '../../data/governance-membership';
 import type {CouncilRoleDraft} from '../data/council-role-editor';
 
@@ -20,10 +21,12 @@ interface Props {
   data: GovernanceData;
   busy: boolean;
   photoEnabled: boolean;
-  onSave: (draft: CouncilRoleDraft) => void;
+  onSave: (draft: CouncilRoleDraft) => void | boolean | Promise<void | boolean>;
   onCancel: () => void;
+  live?: boolean;
+  revision?: number | null;
 }
-export default function CouncilRoleForm({initial,replacingMember,data,busy,photoEnabled,onSave,onCancel}:Props){
+export default function CouncilRoleForm({initial,replacingMember,data,busy,photoEnabled,onSave,onCancel,live=false,revision}:Props){
   const [draft,setDraft]=useState(initial),[error,setError]=useState('');
   const [photoBusy,setPhotoBusy]=useState(false),[photoPending,setPhotoPending]=useState(false);
   const {position:pos,person:p,appointment:a}=draft;
@@ -32,10 +35,11 @@ export default function CouncilRoleForm({initial,replacingMember,data,busy,photo
   const patchPosition=(value:Partial<typeof pos>)=>setDraft(old=>({...old,position:{...old.position,...value}}));
   const patchPerson=(value:Partial<typeof p>)=>setDraft(old=>({...old,person:{...old.person,...value}}));
   const patchAppointment=(value:Partial<typeof a>)=>setDraft(old=>({...old,appointment:{...old.appointment,...value}}));
-  const submit=(event:FormEvent)=>{
+  const submit=async(event:FormEvent)=>{
     event.preventDefault();if(busy||photoBusy||photoPending)return;
-    setError('');try{onSave(draft);}catch(e){setError(e instanceof Error?e.message:'Check the role and member fields.');}
+    setError('');try{if(await onSave(draft)===false)setError('The update was not confirmed. Your entries are still here. Download this edit before cancelling or reloading.');}catch(e){setError(e instanceof Error?e.message:'Check the role and member fields.');}
   };
+  const backupEdit=()=>downloadBlob(new Blob([JSON.stringify({schema_version:2,scope:'council-role-edit-recovery',expected_revision:revision,editor:draft},null,2)],{type:'application/json'}),'council-role-edit-recovery.json');
   const fields=councilRoleFields(pos,a);
   const positionField=(key:typeof fields.positionFields[number])=>{
     const meta=roleFieldDescriptions[key];
@@ -48,8 +52,8 @@ export default function CouncilRoleForm({initial,replacingMember,data,busy,photo
   const hasOtherFields=fields.otherPositionFields.length>0||(!draft.vacant&&fields.otherMemberFields.length>0);
   return <form onSubmit={submit} className="admin-panel admin-stack council-form" aria-label={replacing?'Replace committee member':editing?'Edit committee role':'Add committee role'}>
     <div className="admin-row admin-between admin-wrap"><h2 className="admin-section-title">{replacing?'Replace member':editing?'Edit role':'Add role'}</h2><span className="admin-help">Changes apply only to this role.</span></div>
-    {replacing&&<p className="admin-help">Replacing <strong>{replacingMember}</strong> as <strong>{initial.position.role}</strong>. Enter the incoming member’s details below. The previous membership is kept in history when you click Done. Cancel leaves the current member unchanged.</p>}
-    {error&&<p role="alert" className="admin-error">{error}</p>}
+    {replacing&&<p className="admin-help">Replacing <strong>{replacingMember}</strong> as <strong>{initial.position.role}</strong>. Enter the incoming member’s details below. The previous membership is kept in history when you save this edit. Cancel leaves the current member unchanged.</p>}
+    {error&&<div className="admin-stack"><p role="alert" className="admin-error">{error}</p><Button type="button" variant="outline" disabled={busy||photoBusy} onClick={backupEdit}>Download this edit</Button></div>}
     <p className="council-field-guide">{councilFieldGuidance[pos.committee_key]} All fields below are optional unless marked required.</p>
     <div className="council-edit-grid"><div className="council-edit-column">
     <fieldset disabled={busy||photoBusy} className="council-fields council-edit-section">
@@ -85,6 +89,6 @@ export default function CouncilRoleForm({initial,replacingMember,data,busy,photo
     </>:<div className="council-vacancy-note"><h3>Vacant seat</h3><p className="admin-help">No member details or photo are needed. Choose whether to show the vacancy on the public roster, or switch Member status to Filled to add someone.</p></div>}
     </div></div>
     {hasOtherFields&&<fieldset disabled={busy||photoBusy} className="council-fields council-edit-section"><legend className="council-form-legend">Other saved details</legend><p className="admin-help council-full">These fields already contain values, but are not normally used for this committee or section. They are kept unchanged unless you edit them. Clear a value if it should no longer appear on the public roster.</p>{fields.otherPositionFields.map(positionField)}{!draft.vacant&&fields.otherMemberFields.map(memberField)}</fieldset>}
-    <div className="admin-row admin-wrap"><Button type="submit" disabled={photoBusy||photoPending||busy}>Done</Button><Button type="button" variant="ghost" disabled={photoBusy||busy} onClick={onCancel}>Cancel</Button><span className="admin-help">Save drafts when you’ve finished editing.</span></div>
+    <div className="admin-row admin-wrap"><Button type="submit" disabled={photoBusy||photoPending||busy}>{busy?'Saving…':live?'Save and update website':'Done'}</Button><Button type="button" variant="ghost" disabled={photoBusy||busy} onClick={onCancel}>Cancel</Button><span className="admin-help">{live?'Saving updates this role on the public website. Cancel leaves it unchanged.':'Save drafts when you’ve finished editing.'}</span></div>
   </form>;
 }

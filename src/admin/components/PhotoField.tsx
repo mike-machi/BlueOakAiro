@@ -42,7 +42,7 @@ export default function PhotoField({ image, imageAlt, name, enabled, onChange, o
       if (mounted.current) {
         onChange({ image: receipt.url, imageAlt: imageAlt?.trim() || `Portrait of ${name.trim() || 'person'}` });
         setSelection(null);
-        setMessage('Photo stored privately. Finish this editor, save drafts, then separately publish the relevant content or council workspace. Uploading alone does not make a photo public.');
+        setMessage('Photo stored privately. Uploading alone does not change the website. Finish this editor’s save/publication action to use the photo publicly.');
       }
     } catch (e) { if (mounted.current) setError(e instanceof Error ? e.message : 'Upload failed. Your previous photo is unchanged.'); }
     finally { if (mounted.current) working(false); }

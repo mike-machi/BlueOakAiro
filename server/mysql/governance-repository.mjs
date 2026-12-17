@@ -1,4 +1,5 @@
 import {randomUUID,createHash} from 'node:crypto';
+import {createLiveCouncil} from './council-live.mjs';
 import {ContentError} from '../content-model.mjs';
 import {managedPhotoId} from '../photos.mjs';
 import {emptyGovernance,validateGovernance,assertGovernancePublishable,publicGovernance} from '../governance-model.mjs';
@@ -63,5 +64,5 @@ export function createGovernanceRepository(getPool){
       await c.commit();return result;
     }catch(error){await c.rollback().catch(()=>{});throw error;}finally{c.release();}
   }
-  return {readCouncilPublication,readCouncilDraft:()=>read(false),readCouncilPublic:()=>read(true),saveCouncilDraft:(raw,opts)=>write(raw,opts),publishCouncil:opts=>write(null,opts,true),reconcileCouncilDraft:(raw,opts)=>write(raw,opts,false,true)};
+  return {...createLiveCouncil({getPool,state,snapshot}),readCouncilPublication,readCouncilDraft:()=>read(false),readCouncilPublic:()=>read(true),saveCouncilDraft:(raw,opts)=>write(raw,opts),publishCouncil:opts=>write(null,opts,true),reconcileCouncilDraft:(raw,opts)=>write(raw,opts,false,true)};
 }
