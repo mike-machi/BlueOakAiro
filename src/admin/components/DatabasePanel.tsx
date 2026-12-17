@@ -13,18 +13,20 @@ export default function DatabasePanel() {
   const [filter, setFilter] = useState("");
   const unlocked = Boolean(data.databaseStatus?.authentication_configured);
   const loaded = data.databaseRevision !== null;
+  const isolated = !data.databaseStatus || Boolean(data.databaseStatus.staff_content_enabled || data.databaseStatus.announcements_content_enabled || data.databaseStatus.council_membership_enabled);
   const pending = data.meetings.filter(m => m.status !== "archived").flatMap(m => m.documents.filter(d => d.status !== "archived" && d.verification_state !== "reviewed_existing_link").map(d => ({...d, meeting:m})));
   const shown = pending.filter(d => `${d.title} ${d.meeting.date} ${d.url}`.toLowerCase().includes(filter.toLowerCase())).slice(0, 12);
   return <section className="admin-panel admin-stack" aria-labelledby="database-heading" aria-busy={data.databaseBusy}>
-    <div className="admin-row admin-between admin-wrap"><h2 id="database-heading" className="admin-row"><Database size={20} /> GoDaddy MySQL preparation</h2><span className="admin-badge">{unlocked ? "Authentication adapter present" : "Private access locked"}</span></div>
-    <p className="admin-muted">Public content source: <strong>{data.databaseStatus?.source || "checking API status"}</strong>. {loaded ? `Database draft revision ${data.databaseRevision} is loaded.` : "You are editing a session-only preview, not database records."}</p>
+    <div className="admin-row admin-between admin-wrap"><h2 id="database-heading" className="admin-row"><Database size={20} /> Legacy workspace · migration tools</h2><span className="admin-badge">{unlocked ? "Authentication adapter present" : "Private access locked"}</span></div>
+    <p className="admin-muted">Legacy whole-site source: <strong>{data.databaseStatus?.source || 'checking API status'}</strong>. {loaded?`Legacy database draft revision ${data.databaseRevision} is loaded.`:'No legacy MySQL workspace is loaded here.'} This does not describe the isolated Staff, Announcements or Council editors.</p>
+    {isolated&&<p className="admin-banner">Whole-workspace save and publish are disabled while independently managed sections are enabled or their status is unknown. Use the section editors. These legacy tools remain for read-only review and future Agendas & Minutes migration planning.</p>}
     {!unlocked && <p className="admin-help"><LockKeyhole size={15} className="inline mr-1" />Authentication is a separate decision. These actions stay locked until a real server-side sign-in and permission adapter is implemented. Database credentials alone cannot unlock them.</p>}
     <p className="admin-help">GoDaddy preview and publish may share one database. Save drafts and archive actions do not change the published snapshot. Publication applies the entire saved workspace, not just one row.</p>
     <div className="admin-row admin-wrap">
       <Button variant="outline" size="sm" onClick={() => void data.checkDatabaseStatus()} disabled={data.databaseBusy}><RefreshCw size={15} /> Check API status</Button>
       <Button variant="outline" size="sm" onClick={() => setConfirm("load")} disabled={!unlocked || data.databaseBusy}>Load database drafts</Button>
-      <Button variant="outline" size="sm" onClick={() => void data.saveDatabase()} disabled={!unlocked || !loaded || !data.dirty || data.databaseBusy}>Save database drafts</Button>
-      <Button size="sm" onClick={() => setConfirm("publish")} disabled={!unlocked || !loaded || data.dirty || data.databaseBusy}>Publish saved workspace</Button>
+      <Button variant="outline" size="sm" onClick={() => void data.saveDatabase()} disabled={isolated || !unlocked || !loaded || !data.dirty || data.databaseBusy}>Save database drafts</Button>
+      <Button size="sm" onClick={() => setConfirm("publish")} disabled={isolated || !unlocked || !loaded || data.dirty || data.databaseBusy}>Publish saved workspace</Button>
     </div>
     <p className="admin-help">Check API status does not test MySQL connectivity. Loading authorized drafts will test the database later. A timeout may leave a write outcome uncertain; back up local work and reload before retrying.</p>
     {data.databaseBusy && <div role="status"><div className="admin-loading" /><p className="admin-help">Waiting for the content service…</p></div>}
@@ -50,7 +52,7 @@ export default function DatabasePanel() {
     <Dialog open={confirm !== null} onOpenChange={open => { if (!open) setConfirm(null); }}><DialogContent>
       <DialogTitle>{confirm === "load" ? "Replace this session with database drafts?" : "Publish the entire saved workspace?"}</DialogTitle>
       <DialogDescription>{confirm === "load" ? "This replaces the current in-memory preview. Download a preview backup first if you need this work. Original browser drafts are never erased. Nothing is published by loading." : "All active saved staff, announcements, and meetings will become the published database snapshot. Archived content will be omitted. Every active document link must pass its review gate. In bundled mode the public website stays unchanged until an explicit source cutover."}</DialogDescription>
-      <div className="admin-row admin-wrap"><Button variant="outline" onClick={data.exportPreview}>Download preview backup</Button><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><Button disabled={data.databaseBusy} onClick={async () => { const ok = confirm === "load" ? await data.loadDatabase() : await data.publishDatabase(); if (ok) setConfirm(null); }}>{confirm === "load" ? "Load database drafts" : "Publish saved workspace"}</Button></div>
+      <div className="admin-row admin-wrap"><Button variant="outline" onClick={data.exportPreview}>Download preview backup</Button><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><Button disabled={data.databaseBusy || (confirm === 'publish' && isolated)} onClick={async () => { if(confirm === 'publish' && isolated)return; const ok = confirm === "load" ? await data.loadDatabase() : await data.publishDatabase(); if (ok) setConfirm(null); }}>{confirm === "load" ? "Load database drafts" : "Publish saved workspace"}</Button></div>
     </DialogContent></Dialog>
   </section>;
 }

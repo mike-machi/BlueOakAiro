@@ -106,10 +106,12 @@ export function RecordActions({
   archived,
   onArchive,
   onPreview,
+  disabled = false,
 }: {
   archived: boolean;
   onArchive: () => void;
   onPreview: () => void;
+  disabled?: boolean;
 }) {
   return (
     <div className="admin-row admin-wrap">
@@ -117,7 +119,7 @@ export function RecordActions({
         <Eye size={15} />
         Preview
       </Button>
-      <Button variant="ghost" size="sm" onClick={onArchive}>
+      <Button variant="ghost" size="sm" disabled={disabled} onClick={onArchive}>
         {archived ? <RotateCcw size={15} /> : <Archive size={15} />}{" "}
         {archived ? "Restore draft" : "Archive"}
       </Button>
@@ -137,7 +139,7 @@ export function PublishControl({section,editing=false}:{section?:"staff"|"announ
         Publish unavailable
       </Button>
       <span className="admin-help">
-        Use the MySQL panel on Overview or Setup. Staff, announcements and meetings publish together as one saved workspace; document review is required. Councils publish separately.
+        Open an enabled section to save privately and publish deliberately. Legacy whole-workspace publication is not the routine section workflow.
       </span>
     </div>
   );

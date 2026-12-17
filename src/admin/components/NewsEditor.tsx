@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { Plus, Pencil, Pin, PinOff } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { NativeSelect } from "../../components/ui/native-select";
-import { useSectionEditor as usePreview } from "../data/SectionEditorProvider";
+import { useSectionEditor as usePreview, useSectionControls } from "../data/SectionEditorProvider";
 import type { NewsRecord } from "../data/contracts";
 import {
   newId,
@@ -28,8 +28,15 @@ const newsCategories = [
 ] as const;
 export default function NewsEditor() {
   const editor = usePreview();
+  const { setEditorPending } = editor;
   const { announcements, update, databaseBusy } = editor;
-  const databaseMode = 'sectionMode' in editor && editor.sectionMode;
+  const sectionControls = useSectionControls();
+  const databaseMode = Boolean(sectionControls?.sectionMode);
+  const locked = Boolean(databaseBusy || (databaseMode && sectionControls?.sectionUncertain));
+  async function persist(value:NewsRecord[]) {
+    if(sectionControls?.sectionMode)return sectionControls.commitSection('announcements',value);
+    update('announcements',value);return true;
+  }
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("active");
   const [category, setCategory] = useState("all");
@@ -37,6 +44,7 @@ export default function NewsEditor() {
   const [preview, setPreview] = useState<NewsRecord | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  useEffect(()=>{setEditorPending(Boolean(draft || databaseBusy));return()=>setEditorPending(false);},[draft, databaseBusy, setEditorPending]);
   const shown = announcements
     .filter(
       (n) =>
@@ -70,7 +78,7 @@ export default function NewsEditor() {
     setDraft((d) => (d ? { ...d, ...values } : d));
     setError("");
   };
-  function save(event: FormEvent) {
+  async function save(event: FormEvent) {
     event.preventDefault();
     if (!draft) return;
     if (!draft.title.trim() || !draft.description.trim()) {
@@ -95,47 +103,22 @@ export default function NewsEditor() {
       status: "draft",
       updated_at: new Date().toISOString(),
     };
-    update(
-      "announcements",
-      announcements.some((n) => n.id === next.id)
-        ? announcements.map((n) => (n.id === next.id ? next : n))
-        : [...announcements, next],
-    );
+    if(!await persist(announcements.some(n=>n.id===next.id)?announcements.map(n=>n.id===next.id?next:n):[...announcements,next]))return;
     setDraft(null);
-    setNotice("Preview draft updated for this session. Nothing was published.");
+    setNotice(databaseMode?'Changes saved privately in MySQL. Publish News & Announcements when ready.':'Changes added to the workspace. Save drafts, then publish to update the public pages.');
   }
-  function archive(record: NewsRecord) {
-    const next =
-      record.status === "archived" ? ("draft" as const) : ("archived" as const);
-    update(
-      "announcements",
-      announcements.map((n) =>
-        n.id === record.id
-          ? { ...n, status: next, updated_at: new Date().toISOString() }
-          : n,
-      ),
-    );
-    setNotice(
-      next === "archived"
-        ? "Archived in preview only. Use the Archived filter to restore."
-        : "Restored as a preview draft.",
-    );
+  async function archive(record: NewsRecord) {
+    if(locked)return;
+    setNotice('');
+    const next=record.status==='archived'?'draft' as const:'archived' as const;
+    if(!await persist(announcements.map(n=>n.id===record.id?{...n,status:next,updated_at:new Date().toISOString()}:n)))return;
+    setNotice(databaseMode?'Change saved privately in MySQL. Publish to update the public pages.':'Archive status changed in the preview workspace.');
   }
-  function pin(record: NewsRecord) {
-    update(
-      "announcements",
-      announcements.map((n) =>
-        n.id === record.id
-          ? {
-              ...n,
-              pinned: !n.pinned,
-              status: "draft" as const,
-              updated_at: new Date().toISOString(),
-            }
-          : n,
-      ),
-    );
-    setNotice("Pinning updated in preview only.");
+  async function pin(record: NewsRecord) {
+    if(locked)return;
+    setNotice('');
+    if(!await persist(announcements.map(n=>n.id===record.id?{...n,pinned:!n.pinned,status:'draft' as const,updated_at:new Date().toISOString()}:n)))return;
+    setNotice(databaseMode?'Pinning saved privately in MySQL. Publish to update the public pages.':'Pinning updated in the preview workspace.');
   }
   return (
     <section className="admin-page" aria-labelledby="news-heading">
@@ -144,15 +127,15 @@ export default function NewsEditor() {
           <p className="admin-eyebrow">Communications / School updates</p>
           <h1 id="news-heading">News &amp; Announcements</h1>
           <p className="admin-muted">
-            Prepare timely school updates. No changes are published from this
-            preview.
+            Prepare timely school updates. Save changes privately, then publish this section when ready.
           </p>
         </div>
-        <Button onClick={add} disabled={!!draft}>
+        <Button onClick={add} disabled={!!draft || locked}>
           <Plus size={16} />
           New posting
         </Button>
       </header>
+      <PublishControl section="announcements" editing={draft!==null} />
       {notice && (
         <p className="admin-banner" role="status">
           {notice}
@@ -244,7 +227,7 @@ export default function NewsEditor() {
             </p>
           )}
           <div className="admin-inline-actions">
-            <Button type="submit" disabled={databaseBusy}>{databaseMode?'Add changes to workspace':'Save preview draft'}</Button>
+            <Button type="submit" disabled={locked}>{databaseBusy?'Saving…':databaseMode?'Save changes':'Save preview draft'}</Button>
             <Button variant="outline" onClick={() => setPreview(draft)}>
               Preview posting
             </Button>
@@ -346,7 +329,7 @@ export default function NewsEditor() {
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={!!draft}
+                    disabled={!!draft || locked}
                     onClick={() => {
                       setDraft({ ...item });
                       setError("");
@@ -356,13 +339,14 @@ export default function NewsEditor() {
                     Edit
                   </Button>
                   {item.status !== "archived" && (
-                    <Button variant="ghost" size="sm" onClick={() => pin(item)}>
+                    <Button variant="ghost" size="sm" disabled={locked || !!draft} onClick={() => void pin(item)}>
                       {item.pinned ? <PinOff size={15} /> : <Pin size={15} />}{" "}
                       {item.pinned ? "Unpin" : "Pin"}
                     </Button>
                   )}
                 </div>
                 <RecordActions
+                  disabled={locked || !!draft}
                   archived={item.status === "archived"}
                   onArchive={() => archive(item)}
                   onPreview={() => setPreview(item)}
@@ -372,7 +356,7 @@ export default function NewsEditor() {
           ))}
         </div>
       )}
-      <PublishControl section="announcements" editing={draft!==null} />
+
       <PreviewDialog
         open={!!preview}
         onOpenChange={(open) => !open && setPreview(null)}

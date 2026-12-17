@@ -1,191 +1,76 @@
-import { Link } from "react-router-dom";
-import {
-  Users,
-  Megaphone,
-  FileText,
-  ArrowRight,
-  Download,
-  Check,
-  LockKeyhole,
-} from "lucide-react";
-import { Button } from "../../components/ui/button";
-import { usePreview } from "../data/PreviewProvider";
-import { downloadBlob } from "../../lib/download";
-import DatabasePanel from "./DatabasePanel";
-import { useCouncil } from "../data/CouncilProvider";
-import { councilDraftCount } from "../data/council-workspace";
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Users, ContactRound, Megaphone, FileText, ArrowRight, RefreshCw } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { readContentStatus } from '../../lib/content-api';
+import { usePreview } from '../data/PreviewProvider';
+import { useCouncil } from '../data/CouncilProvider';
+import { loadingOverview, readOverviewArea, type ManagedArea, type OverviewState } from '../data/overview-data';
+const areas = [
+  { key: 'council' as const, to: '/admin/councils', title: 'Council Membership', description: 'Manage members and roles for the Charter Council, Finance Committee, and Parent Council.', icon: ContactRound, label: 'active roles' },
+  { key: 'staff' as const, to: '/admin/staff', title: 'Faculty & Staff', description: 'Update profiles, photos, categories and the school directory.', icon: Users, label: 'active people' },
+  { key: 'announcements' as const, to: '/admin/announcements', title: 'News & Announcements', description: 'Create school updates and choose which announcements to feature.', icon: Megaphone, label: 'active announcements' },
+];
 export default function DashboardOverview() {
-  const data = usePreview();
-  const council = useCouncil();
-  const sections = [
-    {
-      to: "/admin/staff",
-      title: "Faculty & Staff",
-      description:
-        "Directory entries, categories, display order, and card previews.",
-      icon: Users,
-      count: data.staff.filter((s) => s.status !== "archived").length,
-      label: "active people",
-      drafts: data.staff.filter((s) => s.status === "draft").length,
-    },
-    {
-      to: "/admin/announcements",
-      title: "Announcements",
-      description:
-        "School updates, posting dates, pinned items, and publication previews.",
-      icon: Megaphone,
-      count: data.announcements.filter((n) => n.status !== "archived").length,
-      label: "active postings",
-      drafts: data.announcements.filter((n) => n.status === "draft").length,
-    },
-    {
-      to: "/admin/meetings",
-      title: "Agendas & Minutes",
-      description:
-        "Council and committee meetings with multiple classified attachments.",
-      icon: FileText,
-      count: data.meetings.filter((m) => m.status !== "archived").length,
-      label: "actual meetings",
-      drafts: data.meetings.filter((m) => m.status === "draft").length,
-    },
-  ];
-  return (
-    <section className="admin-page" aria-labelledby="dashboard-heading">
-      <header className="admin-page-header">
-        <div>
-          <p className="admin-eyebrow">Blue Oak / Content workspace</p>
-          <h1 id="dashboard-heading">Admin overview</h1>
-          <p className="admin-muted">
-            Prepare content confidently. Connect and publish only when approved.
-          </p>
-        </div>
-        <span className="admin-badge">{data.databaseRevision === null ? "Session preview · MySQL prepared" : `Database draft · Revision ${data.databaseRevision}`}</span>
-      </header>
-      <div className="admin-banner">
-        <strong>{data.databaseRevision === null ? "Your changes stay in this session" : "Local edits need an explicit database save"}</strong>
-        <p>
-          Editor actions do not publish automatically. Use the MySQL panel below
-          for authorized database saves and a separate, confirmed workspace publication.
-          Until authentication is configured, this remains a disconnected preview.
-          Download a preview backup before refreshing or leaving the portal.
-        </p>
-        <p className="admin-help">
-          Backups are review and recovery files, not a publishing mechanism.
-          Restore/import will be reviewed during migration.
-        </p>
-      </div>
-      <div className="admin-grid">
-        <Link to="/admin/councils" className="admin-panel admin-card-link"><div className="admin-row admin-between"><Users size={24}/><ArrowRight size={18}/></div><h2>Council Membership</h2><p className="admin-muted">Roles, members and membership history across all three councils.</p><strong className="admin-stat">{!council.enabled ? "Disabled" : council.revision === null ? "Not loaded" : councilDraftCount(council.data)}</strong><p className="admin-help">{council.revision === null ? "No council records assumed or requested" : "Unique members in the loaded session draft"}</p></Link>
-        {sections.map((section) => (
-          <Link
-            key={section.to}
-            to={section.to}
-            className="admin-panel admin-card-link"
-          >
-            <div className="admin-row admin-between">
-              <section.icon size={24} />
-              <ArrowRight size={18} />
-            </div>
-            <h2>{section.title}</h2>
-            <p className="admin-muted">{section.description}</p>
-            <div>
-              <strong className="admin-stat">{section.count}</strong>
-              <p className="admin-help">
-                {section.label} · {section.drafts} preview drafts
-              </p>
-            </div>
-          </Link>
-        ))}
-      </div>
-      <div className="admin-grid-two">
-        <section className="admin-panel admin-stack">
-          <h2>Prepared for integration</h2>
-          {[
-            "Shared content contracts and stable preview identifiers",
-            "Temporary editing isolated from public content",
-            "Draft, archived, and published-snapshot states",
-            "Meetings separated from classified attachments",
-          ].map((text) => (
-            <p className="admin-row" key={text}>
-              <Check size={16} aria-hidden="true" />
-              {text}
-            </p>
-          ))}
-        </section>
-        <section className="admin-panel admin-stack">
-          <h2>Intentionally not connected</h2>
-          {[
-            "GoDaddy MySQL deployment and live connection verification",
-            "Council/photo schema and activation approval",
-            "Large-PDF storage and operational uploads",
-            "GoDaddy deployment and production cutover",
-          ].map((text) => (
-            <p className="admin-row" key={text}>
-              <LockKeyhole size={16} aria-hidden="true" />
-              {text}
-            </p>
-          ))}
-        </section>
-      </div>
-      <DatabasePanel />
-      <section className="admin-panel admin-stack">
-        <h2>Browser draft recovery</h2>
-        <p className="admin-muted">
-          Existing local-storage drafts are read, never overwritten or removed.
-          Valid records are loaded as preview drafts. Downloads below preserve
-          the exact original contents, including malformed data.
-        </p>
-        {data.warnings.map((warning, i) => (
-          <p className="admin-error" role="alert" key={i}>
-            {warning}
-          </p>
-        ))}
-        {data.recovery.length ? (
-          data.recovery.map((item) => (
-            <div
-              className="admin-row admin-between admin-document"
-              key={item.key}
-            >
-              <div>
-                <strong>{item.key}</strong>
-                <p className="admin-help">{item.message}</p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  downloadBlob(
-                    new Blob([item.raw], { type: "application/json" }),
-                    `${item.key}-original.json`,
-                  )
-                }
-              >
-                <Download size={15} />
-                Download original
-              </Button>
-            </div>
-          ))
-        ) : (
-          <p className="admin-help">
-            No legacy drafts were found. The preview starts with existing
-            bundled content.
-          </p>
-        )}
-      </section>
-      <section className="admin-panel admin-stack">
-        <h2>Document-upload planning boundary</h2>
-        <p className="admin-muted">
-          The meeting editor lets you classify PDFs and preview their placement.
-          Selecting a file reads only its name, type, and size. The file is not
-          uploaded, encoded, saved, or included in a backup. The proposed 50 MB
-          limit is for workflow review, not a verified hosting capability.
-        </p>
-        <p className="admin-help">
-          The storage provider, resumable-transfer behavior, private drafts, and
-          GoDaddy backend compatibility require separate validation and
-          approval.
-        </p>
-      </section>
-    </section>
-  );
+  const data = {...usePreview(), sandboxMode:false, sandboxRevision:0}, council = useCouncil(), location = useLocation();
+  const [states, setStates] = useState<Record<ManagedArea, OverviewState>>(loadingOverview);
+  const [checking, setChecking] = useState(true), [checkedAt, setCheckedAt] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const generation = useRef(0);
+  useEffect(() => {
+    if(data.sandboxMode){setChecking(false);return;}
+    const id = ++generation.current;
+    let running = false;
+    const refresh = async () => {
+      if(running || document.visibilityState === 'hidden')return;
+      running = true;setChecking(true);setStates(loadingOverview());setCheckedAt('');
+      try {
+        const status = await readContentStatus();
+        await Promise.all(areas.map(async area => {
+          let next: OverviewState;
+          try { next = await readOverviewArea(area.key, status); }
+          catch(e){next = { state: 'error', error: e instanceof Error ? e.message : 'Saved data could not be loaded.' };}
+          if(id === generation.current)setStates(old => ({...old, [area.key]: next}));
+        }));
+        if(id === generation.current)setCheckedAt(new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+      } catch(e) {
+        if(id === generation.current){
+          const error = e instanceof Error ? e.message : 'The content service is unavailable.';
+          setStates({council:{state:'error',error},staff:{state:'error',error},announcements:{state:'error',error}});
+        }
+      } finally {running = false;if(id === generation.current)setChecking(false);}
+    };
+    void refresh();
+    const onFocus = () => {void refresh();};
+    window.addEventListener('focus', onFocus);document.addEventListener('visibilitychange', onFocus);
+    return () => {generation.current++;window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onFocus);};
+  }, [location.key, attempt, data.sandboxMode]);
+  const browserStates: Record<ManagedArea, OverviewState> = {
+    council: council.busy || council.revision === null ? {state:'loading'} : council.error ? {state:'error',error:council.error} : {state:'ready',source:'browser',count:council.data.positions.filter(p=>p.status!=='archived').length,revision:council.revision},
+    staff: {state:'ready',source:'browser',count:data.staff.filter(p=>p.status!=='archived').length,revision:data.sandboxRevision},
+    announcements: {state:'ready',source:'browser',count:data.announcements.filter(p=>p.status!=='archived').length,revision:data.sandboxRevision},
+  };
+  return <section className="admin-page" aria-labelledby="dashboard-heading">
+    <header className="admin-page-header"><div><p className="admin-eyebrow">Blue Oak Charter School</p><h1 id="dashboard-heading">Website overview</h1><p className="admin-muted">Saved draft counts, section sources and public-delivery settings.</p></div>
+      {!data.sandboxMode && <Button variant="outline" disabled={checking} onClick={()=>setAttempt(n=>n+1)}><RefreshCw size={16}/>{checking?'Checking saved data…':'Refresh status'}</Button>}
+    </header>
+    <p className="admin-help" role="status">{data.sandboxMode?'Browser demonstration — these cards do not represent the GoDaddy database.':checking?'Reading current section data…':checkedAt?`Checked at ${checkedAt}. Refreshed whenever you return to Overview or this tab.`:'Status unavailable. Retry to check the saved sections.'}</p>
+    <div className="admin-grid admin-dashboard-grid" aria-label="Website content areas">
+      {areas.map(area => {
+        const state = data.sandboxMode ? browserStates[area.key] : states[area.key];
+        return <Link key={area.key} to={area.to} className="admin-panel admin-card-link" aria-busy={state.state==='loading'}>
+          <div className="admin-row admin-between"><area.icon size={24}/><span className="admin-badge">{state.state==='ready'?(state.source==='mysql'?'MySQL':'Browser workspace'):state.state==='loading'?'Checking source':state.state==='disabled'?'Editing disabled':'Unavailable'}</span></div>
+          <h2>{area.title}</h2><p className="admin-muted">{area.description}</p>
+          {state.state==='loading'?<div role="status" aria-label={`Loading ${area.title}`}><div className="admin-loading"/><span className="sr-only">Reading saved data</span></div>
+            :state.state==='error'?<p className="admin-error" role="alert">{state.error} Open this section or refresh status to retry.</p>
+            :state.state==='disabled'?<p className="admin-help">Private MySQL editing is not enabled on this host. No database count is shown.</p>
+            :<><div className="admin-card-footer"><div><strong className="admin-stat">{state.count}</strong><span className="admin-muted"> {area.label}</span></div><span className="admin-badge admin-badge-muted">Revision {state.revision}</span></div><p className="admin-help">{state.revision===0?'Not initialized. Review the bundled starting content in this section.':state.count===0?'No active saved records. Open this section to add one.':'Saved draft records; archived records excluded.'}</p></>}
+          {!data.sandboxMode && state.state==='ready' && <p className="admin-help">{state.publicEnabled===true?'Public delivery enabled':state.publicEnabled===false?'Public delivery disabled':'Public delivery status unavailable'} · configuration</p>}
+          <span className="admin-inline-link">Open section <ArrowRight size={14}/></span>
+        </Link>;
+      })}
+      <Link to="/admin/meetings" className="admin-panel admin-card-link"><div className="admin-row admin-between"><FileText size={24}/><span className="admin-badge admin-badge-muted">{data.sandboxMode?'Browser workspace':data.databaseRevision!==null?'Legacy MySQL workspace':'Migration workspace'}</span></div><h2>Agendas & Minutes</h2><p className="admin-muted">Organize meeting dates and existing document links. Independent MySQL migration is still a future step.</p><div className="admin-card-footer"><div><strong className="admin-stat">{data.meetings.filter(m=>m.status!=='archived').length}</strong><span className="admin-muted"> workspace meetings</span></div></div><p className="admin-help">Workspace count, not a verified public MySQL count. PDF contents are not included in workspace backups.</p><span className="admin-inline-link">Open meetings <ArrowRight size={14}/></span></Link>
+    </div>
+    <aside className="admin-dashboard-tip" aria-label="Saving and publishing"><strong>Save privately. Publish deliberately.</strong><p className="admin-muted">Staff and Announcements load saved drafts when opened. In MySQL mode, Save changes and record actions save privately without an extra workspace-save step. Publish only the section you reviewed. Council Membership retains its own controls.</p><Link to="/admin/setup" className="admin-inline-link">Backups, recovery & meeting migration <ArrowRight size={14}/></Link></aside>
+  </section>;
 }
