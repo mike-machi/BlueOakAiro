@@ -29,6 +29,9 @@ export async function createIfMissing({ pool, email, passwordHash }) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
+    // Migration 006 serializes bootstrap with account-management writes.
+    const [guard] = await connection.execute('SELECT id FROM admin_account_guard WHERE id = 1 FOR UPDATE');
+    if (guard.length !== 1) throw new Error('Administrator migration is incomplete.');
 
     // Lock the singleton row (or the gap) for the duration of this transaction.
     const [rows] = await connection.execute(
@@ -37,10 +40,13 @@ export async function createIfMissing({ pool, email, passwordHash }) {
 
     let result;
     if (rows.length === 0) {
-      await connection.execute(
+      const [existingAccounts] = await connection.execute('SELECT id FROM admin_accounts LIMIT 1');
+      if (existingAccounts.length) throw new Error('Existing accounts require operator recovery, not bootstrap.');
+      const [insert] = await connection.execute(
         'INSERT INTO admin_accounts (singleton_guard, email, password_hash, disabled) VALUES (0, ?, ?, FALSE)',
         [email, passwordHash],
       );
+      await connection.execute("INSERT INTO admin_account_profiles (account_id,display_name,access_role,activated) VALUES (?,'Website owner','owner',TRUE)",[insert.insertId]);
       result = { created: true };
     } else {
       const existing = rows[0];

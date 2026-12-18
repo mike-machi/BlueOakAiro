@@ -26,13 +26,17 @@ export default function AdminAuthGuard() {
   const [state, setState] = useState<GuardState>("loading");
 
   useEffect(() => {
+    const expired=()=>setState('unauthenticated');
+    window.addEventListener('blueoak:session-expired',expired);
     getSession().then((s) => {
-      if (s.authenticated) {
+      if (s.serviceUnavailable) { setState('unavailable'); }
+      else if (s.authenticated) {
         setState("authenticated");
       } else {
         setState("unauthenticated");
       }
     });
+    return ()=>window.removeEventListener('blueoak:session-expired',expired);
   }, []);
 
   if (state === "loading") {

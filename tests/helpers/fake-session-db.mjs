@@ -21,6 +21,13 @@ export function fakeSessionPool({ accountRows = [] } = {}) {
     async end() { pool.closed = true; },
 
     async execute(sql, params = []) {
+      if (sql.startsWith('SELECT id FROM admin_account_guard')) return [[{id:1}],[]];
+      if (sql.includes('JOIN admin_account_profiles')) {
+        let rows=accountRows;
+        if(sql.includes('LOWER(TRIM(a.email))'))rows=rows.filter(a=>a.email.trim().toLowerCase()===params[0]);
+        else if(sql.includes('WHERE a.id = ?'))rows=rows.filter(a=>Number(a.id)===Number(params[0]));
+        return [rows.map(a=>({display_name:'Website owner',access_role:'owner',activated:true,...a})),[]];
+      }
       // admin_accounts lookup (used by auth-service)
       if (sql.includes('FROM admin_accounts WHERE singleton_guard')) {
         return [accountRows.map(r => ({ ...r })), []];

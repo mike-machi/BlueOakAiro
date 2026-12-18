@@ -51,7 +51,7 @@ function sanitize(operation) {
  * @param {Date}   [now]        - current time (injectable for tests; defaults to new Date())
  * @returns {Promise<Buffer>}   - 32-byte random token
  */
-export async function createSession({ pool, accountId, expiresAt, now = new Date() }) {
+export async function createSession({ pool, accountId, expiresAt, now = new Date(), expectedPasswordHash }) {
   const token = randomBytes(32);
   const hash = sha256(token);
   const expiresStr = expiresAt.toISOString().replace('T', ' ').replace('Z', '');
@@ -59,6 +59,13 @@ export async function createSession({ pool, accountId, expiresAt, now = new Date
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
+    if (expectedPasswordHash !== undefined) {
+      const [guard] = await connection.execute('SELECT id FROM admin_account_guard WHERE id = 1 FOR UPDATE');
+      if (guard.length !== 1) throw new Error('Account update incomplete.');
+      const [rows] = await connection.execute('SELECT a.password_hash,a.disabled,p.activated,p.access_role FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE a.id = ? FOR UPDATE',[accountId]);
+      const a=rows[0];
+      if (!a || Number(a.disabled) || !Number(a.activated) || !['owner','admin'].includes(a.access_role) || a.password_hash !== expectedPasswordHash) throw new Error('Account changed during sign-in.');
+    }
     // Invalidate any existing active session for this account (one-session-per-account).
     await connection.execute(
       'UPDATE admin_sessions SET invalidated = TRUE WHERE account_id = ? AND invalidated = FALSE',

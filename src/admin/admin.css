@@ -709,3 +709,24 @@
   .council-editor .council-fields,
   .council-editor .council-edit-column .council-fields { grid-template-columns: minmax(0, 1fr); }
 }
+/* Account management: existing admin tokens, no new theme or global overrides. */
+.admin-account-guide { display:flex; align-items:flex-start; gap:16px; }
+.admin-account-guide > svg { flex-shrink:0; color:var(--a-accent); margin-top:4px; }
+.admin-account-label { display:grid; gap:8px; font-size:14px; font-weight:600; }
+.admin-account-form { max-width:560px; }
+.admin-account-list,.admin-account-audit { list-style:none; padding:0; margin:0; }
+.admin-account-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:24px 0; border-top:1px solid var(--a-border); }
+.admin-account-person { min-width:0; flex:1 1 260px; overflow-wrap:anywhere; }
+.admin-account-person h3 { font-size:16px; font-weight:600; margin:0; }
+.admin-account-badge { font-size:12px; padding:3px 9px; border:1px solid var(--a-border); border-radius:999px; white-space:nowrap; }
+.admin-account-actions { flex-wrap:wrap; }
+.admin-account-audit li { display:grid; grid-template-columns:170px minmax(0,1fr); gap:16px; border-top:1px solid var(--a-border); padding:16px 0; overflow-wrap:anywhere; }
+.admin-account-audit time { font-size:12px; font-variant-numeric:tabular-nums; opacity:.8; }
+.admin-account-audit strong { font-size:14px; font-weight:600; text-transform:capitalize; }
+.admin-account-audit p { margin:4px 0 0; }
+.admin-account-notice,.admin-account-link { border-left:3px solid var(--a-accent); padding-left:16px; }
+.admin-account-dialog { max-height:90dvh; overflow-y:auto; }
+.admin-account-roles { display:grid; gap:12px; padding:12px; border:1px solid var(--a-border); border-radius:8px; }
+.admin-account-roles label { display:flex; align-items:center; gap:8px; font-size:14px; }
+.admin-account-roles input[type=radio] { width:16px; height:16px; flex-shrink:0; }
+@media(max-width:640px) { .admin-account-audit li { grid-template-columns:1fr; gap:6px; } .admin-account-actions { width:100%; } }

@@ -54,6 +54,7 @@ import { createMysqlPool } from './mysql/connection.mjs';
 import { createIfMissing as defaultCreateIfMissing } from './mysql/auth-repository.mjs';
 import { validatePasswordStrength, hashPassword } from './password.mjs';
 import { runPreflight } from './preflight.mjs';
+import { runOperatorRecovery } from './operator-recovery.mjs';
 
 // ---------------------------------------------------------------------------
 // Internal validators
@@ -159,6 +160,11 @@ export async function runStartupTasks({
       env.TEMP_ADMIN_SETUP_ON_START === 'true' &&
       env.TEMP_ADMIN_SETUP_CONFIRM_SHARED_DATABASE === 'true';
     const doPreflight = env.MYSQL_PREFLIGHT_ON_START === 'true';
+
+    // Recovery has its own strictly gated, serialized transaction. It must never
+    // share a startup with migration, bootstrap or diagnostic preflight.
+    const recovery = await runOperatorRecovery({env, pool: injectedPool, poolFactory, hashFn, logger});
+    if (recovery.status !== 'disabled') return;
 
     // Preflight runs before the fast-exit gate so it can operate even when
     // neither write flag is set. It owns its own pool and closes it internally.
@@ -272,6 +278,7 @@ export async function runStartupTasks({
     // Removes it from this process's copy only — not from the platform secret
     // store or any other process. Silently ignored if env is frozen/sealed.
     try { delete env.TEMP_ADMIN_PASSWORD; } catch { /* env may be frozen in tests */ }
+    try { delete env.OPERATOR_RECOVERY_PASSWORD; } catch { /* best-effort process cleanup only */ }
 
     // Close only a successfully constructed, internally owned pool.
     // A pool supplied via injectedPool is never closed here.

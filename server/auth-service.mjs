@@ -43,6 +43,7 @@
  */
 
 import { randomBytes } from 'node:crypto';
+import { createAccountManagement, accountUser } from './mysql/account-management.mjs';
 import { createMysqlPool } from './mysql/connection.mjs';
 import { verifyPassword, hashPassword } from './password.mjs';
 import { ADMIN_PERMISSIONS } from './admin-policy.mjs';
@@ -319,7 +320,7 @@ export function createAuthService({ env = process.env, pool: injectedPool } = {}
     const body = await readLoginBody(req);
 
     // Input validation.
-    if (typeof body.email !== 'string' || typeof body.password !== 'string') {
+    if (!body || Array.isArray(body) || typeof body !== 'object' || Object.keys(body).some(k=>!['email','password'].includes(k)) || typeof body.email !== 'string' || typeof body.password !== 'string') {
       throw new AuthError(400, 'INVALID_INPUT', 'Email and password are required.');
     }
     const email    = body.email.trim().toLowerCase();
@@ -337,7 +338,8 @@ export function createAuthService({ env = process.env, pool: injectedPool } = {}
     let account = null;
     try {
       const [rows] = await pool.execute(
-        'SELECT id, email, password_hash, disabled FROM admin_accounts WHERE singleton_guard = 0',
+        'SELECT a.id, a.email, a.password_hash, a.disabled, p.display_name, p.access_role, p.activated FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE LOWER(TRIM(a.email)) = ?',
+        [email],
       );
       if (rows.length) account = rows[0];
     } catch {
@@ -364,13 +366,13 @@ export function createAuthService({ env = process.env, pool: injectedPool } = {}
       verified = await hashSem.run(() => verifyPassword(password, account.password_hash));
     } else {
       // No account: verify against dummy hash for comparable timing.
-      await hashSem.run(() => verifyPassword(password, getDummyHash()));
+      await hashSem.run(async () => verifyPassword(password, await getDummyHash()));
     }
 
     // Normalize stored email for comparison.
     const emailMatch = account && account.email.trim().toLowerCase() === email;
 
-    if (!account || account.disabled || !emailMatch || !verified) {
+    if (!account || account.disabled || !Number(account.activated) || !['owner','admin'].includes(account.access_role) || !emailMatch || !verified) {
       // Record failure against account if one exists (DB-backed cooldown).
       if (account) {
         try {
@@ -390,7 +392,7 @@ export function createAuthService({ env = process.env, pool: injectedPool } = {}
     const expiresAt = new Date(now.getTime() + sessionMaxAge * 1000);
     let token;
     try {
-      token = await createSession({ pool, accountId: account.id, expiresAt, now });
+      token = await createSession({ pool, accountId: account.id, expiresAt, now, expectedPasswordHash: account.password_hash });
     } catch {
       throw new AuthError(503, 'AUTH_UNAVAILABLE', 'Authentication service is temporarily unavailable.');
     }
@@ -454,16 +456,16 @@ export function createAuthService({ env = process.env, pool: injectedPool } = {}
     let account;
     try {
       const [rows] = await getPool().execute(
-        'SELECT id, email, disabled FROM admin_accounts WHERE id = ?',
+        'SELECT a.id, a.email, a.disabled, p.display_name, p.access_role, p.activated FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE a.id = ?',
         [session.accountId],
       );
       account = rows[0] || null;
     } catch {
       return { authenticated: false, serviceUnavailable: true };
     }
-    if (!account || account.disabled) return { authenticated: false };
+    if (!account || Number(account.disabled) || !Number(account.activated) || !['owner','admin'].includes(account.access_role)) return { authenticated: false };
 
-    return { authenticated: true, accountId: session.accountId, email: account.email };
+    return { authenticated: true, accountId: session.accountId, email: account.email, user: accountUser(account) };
   }
 
   // ---------------------------------------------------------------------------
@@ -495,10 +497,10 @@ export function createAuthService({ env = process.env, pool: injectedPool } = {}
     // Per-request disabled check.
     try {
       const [rows] = await getPool().execute(
-        'SELECT disabled FROM admin_accounts WHERE id = ?',
+        'SELECT a.disabled,p.activated,p.access_role FROM admin_accounts a JOIN admin_account_profiles p ON p.account_id = a.id WHERE a.id = ?',
         [session.accountId],
       );
-      if (!rows.length || rows[0].disabled) return null;
+      if (!rows.length || Number(rows[0].disabled) || !Number(rows[0].activated) || !['owner','admin'].includes(rows[0].access_role)) return null;
     } catch {
       return null;
     }
@@ -520,7 +522,26 @@ export function createAuthService({ env = process.env, pool: injectedPool } = {}
     }
   }
 
-  return { login, logout, getSession, authorizeAdmin, close };
+  const accounts = createAccountManagement(getPool,{idleTimeoutMs:idleTimeout*1000,maxFailures,cooldownMs});
+  async function accountRequest(req,path) {
+    const read = path === '/api/auth/accounts' && req.method === 'GET';
+    const csrf = checkAuthCsrf(req,appOrigin,!read);if(csrf)throw csrf;
+    if (ipThrottle.check(req)) throw new AuthError(429,'RATE_LIMITED','Too many account requests. Try again later.');
+    const raw = parseCookie(req.headers.cookie)[COOKIE_NAME];
+    if(read)return accounts.list(raw);
+    const body=await readLoginBody(req);
+    if(!body||Array.isArray(body)||typeof body!=='object')throw new AuthError(400,'INVALID_INPUT','Send a JSON object.');
+    const actions={invite:['action','name','email','role','currentPassword'],reset:['action','id','currentPassword'],deactivate:['action','id','currentPassword'],reactivate:['action','id','currentPassword'],role:['action','id','role','currentPassword']};
+    const allowed=path.endsWith('/complete-setup')?['token','password']:path.endsWith('/change-password')?['currentPassword','password']:Object.hasOwn(actions,body.action)?actions[body.action]:null;
+    if(!allowed||Object.keys(body).some(k=>!allowed.includes(k))||(!path.endsWith('/complete-setup')&&(typeof body.currentPassword!=='string'||body.currentPassword.length>1024)))throw new AuthError(400,'INVALID_INPUT','Provide only the required account fields.');
+    try {
+      const result=await hashSem.run(()=>path.endsWith('/complete-setup')?accounts.complete(body.token,body.password):path.endsWith('/change-password')?accounts.change(raw,body):accounts.manage(raw,body,appOrigin));
+      if(result.reauthFailed)throw new AuthError(401,'REAUTH_FAILED','Your current password is incorrect.');
+      if(path.endsWith('/change-password'))result.cookie=buildSetCookie(null,0,appOrigin,true);
+      return result;
+    } finally {body.password='';body.currentPassword='';body.token='';}
+  }
+  return { login, logout, getSession, authorizeAdmin, accountRequest, close };
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,594 @@
+{
+  "checks": [
+    {
+      "tbl": "admin_accounts",
+      "name": "uq_admin_singleton",
+      "clause_sql": "(`singleton_guard` = 0)"
+    }
+  ],
+  "triggers": [],
+  "tables": [
+    {
+      "name": "admin_account_audit",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "admin_account_guard",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "admin_account_profiles",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "admin_account_tokens",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "admin_accounts",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "admin_login_attempts",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "admin_sessions",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "schema_migrations",
+      "engine": "InnoDB"
+    }
+  ],
+  "columns": [
+    {
+      "tbl": "admin_account_audit",
+      "col": "id",
+      "pos": 1,
+      "typ": "bigint unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": "auto_increment"
+    },
+    {
+      "tbl": "admin_account_audit",
+      "col": "at_ms",
+      "pos": 2,
+      "typ": "bigint unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_audit",
+      "col": "actor_id",
+      "pos": 3,
+      "typ": "varchar(160)",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_audit",
+      "col": "action",
+      "pos": 4,
+      "typ": "varchar(64)",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_audit",
+      "col": "target_id",
+      "pos": 5,
+      "typ": "varchar(160)",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_guard",
+      "col": "id",
+      "pos": 1,
+      "typ": "tinyint unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_profiles",
+      "col": "account_id",
+      "pos": 1,
+      "typ": "int unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_profiles",
+      "col": "display_name",
+      "pos": 2,
+      "typ": "varchar(160)",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_profiles",
+      "col": "access_role",
+      "pos": 3,
+      "typ": "enum('owner','admin')",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_profiles",
+      "col": "activated",
+      "pos": 4,
+      "typ": "tinyint",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_tokens",
+      "col": "token_hash",
+      "pos": 1,
+      "typ": "binary(32)",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_tokens",
+      "col": "account_id",
+      "pos": 2,
+      "typ": "int unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_tokens",
+      "col": "purpose",
+      "pos": 3,
+      "typ": "enum('invite','reset')",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "admin_account_tokens",
+      "col": "expires_ms",
+      "pos": 4,
+      "typ": "bigint unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_accounts",
+      "col": "id",
+      "pos": 1,
+      "typ": "int unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": "auto_increment"
+    },
+    {
+      "tbl": "admin_accounts",
+      "col": "singleton_guard",
+      "pos": 2,
+      "typ": "tinyint unsigned",
+      "nullable": "YES",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_accounts",
+      "col": "email",
+      "pos": 3,
+      "typ": "varchar(254)",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "admin_accounts",
+      "col": "password_hash",
+      "pos": 4,
+      "typ": "varchar(512)",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "admin_accounts",
+      "col": "disabled",
+      "pos": 5,
+      "typ": "tinyint",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_accounts",
+      "col": "created_at",
+      "pos": 6,
+      "typ": "timestamp(3)",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_accounts",
+      "col": "updated_at",
+      "pos": 7,
+      "typ": "timestamp(3)",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_login_attempts",
+      "col": "id",
+      "pos": 1,
+      "typ": "int unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": "auto_increment"
+    },
+    {
+      "tbl": "admin_login_attempts",
+      "col": "account_id",
+      "pos": 2,
+      "typ": "int unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_login_attempts",
+      "col": "failed_count",
+      "pos": 3,
+      "typ": "int unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_login_attempts",
+      "col": "locked_until",
+      "pos": 4,
+      "typ": "timestamp(3)",
+      "nullable": "YES",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_login_attempts",
+      "col": "last_attempt",
+      "pos": 5,
+      "typ": "timestamp(3)",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_sessions",
+      "col": "id",
+      "pos": 1,
+      "typ": "bigint unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": "auto_increment"
+    },
+    {
+      "tbl": "admin_sessions",
+      "col": "token_hash",
+      "pos": 2,
+      "typ": "binary(32)",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_sessions",
+      "col": "account_id",
+      "pos": 3,
+      "typ": "int unsigned",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_sessions",
+      "col": "created_at",
+      "pos": 4,
+      "typ": "timestamp(3)",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_sessions",
+      "col": "expires_at",
+      "pos": 5,
+      "typ": "timestamp(3)",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_sessions",
+      "col": "last_seen_at",
+      "pos": 6,
+      "typ": "timestamp(3)",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "admin_sessions",
+      "col": "invalidated",
+      "pos": 7,
+      "typ": "tinyint",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    },
+    {
+      "tbl": "schema_migrations",
+      "col": "name",
+      "pos": 1,
+      "typ": "varchar(160)",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "schema_migrations",
+      "col": "sha256",
+      "pos": 2,
+      "typ": "char(64)",
+      "nullable": "NO",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "extra": ""
+    },
+    {
+      "tbl": "schema_migrations",
+      "col": "applied_at",
+      "pos": 3,
+      "typ": "timestamp",
+      "nullable": "NO",
+      "charset": null,
+      "collation": null,
+      "extra": ""
+    }
+  ],
+  "indexes": [
+    {
+      "tbl": "admin_account_audit",
+      "idx": "PRIMARY",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "id",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_account_guard",
+      "idx": "PRIMARY",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "id",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_account_profiles",
+      "idx": "PRIMARY",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "account_id",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_account_tokens",
+      "idx": "idx_setup_account",
+      "non_unique": 1,
+      "seq": 1,
+      "col": "account_id",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_account_tokens",
+      "idx": "PRIMARY",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "token_hash",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_accounts",
+      "idx": "PRIMARY",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "id",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_accounts",
+      "idx": "uq_admin_singleton_guard",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "singleton_guard",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_login_attempts",
+      "idx": "PRIMARY",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "id",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_login_attempts",
+      "idx": "uq_attempt_account",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "account_id",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_sessions",
+      "idx": "idx_account_active",
+      "non_unique": 1,
+      "seq": 1,
+      "col": "account_id",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_sessions",
+      "idx": "idx_account_active",
+      "non_unique": 1,
+      "seq": 2,
+      "col": "invalidated",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_sessions",
+      "idx": "idx_account_active",
+      "non_unique": 1,
+      "seq": 3,
+      "col": "expires_at",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_sessions",
+      "idx": "idx_expires",
+      "non_unique": 1,
+      "seq": 1,
+      "col": "expires_at",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_sessions",
+      "idx": "PRIMARY",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "id",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "admin_sessions",
+      "idx": "uq_token_hash",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "token_hash",
+      "prefix": null,
+      "typ": "BTREE"
+    },
+    {
+      "tbl": "schema_migrations",
+      "idx": "PRIMARY",
+      "non_unique": 0,
+      "seq": 1,
+      "col": "name",
+      "prefix": null,
+      "typ": "BTREE"
+    }
+  ],
+  "foreignKeys": [
+    {
+      "tbl": "admin_account_profiles",
+      "name": "fk_profile_account",
+      "col": "account_id",
+      "ref_tbl": "admin_accounts",
+      "ref_col": "id",
+      "local_ref": 1,
+      "update_rule": "NO ACTION",
+      "delete_rule": "NO ACTION"
+    },
+    {
+      "tbl": "admin_account_tokens",
+      "name": "fk_setup_account",
+      "col": "account_id",
+      "ref_tbl": "admin_accounts",
+      "ref_col": "id",
+      "local_ref": 1,
+      "update_rule": "NO ACTION",
+      "delete_rule": "NO ACTION"
+    },
+    {
+      "tbl": "admin_login_attempts",
+      "name": "fk_attempt_account",
+      "col": "account_id",
+      "ref_tbl": "admin_accounts",
+      "ref_col": "id",
+      "local_ref": 1,
+      "update_rule": "NO ACTION",
+      "delete_rule": "CASCADE"
+    },
+    {
+      "tbl": "admin_sessions",
+      "name": "fk_session_account",
+      "col": "account_id",
+      "ref_tbl": "admin_accounts",
+      "ref_col": "id",
+      "local_ref": 1,
+      "update_rule": "NO ACTION",
+      "delete_rule": "CASCADE"
+    }
+  ]
+}

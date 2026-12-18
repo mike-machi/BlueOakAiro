@@ -27,7 +27,7 @@
  *   UNAUTHENTICATED       — 401: no valid session (from content-api on /api/admin/*)
  */
 
-const AUTH_PATHS = new Set(['/api/auth/login', '/api/auth/logout', '/api/auth/me']);
+const AUTH_PATHS = new Set(['/api/auth/login', '/api/auth/logout', '/api/auth/me', '/api/auth/accounts', '/api/auth/complete-setup', '/api/auth/change-password']);
 
 function send(res, status, payload) {
   res.writeHead(status, {
@@ -48,6 +48,17 @@ export function createAuthRoutes({ authService, logger = console }) {
     if (!AUTH_PATHS.has(pathname)) return false;
 
     try {
+      if (!authService) {
+        send(res, 503, { error: { code: 'AUTH_NOT_CONFIGURED', message: 'Administrator sign-in is not configured.' } });
+        return true;
+      }
+      if (['/api/auth/accounts','/api/auth/complete-setup','/api/auth/change-password'].includes(pathname)) {
+        const read = pathname === '/api/auth/accounts' && req.method === 'GET';
+        if (!read && req.method !== 'POST') { send(res,405,{error:{code:'METHOD_NOT_ALLOWED',message:'Use POST.'}});return true; }
+        const result = await authService.accountRequest(req,pathname);
+        if (result.cookie) { res.setHeader('Set-Cookie',result.cookie);delete result.cookie; }
+        send(res,200,result);return true;
+      }
       // POST /api/auth/login
       if (pathname === '/api/auth/login') {
         if (req.method !== 'POST') {
@@ -84,7 +95,7 @@ export function createAuthRoutes({ authService, logger = console }) {
           return true;
         }
         if (session.authenticated) {
-          send(res, 200, { authenticated: true, email: session.email });
+          send(res, 200, { authenticated: true, email: session.email, user: session.user });
         } else {
           send(res, 200, { authenticated: false });
         }

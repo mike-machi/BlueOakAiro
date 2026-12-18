@@ -700,6 +700,7 @@ function fakeConnection({
     async execute(sql, params = []) {
       log.sql.push(sql.trim());
       log.params.push(params);
+      if (sql.includes('FROM admin_account_guard')) return [[{id:1}]];
       if (sql.includes('FOR UPDATE')) {
         return [existingRow ? [existingRow] : []];
       }

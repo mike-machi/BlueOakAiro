@@ -65,12 +65,13 @@ function Shell() {
   const unsaved = dirty || council.dirty || editorPending || council.editorPending;
   const [dark, setDark] = useState(false);
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     getSession().then((s) => {
-      if (s.authenticated && s.email) setSessionEmail(s.email);
+      if (s.authenticated && s.email) { setSessionEmail(s.email);setIsOwner(s.user?.role==='owner'); }
     });
   }, []);
 
@@ -99,7 +100,7 @@ function Shell() {
           </div>
         </div>
         <nav className="admin-nav" aria-label="Administration">
-          {navigation.map((item) => (
+          {[...navigation, ...(isOwner ? [{to:'/admin/administrators',label:'Administrators',icon:Users}] : []), {to:'/admin/my-password',label:'My password',icon:Settings}].map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
