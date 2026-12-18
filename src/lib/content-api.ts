@@ -19,6 +19,8 @@ export interface ContentStatus { source: "bundled" | "mysql"; authentication_con
 export interface SessionStatus {
   authenticated: boolean;
   email?: string;
+  serviceUnavailable?: boolean;
+  user?: {id:string;name:string;email:string;role:'owner'|'admin'};
 }
 
 export class ContentApiError extends Error {
@@ -79,11 +81,11 @@ export async function getSession(): Promise<SessionStatus> {
       cache: "no-store",
       headers: AUTH_HEADERS,
     });
-    if (!response.ok) return { authenticated: false };
+    if (!response.ok) return { authenticated: false, serviceUnavailable: response.status >= 500 };
     const data = await response.json() as SessionStatus;
     return typeof data.authenticated === "boolean" ? data : { authenticated: false };
   } catch {
-    return { authenticated: false };
+    return { authenticated: false, serviceUnavailable: true };
   }
 }
 

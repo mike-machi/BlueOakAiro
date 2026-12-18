@@ -1,0 +1,14 @@
+import {useState,type FormEvent} from 'react';
+import {Link} from 'react-router-dom';
+
+import {Button} from '../../components/ui/button';
+import {Input} from '../../components/ui/input';
+import {accountRequest} from '../../lib/admin-accounts-api';
+
+export default function AccountSecurityPage(){
+ const [currentPassword,setCurrent]=useState(''),[password,setPassword]=useState(''),[confirmation,setConfirmation]=useState(''),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState('');
+ async function submit(e:FormEvent){e.preventDefault();setError('');if(password!==confirmation){setError('The new passwords do not match.');return;}setBusy(true);try{await accountRequest('/api/auth/change-password',{currentPassword,password});setCurrent('');setPassword('');setConfirmation('');setDone(true);window.location.assign('/admin/login');}catch(e){setError(e instanceof Error?e.message:'Unable to change password.');}finally{setBusy(false);}}
+ return <div className="admin-page admin-stack"><header><p className="admin-eyebrow">Your account</p><h1 className="admin-title">My password</h1><p className="admin-description">Keep your administrator sign-in private. Owners never need to know your password.</p></header>
+ {done?<section className="admin-panel admin-stack" role="status"><h2>Password changed</h2><p>All your sessions are signed out. Sign in again with the new password.</p><Button asChild><Link to="/admin/login">Sign in again</Link></Button></section>:<form onSubmit={submit} className="admin-panel admin-stack admin-account-form"><h2 className="admin-section-title">Change password</h2><p className="admin-help">Use 15–128 characters with uppercase and lowercase letters, a number, and a symbol. Changing your password signs out all your sessions and cancels outstanding password links.</p><label className="admin-account-label" htmlFor="current-password">Current password<Input id="current-password" type="password" autoComplete="current-password" required disabled={busy} value={currentPassword} onChange={e=>setCurrent(e.target.value)}/></label><label className="admin-account-label" htmlFor="new-password">New password<Input id="new-password" type="password" autoComplete="new-password" minLength={15} maxLength={128} required disabled={busy} value={password} onChange={e=>setPassword(e.target.value)}/></label><label className="admin-account-label" htmlFor="confirm-password">Confirm new password<Input id="confirm-password" type="password" autoComplete="new-password" minLength={15} maxLength={128} required disabled={busy} value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>{error&&<p role="alert" className="admin-error">{error}</p>}<Button type="submit" disabled={busy}>{busy?'Changing password…':'Change password & sign out'}</Button></form>}
+ </div>;
+}

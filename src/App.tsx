@@ -37,6 +37,9 @@ import AnnouncementsManagerPage from "./admin/pages/AnnouncementsManagerPage";
 import MeetingsManagerPage from "./admin/pages/MeetingsManagerPage";
 import CouncilManagerPage from "./admin/pages/CouncilManagerPage";
 import SetupPage from "./admin/pages/SetupPage";
+import AdministratorsPage from './admin/pages/AdministratorsPage';
+import AccountSecurityPage from './admin/pages/AccountSecurityPage';
+import AccountSetupPage from './admin/pages/AccountSetupPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -88,6 +91,7 @@ export default function App() {
         </Route>
         {/* Admin CMS (not wrapped in the public Layout) */}
         <Route path="/admin/login" element={<LoginPage />} />
+        <Route path="/admin/account-setup" element={<AccountSetupPage />} />
         <Route path="/admin" element={<AdminAuthGuard />}>
           <Route element={<AdminLayout />}>
             <Route index element={<DashboardPage />} />
@@ -96,6 +100,8 @@ export default function App() {
             <Route path="meetings" element={<MeetingsManagerPage />} />
             <Route path="councils" element={<CouncilManagerPage />} />
             <Route path="setup" element={<SetupPage />} />
+            <Route path="administrators" element={<AdministratorsPage />} />
+            <Route path="my-password" element={<AccountSecurityPage />} />
           </Route>
         </Route>
       </Routes>
