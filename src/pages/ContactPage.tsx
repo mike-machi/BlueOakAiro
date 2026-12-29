@@ -235,7 +235,7 @@ export default function ContactPage() {
             <div className="aspect-video bg-gray-100 relative">
               <iframe
                 title="Blue Oak Charter School Location"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3071.5!2d-121.8477!3d39.7289!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808327b1234567%3A0xabcdef1234567890!2s2485%20Apodaca%20Pl%2C%20Chico%2C%20CA%2095928!5e0!3m2!1sen!2sus!4v1700000000001!5m2!1sen!2sus"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1299.2344326248867!2d-121.79033846874948!3d39.73553262511954!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8082d8844010d4df%3A0x1e5b10c96f0da1ac!2sBlue%20Oak%20Charter%20School!5e1!3m2!1sen!2sus!4v1798577168638!5m2!1sen!2sus"
                 className="absolute inset-0 w-full h-full"
                 style={{ border: 0 }}
                 allowFullScreen
