@@ -30,6 +30,8 @@ const fieldTripCosts = [
 export default function DonatePage() {
   return (
     <>
+      <title>Support Blue Oak — Blue Oak Charter School</title>
+      <meta name="description" content="Support Blue Oak Charter School through donations, volunteering, and community programs. Your generosity directly benefits students in our Waldorf-inspired K-8 public charter school in Chico, CA." />
       <PageHeader
         title="Support Blue Oak"
         subtitle="Your generosity makes a difference in every child's education"
@@ -128,7 +130,7 @@ export default function DonatePage() {
                     <div>
                       <p className="font-semibold text-gray-900 text-sm">Mail or Phone</p>
                       <p className="text-xs text-gray-500">
-                        Mail checks to: 450 W. East Ave, Chico, CA 95926. Call (530) 879-7483.
+                        Mail checks to: 2485 Apodaca Pl, Chico, CA 95928. Call (530) 879-7483.
                       </p>
                     </div>
                   </div>

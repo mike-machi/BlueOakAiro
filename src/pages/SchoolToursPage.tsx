@@ -40,6 +40,8 @@ const tourTips = [
 export default function SchoolToursPage() {
   return (
     <>
+      <title>School Tours — Blue Oak Charter School</title>
+      <meta name="description" content="Schedule a tour of Blue Oak Charter School in Chico, CA. Visit our classrooms, meet our teachers, and experience our Waldorf-inspired K-8 public charter school community firsthand." />
       <PageHeader
         title="School Tours"
         subtitle="The best way to know Blue Oak is to visit. Come see our classrooms, meet our teachers, and feel the community."
@@ -99,7 +101,7 @@ export default function SchoolToursPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-gray-900">Location</p>
-                    <p className="text-gray-600">450 W. East Ave, Chico, CA 95926</p>
+                    <p className="text-gray-600">2485 Apodaca Pl, Chico, CA 95928</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">

@@ -30,8 +30,8 @@ const contactInfo = [
   {
     icon: MapPin,
     label: "Address",
-    value: "450 W. East Ave, Chico, CA 95926",
-    href: "https://maps.google.com/?q=450+W+East+Ave+Chico+CA+95926",
+    value: "2485 Apodaca Pl, Chico, CA 95928",
+    href: "https://maps.google.com/?q=2485+Apodaca+Pl+Chico+CA+95928",
     color: "bg-oak-green/10 text-oak-green",
   },
 ];
@@ -235,7 +235,7 @@ export default function ContactPage() {
             <div className="aspect-video bg-gray-100 relative">
               <iframe
                 title="Blue Oak Charter School Location"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3071.5!2d-121.8477!3d39.7289!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808327ed47e5c3c7%3A0x7cc2f93b8c0e7c0a!2s450%20W%20East%20Ave%2C%20Chico%2C%20CA%2095926!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3071.5!2d-121.8477!3d39.7289!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808327b1234567%3A0xabcdef1234567890!2s2485%20Apodaca%20Pl%2C%20Chico%2C%20CA%2095928!5e0!3m2!1sen!2sus!4v1700000000001!5m2!1sen!2sus"
                 className="absolute inset-0 w-full h-full"
                 style={{ border: 0 }}
                 allowFullScreen
@@ -246,10 +246,10 @@ export default function ContactPage() {
             <div className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <p className="font-semibold text-gray-900">Blue Oak Charter School</p>
-                <p className="text-gray-600">450 W. East Ave, Chico, CA 95926</p>
+                <p className="text-gray-600">2485 Apodaca Pl, Chico, CA 95928</p>
               </div>
               <a
-                href="https://maps.google.com/?q=450+W+East+Ave+Chico+CA+95926"
+                href="https://maps.google.com/?q=2485+Apodaca+Pl+Chico+CA+95928"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-oak-blue hover:bg-oak-blue-dark text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200"
