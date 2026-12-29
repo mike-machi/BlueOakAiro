@@ -5,34 +5,6 @@ import {
 } from "lucide-react";
 import PageHeader from "../components/shared/PageHeader";
 
-const contactInfo = [
-  {
-    icon: Phone,
-    label: "Phone & Fax",
-    lines: [
-      { sublabel: "Phone", value: "(530) 879-7483", href: "tel:530-879-7483" },
-      { sublabel: "Fax",   value: "(530) 879-7490", href: null },
-    ],
-    color: "bg-oak-blue/10 text-oak-blue",
-  },
-  {
-    icon: Mail,
-    label: "Email",
-    lines: [
-      { sublabel: null, value: "info@blueoakcharterschool.org", href: "mailto:info@blueoakcharterschool.org" },
-    ],
-    color: "bg-oak-teal/10 text-oak-teal",
-  },
-  {
-    icon: MapPin,
-    label: "Address",
-    lines: [
-      { sublabel: null, value: "2485 Apodaca Pl, Chico, CA 95928", href: "https://maps.google.com/?q=2485+Apodaca+Pl+Chico+CA+95928" },
-    ],
-    color: "bg-oak-green/10 text-oak-green",
-  },
-];
-
 const departments = [
   {
     title: "Front Office",
@@ -83,36 +55,40 @@ export default function ContactPage() {
       {/* Contact Info Cards */}
       <section className="py-10 lg:py-14 bg-white">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col sm:flex-row gap-6 mb-10 items-start">
-            {contactInfo.map((item, i) => (
-              <div key={i} className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300">
-                <div className={`w-12 h-12 ${item.color} rounded-xl flex items-center justify-center mb-4`}>
-                  <item.icon className="w-6 h-6" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+            {/* Phone & Fax */}
+            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300">
+              <div className="w-12 h-12 bg-oak-blue/10 text-oak-blue rounded-xl flex items-center justify-center mb-4">
+                <Phone className="w-6 h-6" />
+              </div>
+              <p className="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">Phone &amp; Fax</p>
+              <div className="flex gap-6">
+                <div>
+                  <p className="text-xs text-gray-400 mb-0.5">Phone</p>
+                  <a href="tel:530-879-7483" className="text-gray-900 font-semibold hover:text-oak-blue transition-colors">(530) 879-7483</a>
                 </div>
-                <p className="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">{item.label}</p>
-                <div className={item.lines.length > 1 && item.lines.every(l => l.sublabel) ? "flex gap-6" : "space-y-2"}>
-                  {item.lines.map((line, j) => (
-                    <div key={j}>
-                      {line.sublabel && (
-                        <p className="text-xs text-gray-400 mb-0.5">{line.sublabel}</p>
-                      )}
-                      {line.href ? (
-                        <a
-                          href={line.href}
-                          target={line.href.startsWith("http") ? "_blank" : undefined}
-                          rel={line.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                          className="text-gray-900 font-semibold hover:text-oak-blue transition-colors break-all"
-                        >
-                          {line.value}
-                        </a>
-                      ) : (
-                        <p className="text-gray-900 font-semibold">{line.value}</p>
-                      )}
-                    </div>
-                  ))}
+                <div>
+                  <p className="text-xs text-gray-400 mb-0.5">Fax</p>
+                  <p className="text-gray-900 font-semibold">(530) 879-7490</p>
                 </div>
               </div>
-            ))}
+            </div>
+            {/* Email */}
+            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300">
+              <div className="w-12 h-12 bg-oak-teal/10 text-oak-teal rounded-xl flex items-center justify-center mb-4">
+                <Mail className="w-6 h-6" />
+              </div>
+              <p className="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">Email</p>
+              <a href="mailto:info@blueoakcharterschool.org" className="text-gray-900 font-semibold hover:text-oak-blue transition-colors break-all">info@blueoakcharterschool.org</a>
+            </div>
+            {/* Address */}
+            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300">
+              <div className="w-12 h-12 bg-oak-green/10 text-oak-green rounded-xl flex items-center justify-center mb-4">
+                <MapPin className="w-6 h-6" />
+              </div>
+              <p className="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">Address</p>
+              <a href="https://maps.google.com/?q=2485+Apodaca+Pl+Chico+CA+95928" target="_blank" rel="noopener noreferrer" className="text-gray-900 font-semibold hover:text-oak-blue transition-colors">2485 Apodaca Pl, Chico, CA 95928</a>
+            </div>
           </div>
 
           {/* Office Hours */}
