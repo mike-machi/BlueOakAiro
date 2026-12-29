@@ -139,7 +139,7 @@ export default function ContactPage() {
               </p>
               <div className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
                 <iframe
-                  src="https://docs.google.com/forms/d/e/1FAIpQLSdYL0GIsNosw0kFrPXYVQfRX_Qyn12MtJ-trbMPL5f8aNPT7A/viewform?embedded=true"
+                  src="https://forms.gle/kE8ng5rmYyNGiqWZ7"
                   title="Contact Us"
                   width="100%"
                   height="900"
