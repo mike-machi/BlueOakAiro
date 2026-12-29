@@ -90,7 +90,7 @@ export default function ContactPage() {
                   <item.icon className="w-6 h-6" />
                 </div>
                 <p className="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">{item.label}</p>
-                <div className="space-y-2">
+                <div className={item.lines.length > 1 && item.lines.every(l => l.sublabel) ? "flex gap-6" : "space-y-2"}>
                   {item.lines.map((line, j) => (
                     <div key={j}>
                       {line.sublabel && (
