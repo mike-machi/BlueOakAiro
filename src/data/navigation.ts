@@ -56,6 +56,7 @@ export const navigation: NavItem[] = [
       { label: "After School Programs", href: "/resources/after-school", description: "Extended day programs" },
       { label: "Attendance & Absences", href: "/resources/attendance", description: "Reporting absences" },
       { label: "Calendar & Events", href: "/resources/calendar", description: "School calendar" },
+      { label: "Student Records Request", href: "https://forms.gle/VELtGHhADCk5Dy256", external: true, description: "Request student records" },
     ],
   },
   {
