@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Phone, Mail, MapPin, Clock, Send, Users, Briefcase,
-  ExternalLink, CheckCircle, ArrowRight
+  Phone, Mail, MapPin, Clock, Users, Briefcase,
+  ExternalLink, ArrowRight
 } from "lucide-react";
 import PageHeader from "../components/shared/PageHeader";
 
@@ -73,38 +72,11 @@ const departments = [
   },
 ];
 
-const subjects = [
-  "General Inquiry",
-  "Enrollment / Admissions",
-  "School Tours",
-  "Attendance / Absences",
-  "Academic Questions",
-  "Volunteering",
-  "Donations / Fundraising",
-  "Employment Opportunities",
-  "Website Feedback",
-  "Other",
-];
-
 export default function ContactPage() {
-  const [formState, setFormState] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    subject: "",
-    message: "",
-  });
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // In production, this would send to a server endpoint
-    setSubmitted(true);
-  };
-
   return (
     <>
+      <title>Contact Us — Blue Oak Charter School</title>
+      <meta name="description" content="Get in touch with Blue Oak Charter School. Find phone, email, office hours, and department contacts, or send us a message using our online form." />
       <PageHeader
         title="Contact Us"
         subtitle="We'd love to hear from you. Reach out by phone, email, or visit us on campus."
@@ -157,141 +129,28 @@ export default function ContactPage() {
 
           {/* Main Grid: Form + Departments */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-10">
-            {/* Contact Form */}
+            {/* Contact Form — Google Form embed */}
             <div className="lg:col-span-3">
               <h2 className="text-2xl sm:text-3xl font-heading font-bold text-gray-900 mb-2">
                 Send Us a Message
               </h2>
-              <p className="text-gray-600 mb-8">
+              <p className="text-gray-600 mb-6">
                 Fill out the form below and we'll get back to you as soon as possible.
               </p>
-
-              {submitted ? (
-                <div className="bg-oak-green/5 border border-oak-green/20 rounded-2xl p-10 text-center">
-                  <div className="w-16 h-16 bg-oak-green/10 rounded-full flex items-center justify-center mx-auto mb-5">
-                    <CheckCircle className="w-8 h-8 text-oak-green" />
-                  </div>
-                  <h3 className="text-xl font-heading font-bold text-gray-900 mb-2">
-                    Message Sent!
-                  </h3>
-                  <p className="text-gray-600 mb-6">
-                    Thank you for reaching out. We'll respond within 1-2 business days.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormState({ firstName: "", lastName: "", email: "", phone: "", subject: "", message: "" });
-                    }}
-                    className="text-oak-blue font-semibold hover:text-oak-blue-dark transition-colors"
-                  >
-                    Send another message
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                      <label htmlFor="firstName" className="block text-sm font-semibold text-gray-700 mb-2">
-                        First Name <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        id="firstName"
-                        type="text"
-                        required
-                        value={formState.firstName}
-                        onChange={(e) => setFormState({ ...formState, firstName: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-oak-blue focus:ring-2 focus:ring-oak-blue/20 outline-none transition-all text-gray-900"
-                        placeholder="Your first name"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="lastName" className="block text-sm font-semibold text-gray-700 mb-2">
-                        Last Name <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        id="lastName"
-                        type="text"
-                        required
-                        value={formState.lastName}
-                        onChange={(e) => setFormState({ ...formState, lastName: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-oak-blue focus:ring-2 focus:ring-oak-blue/20 outline-none transition-all text-gray-900"
-                        placeholder="Your last name"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                      <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-                        Email <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        id="email"
-                        type="email"
-                        required
-                        value={formState.email}
-                        onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-oak-blue focus:ring-2 focus:ring-oak-blue/20 outline-none transition-all text-gray-900"
-                        placeholder="your@email.com"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="phone" className="block text-sm font-semibold text-gray-700 mb-2">
-                        Phone
-                      </label>
-                      <input
-                        id="phone"
-                        type="tel"
-                        value={formState.phone}
-                        onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-oak-blue focus:ring-2 focus:ring-oak-blue/20 outline-none transition-all text-gray-900"
-                        placeholder="(530) 555-0123"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="subject" className="block text-sm font-semibold text-gray-700 mb-2">
-                      Subject <span className="text-red-400">*</span>
-                    </label>
-                    <select
-                      id="subject"
-                      required
-                      value={formState.subject}
-                      onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-oak-blue focus:ring-2 focus:ring-oak-blue/20 outline-none transition-all text-gray-900 bg-white"
-                    >
-                      <option value="">Select a subject...</option>
-                      {subjects.map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="message" className="block text-sm font-semibold text-gray-700 mb-2">
-                      Message <span className="text-red-400">*</span>
-                    </label>
-                    <textarea
-                      id="message"
-                      required
-                      rows={5}
-                      value={formState.message}
-                      onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-oak-blue focus:ring-2 focus:ring-oak-blue/20 outline-none transition-all text-gray-900 resize-y"
-                      placeholder="How can we help?"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="inline-flex items-center justify-center gap-2 bg-oak-blue hover:bg-oak-blue-dark text-white font-semibold px-8 py-4 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg w-full sm:w-auto"
-                  >
-                    <Send className="w-5 h-5" />
-                    Send Message
-                  </button>
-                </form>
-              )}
+              <div className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
+                <iframe
+                  src="https://docs.google.com/forms/d/e/1FAIpQLSdYL0GIsNosw0kFrPXYVQfRX_Qyn12MtJ-trbMPL5f8aNPT7A/viewform?embedded=true"
+                  title="Contact Us"
+                  width="100%"
+                  height="900"
+                  frameBorder="0"
+                  marginHeight={0}
+                  marginWidth={0}
+                  className="block w-full"
+                >
+                  Loading form…
+                </iframe>
+              </div>
             </div>
 
             {/* Department Directory */}
