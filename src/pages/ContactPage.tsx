@@ -83,7 +83,7 @@ export default function ContactPage() {
       {/* Contact Info Cards */}
       <section className="py-10 lg:py-14 bg-white">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10 items-start">
+          <div className="flex flex-col sm:flex-row gap-6 mb-10 items-start">
             {contactInfo.map((item, i) => (
               <div key={i} className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300">
                 <div className={`w-12 h-12 ${item.color} rounded-xl flex items-center justify-center mb-4`}>
