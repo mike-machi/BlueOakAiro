@@ -8,30 +8,27 @@ import PageHeader from "../components/shared/PageHeader";
 const contactInfo = [
   {
     icon: Phone,
-    label: "Phone",
-    value: "(530) 879-7483",
-    href: "tel:530-879-7483",
+    label: "Phone & Fax",
+    lines: [
+      { sublabel: "Phone", value: "(530) 879-7483", href: "tel:530-879-7483" },
+      { sublabel: "Fax",   value: "(530) 879-7490", href: null },
+    ],
     color: "bg-oak-blue/10 text-oak-blue",
-  },
-  {
-    icon: Phone,
-    label: "Fax",
-    value: "(530) 879-7490",
-    href: null,
-    color: "bg-gray-100 text-gray-500",
   },
   {
     icon: Mail,
     label: "Email",
-    value: "info@blueoakcharterschool.org",
-    href: "mailto:info@blueoakcharterschool.org",
+    lines: [
+      { sublabel: null, value: "info@blueoakcharterschool.org", href: "mailto:info@blueoakcharterschool.org" },
+    ],
     color: "bg-oak-teal/10 text-oak-teal",
   },
   {
     icon: MapPin,
     label: "Address",
-    value: "2485 Apodaca Pl, Chico, CA 95928",
-    href: "https://maps.google.com/?q=2485+Apodaca+Pl+Chico+CA+95928",
+    lines: [
+      { sublabel: null, value: "2485 Apodaca Pl, Chico, CA 95928", href: "https://maps.google.com/?q=2485+Apodaca+Pl+Chico+CA+95928" },
+    ],
     color: "bg-oak-green/10 text-oak-green",
   },
 ];
@@ -86,25 +83,34 @@ export default function ContactPage() {
       {/* Contact Info Cards */}
       <section className="py-10 lg:py-14 bg-white">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
             {contactInfo.map((item, i) => (
               <div key={i} className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300">
                 <div className={`w-12 h-12 ${item.color} rounded-xl flex items-center justify-center mb-4`}>
                   <item.icon className="w-6 h-6" />
                 </div>
-                <p className="text-sm font-medium text-gray-400 uppercase tracking-wider mb-1">{item.label}</p>
-                {item.href ? (
-                  <a
-                    href={item.href}
-                    target={item.href.startsWith("http") ? "_blank" : undefined}
-                    rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="text-gray-900 font-semibold hover:text-oak-blue transition-colors break-all"
-                  >
-                    {item.value}
-                  </a>
-                ) : (
-                  <p className="text-gray-900 font-semibold">{item.value}</p>
-                )}
+                <p className="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">{item.label}</p>
+                <div className="space-y-2">
+                  {item.lines.map((line, j) => (
+                    <div key={j}>
+                      {line.sublabel && (
+                        <p className="text-xs text-gray-400 mb-0.5">{line.sublabel}</p>
+                      )}
+                      {line.href ? (
+                        <a
+                          href={line.href}
+                          target={line.href.startsWith("http") ? "_blank" : undefined}
+                          rel={line.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                          className="text-gray-900 font-semibold hover:text-oak-blue transition-colors break-all"
+                        >
+                          {line.value}
+                        </a>
+                      ) : (
+                        <p className="text-gray-900 font-semibold">{line.value}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
