@@ -57,12 +57,12 @@ export default function ContactPage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
             {/* Phone & Fax */}
-            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300">
+            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300 flex flex-col items-center justify-center text-center">
               <div className="w-12 h-12 bg-oak-blue/10 text-oak-blue rounded-xl flex items-center justify-center mb-4">
                 <Phone className="w-6 h-6" />
               </div>
               <p className="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">Phone &amp; Fax</p>
-              <div className="flex gap-6">
+              <div className="flex gap-6 justify-center">
                 <div>
                   <p className="text-xs text-gray-400 mb-0.5">Phone</p>
                   <a href="tel:530-879-7483" className="text-gray-900 font-semibold hover:text-oak-blue transition-colors">(530) 879-7483</a>
@@ -74,7 +74,7 @@ export default function ContactPage() {
               </div>
             </div>
             {/* Email */}
-            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300">
+            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300 flex flex-col items-center justify-center text-center">
               <div className="w-12 h-12 bg-oak-teal/10 text-oak-teal rounded-xl flex items-center justify-center mb-4">
                 <Mail className="w-6 h-6" />
               </div>
@@ -82,7 +82,7 @@ export default function ContactPage() {
               <a href="mailto:info@blueoakcharterschool.org" className="text-gray-900 font-semibold hover:text-oak-blue transition-colors break-all">info@blueoakcharterschool.org</a>
             </div>
             {/* Address */}
-            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300">
+            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:border-transparent transition-all duration-300 flex flex-col items-center justify-center text-center">
               <div className="w-12 h-12 bg-oak-green/10 text-oak-green rounded-xl flex items-center justify-center mb-4">
                 <MapPin className="w-6 h-6" />
               </div>
