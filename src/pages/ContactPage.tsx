@@ -87,7 +87,7 @@ export default function ContactPage() {
                 <MapPin className="w-6 h-6" />
               </div>
               <p className="text-sm font-medium text-gray-400 uppercase tracking-wider mb-3">Address</p>
-              <a href="https://maps.google.com/?q=2485+Apodaca+Pl+Chico+CA+95928" target="_blank" rel="noopener noreferrer" className="text-gray-900 font-semibold hover:text-oak-blue transition-colors">2485 Apodaca Pl, Chico, CA 95928</a>
+              <a href="https://maps.google.com/?q=2485+Apodaca+Place+Chico+CA+95928" target="_blank" rel="noopener noreferrer" className="text-gray-900 font-semibold hover:text-oak-blue transition-colors">2485 Apodaca Place, Chico, CA 95928</a>
             </div>
           </div>
 
@@ -228,10 +228,10 @@ export default function ContactPage() {
             <div className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <p className="font-semibold text-gray-900">Blue Oak Charter School</p>
-                <p className="text-gray-600">2485 Apodaca Pl, Chico, CA 95928</p>
+                <p className="text-gray-600">2485 Apodaca Place, Chico, CA 95928</p>
               </div>
               <a
-                href="https://maps.google.com/?q=2485+Apodaca+Pl+Chico+CA+95928"
+                href="https://maps.google.com/?q=2485+Apodaca+Place+Chico+CA+95928"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-oak-blue hover:bg-oak-blue-dark text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200"

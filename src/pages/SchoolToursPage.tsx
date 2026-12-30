@@ -101,7 +101,7 @@ export default function SchoolToursPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-gray-900">Location</p>
-                    <p className="text-gray-600">2485 Apodaca Pl, Chico, CA 95928</p>
+                    <p className="text-gray-600">2485 Apodaca Place, Chico, CA 95928</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">

@@ -73,7 +73,7 @@ export const quickLinks = {
   phone: "(530) 879-7483",
   fax: "(530) 879-7490",
   email: "info@blueoakcharterschool.org",
-  address: "2485 Apodaca Pl, Chico, CA 95928",
+  address: "2485 Apodaca Place, Chico, CA 95928",
   interestForm: "https://docs.google.com/forms/d/e/1FAIpQLSeKEAIfZdvR4TnWW5ALyjUB0b_gHxfreVuFrtN3w1J4XdDVSQ/viewform",
   social: {
     facebook: "https://www.facebook.com/blueoakcharterschool/",

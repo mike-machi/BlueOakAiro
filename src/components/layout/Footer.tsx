@@ -97,14 +97,14 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://maps.google.com/?q=2485+Apodaca+Pl+Chico+CA+95928"
+                  href="https://maps.google.com/?q=2485+Apodaca+Place+Chico+CA+95928"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start gap-3 text-sm text-white/70 hover:text-white transition-colors"
                 >
                   <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <div>
-                    2485 Apodaca Pl<br />
+                    2485 Apodaca Place<br />
                     Chico, CA 95928
                   </div>
                 </a>

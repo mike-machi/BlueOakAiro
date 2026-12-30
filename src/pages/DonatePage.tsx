@@ -130,7 +130,7 @@ export default function DonatePage() {
                     <div>
                       <p className="font-semibold text-gray-900 text-sm">Mail or Phone</p>
                       <p className="text-xs text-gray-500">
-                        Mail checks to: 2485 Apodaca Pl, Chico, CA 95928. Call (530) 879-7483.
+                        Mail checks to: 2485 Apodaca Place, Chico, CA 95928. Call (530) 879-7483.
                       </p>
                     </div>
                   </div>
