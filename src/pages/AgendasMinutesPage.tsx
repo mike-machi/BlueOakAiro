@@ -72,7 +72,7 @@ function CommitteeSection({ committee, year, bundled }: { committee: Committee; 
           <div className="px-4 sm:px-5 py-4">
             <h4 className="font-semibold text-sm text-gray-900">{year.label} Meeting Documents</h4>
             <p className="text-xs text-gray-500 mt-1">{year.period}</p>
-            <p className="text-xs text-gray-500 mt-2">{bundled ? "Monthly document slots are shown below. A month without files does not confirm a meeting date." : "Only published, confirmed meeting records are listed below."}</p>
+
           </div>
           {committee.meetings.length === 0 && (
             <div className="px-4 sm:px-5 py-5 text-sm text-gray-600">
