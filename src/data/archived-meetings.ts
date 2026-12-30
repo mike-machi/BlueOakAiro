@@ -3528,6 +3528,7 @@ export const archivedYears: ArchivedYear[] = [
           },
           {
             "date": "April 20, 2021",
+            "note": "Special Meeting",
             "agendaUrls": [
               {
                 "url": "/docs/archive/2021-04_04.20-Special-Agenda.pdf",
