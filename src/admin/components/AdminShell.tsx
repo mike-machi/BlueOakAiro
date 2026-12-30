@@ -30,7 +30,6 @@ const navigation = [
   },
   { to: "/admin/meetings", label: "Agendas & Minutes", icon: FileText },
   { to: "/admin/councils", label: "Council Membership", icon: Users },
-  { to: "/admin/setup", label: "Setup & backups", icon: Settings },
 ];
 class AdminBoundary extends Component<
   { children: ReactNode },

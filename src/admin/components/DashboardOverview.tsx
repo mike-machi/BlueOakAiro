@@ -84,6 +84,6 @@ export default function DashboardOverview() {
           <span className="admin-inline-link">Open meetings <ArrowRight size={14}/></span>
         </Link>
     </div>
-    <aside className="admin-dashboard-tip" aria-label="Saving and publishing"><strong>Save &amp; Update. One action.</strong><p className="admin-muted">In MySQL mode, Staff and Announcements save selected changes and update the public website together. Archive, restore, pin and ordering actions take effect immediately. No separate Publish or workspace-save step is needed. Council Membership retains its existing controls.</p><Link to="/admin/setup" className="admin-inline-link">Backups, recovery & meeting migration <ArrowRight size={14}/></Link></aside>
+    <aside className="admin-dashboard-tip" aria-label="Saving and publishing"><strong>Save &amp; Update. One action.</strong><p className="admin-muted">Each section manages its own drafts and publishing. Staff, Announcements, and Agendas &amp; Minutes use Save &amp; Update to apply changes to the public website in one step. Council Membership retains its own save and publish controls.</p><Link to="/admin/setup" className="admin-inline-link">Backups &amp; recovery <ArrowRight size={14}/></Link></aside>
   </section>;
 }
