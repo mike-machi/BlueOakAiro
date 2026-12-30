@@ -154,9 +154,7 @@ function Shell() {
                 <><Unplug size={15} /> Preview mode — changes are not published</>
               )}
             </p>
-            <p className="admin-help">
-              {unsaved ? "Unsaved workspace or form edits remain. Finish saving before leaving." : "Staff and Announcements use Save & Update to update the public website."}
-            </p>
+            {unsaved && <p className="admin-help">Unsaved edits remain. Finish saving before leaving.</p>}
           </div>
           <div className="admin-inline-actions">
             {sessionEmail && <Button variant="outline" size="sm" className="admin-mobile-signout" onClick={handleSignOut} disabled={signingOut || databaseBusy || council.busy}><LogOut size={14}/>{signingOut ? "Signing out…" : "Sign out"}</Button>}
@@ -180,7 +178,7 @@ function Shell() {
         </div>
         <div className="admin-shell-notice">
           <p>
-            <strong>Protected administration.</strong> Existing server sign-in and permissions are retained. Staff and Announcements use Save & Update to save selected changes and update the public website in one action. Council retains its existing workflow.
+            <strong>Protected administration.</strong> Your sign-in and permissions are active. Each section saves and publishes independently — use Save &amp; Update within the section you are editing.
           </p>
           {(warnings.length > 0 || recovery.length > 0) && (
             <p>

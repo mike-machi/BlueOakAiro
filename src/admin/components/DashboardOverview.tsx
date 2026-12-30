@@ -57,7 +57,7 @@ export default function DashboardOverview() {
       {!data.sandboxMode && <Button variant="outline" disabled={checking} onClick={()=>setAttempt(n=>n+1)}><RefreshCw size={16}/>{checking?'Checking saved data…':'Refresh status'}</Button>}
     </header>
     <p className="admin-help" role="status">{data.sandboxMode?'Browser demonstration — these cards do not represent the GoDaddy database.':checking?'Reading current section data…':checkedAt?`Checked at ${checkedAt}. Refreshed whenever you return to Overview or this tab.`:'Status unavailable. Retry to check the saved sections.'}</p>
-    <div className="admin-grid admin-dashboard-grid" aria-label="Website content areas">
+    <div className="admin-grid-two" aria-label="Website content areas">
       {areas.map(area => {
         const state = data.sandboxMode ? browserStates[area.key] : states[area.key];
         return <Link key={area.key} to={area.to} className="admin-panel admin-card-link" aria-busy={state.state==='loading'}>

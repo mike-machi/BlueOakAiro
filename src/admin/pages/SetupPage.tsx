@@ -13,9 +13,9 @@ export default function SetupPage() {
   return <section className="admin-page" aria-labelledby="setup-heading">
     <header className="admin-page-header">
       <div>
-        <p className="admin-eyebrow">Recovery & future migration</p>
-        <h1 id="setup-heading">Setup & backups</h1>
-        <p className="admin-muted">Section draft exports, preserved browser data and preparation for the future Agendas & Minutes migration. Everyday editing happens in each section.</p>
+        <p className="admin-eyebrow">Recovery & backups</p>
+        <h1 id="setup-heading">Backups & recovery</h1>
+        <p className="admin-muted">Section draft exports, preserved browser data, and legacy workspace tools. Everyday editing happens in each section.</p>
       </div>
       <Button asChild variant="outline"><Link to="/admin"><ArrowLeft size={16} aria-hidden="true" />Back to dashboard</Link></Button>
     </header>
@@ -35,27 +35,7 @@ export default function SetupPage() {
       </ol>
       <p className="admin-help">Import does not publish, connect GoDaddy, or restore the browser automatically. Commands and the cutover checklist are in <code>docs/SANDBOX_MIGRATION.md</code>. Sandbox Staff and Announcements publish separately. On the managed host, enabled MySQL sections use their own private drafts and publication controls. The legacy whole-workspace publisher remains separate; do not use it as a shortcut.</p>
     </section>}
-    <div className="admin-grid-two">
-      <section className="admin-panel admin-stack">
-        <h2>Everyday editing</h2>
-        <ul className="admin-setup-steps">
-          <li>Open Faculty & Staff, Announcements or Council Membership directly</li>
-          <li>{data.sandboxMode?'This development sandbox uses browser storage, not the GoDaddy database':'Enabled MySQL sections keep private drafts separate from published content'}</li>
-          <li>Staff and Announcements save completed edits directly in MySQL mode</li>
-          <li>Publish only the section you have reviewed</li>
-        </ul>
-      </section>
-      <section className="admin-panel admin-stack">
-        <h2>Future Agendas & Minutes migration</h2>
-        <ul className="admin-setup-steps">
-          <li>Take a restorable database backup before migration</li>
-          <li>Inventory meeting dates, councils and every document part</li>
-          <li>Review existing hosted PDF links and preserve original files</li>
-          <li>Design and verify an isolated meetings save/publish workflow before cutover</li>
-        </ul>
-        <p className="admin-help">This page remains available for that work. It does not run migrations or change public-delivery settings. The legacy workspace tools below are not a shortcut for publishing the independently managed sections.</p>
-      </section>
-    </div>
+
     {!data.sandboxMode && <DatabasePanel />}
     <section className="admin-panel admin-stack" aria-labelledby="recovery-heading">
       <h2 id="recovery-heading">Browser draft recovery</h2>
@@ -66,10 +46,6 @@ export default function SetupPage() {
         <Button variant="outline" size="sm" onClick={() => downloadBlob(new Blob([item.raw], {type:'application/json'}), `${item.key}-original.json`)}><Download size={15} aria-hidden="true" />Download original</Button>
       </div>) : <p className="admin-help">No older browser drafts need recovery.</p>}
     </section>
-    <section className="admin-panel admin-stack" aria-labelledby="uploads-heading">
-      <h2 id="uploads-heading">Document uploads</h2>
-      <p className="admin-muted">The meeting editor can organize PDFs and preview their placement. Selecting a file reads only its name, type, and size; it does not upload or save the file, or include its contents in a backup.</p>
-      <p className="admin-help">The proposed 50 MB limit is for workflow review, not a verified hosting capability. File storage, resumable transfers, private drafts, and GoDaddy compatibility still require validation.</p>
-    </section>
+
   </section>;
 }
