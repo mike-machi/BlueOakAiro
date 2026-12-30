@@ -28,7 +28,7 @@ export async function runOperatorRecovery({env=process.env,pool:injectedPool,poo
   const [[lock]]=await c.execute('SELECT GET_LOCK(?, 10) AS acquired',['blueoak-schema-v1']);requireSafe(Number(lock?.acquired)===1);locked=true;
   const files=await migrationFiles();
   const [ledger]=await c.execute('SELECT name,sha256 FROM schema_migrations ORDER BY name');
-  requireSafe(files.length===7&&ledger.length===7&&files.every((f,i)=>f.name===ledger[i].name&&createHash('sha256').update(f.sql).digest('hex')===ledger[i].sha256));
+  requireSafe(files.length===8&&ledger.length===8&&files.every((f,i)=>f.name===ledger[i].name&&createHash('sha256').update(f.sql).digest('hex')===ledger[i].sha256));
   const expected=JSON.parse(await readFile(new URL('./mysql/operator-recovery-schema.json',import.meta.url),'utf8'));
   requireSafe(isDeepStrictEqual(await recoveryShape(c),expected));
   await c.beginTransaction();inTransaction=true;
