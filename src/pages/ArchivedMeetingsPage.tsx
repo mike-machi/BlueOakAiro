@@ -69,7 +69,7 @@ export default function ArchivedMeetingsPage() {
   return (
     <>
       <title>{archiveTitle} — Blue Oak Charter School</title>
-      <meta name="description" content={`Archived meeting agendas, minutes, and packets for Blue Oak Charter School governing bodies — fiscal year ${yearData.year}.`} />
+      <meta name="description" content={`Archived meeting agendas, minutes, and packets for Blue Oak Charter School governing bodies — ${yearData.year}.`} />
       <PageHeader
         title={`Agendas & Minutes — ${yearData.year}`}
         subtitle="Archived meeting documents"

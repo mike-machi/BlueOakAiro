@@ -76,7 +76,7 @@ function CommitteeSection({ committee, year, bundled }: { committee: Committee; 
           </div>
           {committee.meetings.length === 0 && (
             <div className="px-4 sm:px-5 py-5 text-sm text-gray-600">
-              <p>No meeting documents have been posted for this fiscal year yet.</p>
+              <p>No meeting documents have been posted for this school year yet.</p>
               <p className="mt-1">View earlier documents under Previous Years below.</p>
             </div>
           )}
@@ -139,11 +139,7 @@ export default function AgendasMinutesPage() {
               <p className="font-semibold text-gray-900">All meetings are open to the public.</p>
               <p className="text-gray-600 mt-0.5">
                 Agendas are posted 72 hours prior. Minutes are posted after approval.
-                See the{" "}
-                <Link to="/community/charter-council" className="text-oak-blue hover:underline font-medium">
-                  Charter Council
-                </Link>{" "}
-                page for meeting locations.
+                See each committee's page for meeting schedule and location details.
               </p>
             </div>
           </div>
