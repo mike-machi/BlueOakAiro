@@ -136,7 +136,6 @@ export default function NewsEditor() {
           New posting
         </Button>
       </header>
-      <PublishControl section="announcements" editing={draft!==null} />
       {notice && (
         <p className="admin-banner" role="status">
           {notice}
@@ -360,6 +359,7 @@ export default function NewsEditor() {
         </div>
       )}
 
+      <PublishControl section="announcements" editing={draft!==null} />
       <PreviewDialog
         open={!!preview}
         onOpenChange={(open) => !open && setPreview(null)}

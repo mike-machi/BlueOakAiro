@@ -15,7 +15,7 @@ export default function SetupPage() {
       <div>
         <p className="admin-eyebrow">Recovery & backups</p>
         <h1 id="setup-heading">Backups & recovery</h1>
-        <p className="admin-muted">Section draft exports, preserved browser data, and legacy workspace tools. Everyday editing happens in each section.</p>
+        <p className="admin-muted">Section draft exports, preserved browser data, and legacy workspace tools. Everyday editing happens in Faculty &amp; Staff, Announcements, Agendas &amp; Minutes, and Council Membership.</p>
       </div>
       <Button asChild variant="outline"><Link to="/admin"><ArrowLeft size={16} aria-hidden="true" />Back to dashboard</Link></Button>
     </header>

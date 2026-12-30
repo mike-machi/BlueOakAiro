@@ -210,7 +210,6 @@ export default function StaffEditor() {
           </Button>
         </div>
       </header>
-      <PublishControl section="staff" editing={draft!==null||categoryDrafts!==null} />
       {notice && (
         <p className="admin-banner" role="status">
           {notice}
@@ -590,6 +589,7 @@ export default function StaffEditor() {
         </div>
       )}
 
+      <PublishControl section="staff" editing={draft!==null||categoryDrafts!==null} />
       <PreviewDialog
         open={!!preview}
         onOpenChange={(open) => !open && setPreview(null)}
