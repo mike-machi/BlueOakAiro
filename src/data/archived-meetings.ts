@@ -1382,25 +1382,6 @@ export const archivedYears: ArchivedYear[] = [
               }
             ]
           },
-          {
-            "date": "July 23, 2024",
-            "agendaUrls": [
-              {
-                "url": "/docs/archive/2024-07_BOCC-AGENDA-7-23-24.pdf",
-                "label": "View"
-              }
-            ],
-            "packetUrls": [
-              {
-                "url": "/docs/archive/2024-07_BOCC-AGENDA-PACKET-PART-1-7-23-24.pdf",
-                "label": "View (Part 1)"
-              },
-              {
-                "url": "/docs/archive/2024-07_BOCC-PACKET-PART-2-7-23-24.pdf",
-                "label": "View (Part 2)"
-              }
-            ]
-          }
         ]
       },
       {
