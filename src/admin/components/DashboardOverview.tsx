@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/button';
 import { readContentStatus } from '../../lib/content-api';
 import { usePreview } from '../data/PreviewProvider';
 import { useCouncil } from '../data/CouncilProvider';
+import { useMeetingsControls } from '../data/MeetingsEditorProvider';
 import { loadingOverview, readOverviewArea, type ManagedArea, type OverviewState } from '../data/overview-data';
 const areas = [
   { key: 'council' as const, to: '/admin/councils', title: 'Council Membership', description: 'Manage members and roles for the Charter Council, Finance Committee, and Parent Council.', icon: ContactRound, label: 'active roles' },
@@ -13,6 +14,7 @@ const areas = [
 ];
 export default function DashboardOverview() {
   const data = {...usePreview(), sandboxMode:false, sandboxRevision:0}, council = useCouncil(), location = useLocation();
+  const meetings = useMeetingsControls();
   const [states, setStates] = useState<Record<ManagedArea, OverviewState>>(loadingOverview);
   const [checking, setChecking] = useState(true), [checkedAt, setCheckedAt] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -69,7 +71,18 @@ export default function DashboardOverview() {
           <span className="admin-inline-link">Open section <ArrowRight size={14}/></span>
         </Link>;
       })}
-      <Link to="/admin/meetings" className="admin-panel admin-card-link"><div className="admin-row admin-between"><FileText size={24}/><span className="admin-badge admin-badge-muted">{data.sandboxMode?'Browser workspace':data.databaseRevision!==null?'Legacy MySQL workspace':'Migration workspace'}</span></div><h2>Agendas & Minutes</h2><p className="admin-muted">Organize meeting dates and existing document links. Independent MySQL migration is still a future step.</p><div className="admin-card-footer"><div><strong className="admin-stat">{data.meetings.filter(m=>m.status!=='archived').length}</strong><span className="admin-muted"> workspace meetings</span></div></div><p className="admin-help">Workspace count, not a verified public MySQL count. PDF contents are not included in workspace backups.</p><span className="admin-inline-link">Open meetings <ArrowRight size={14}/></span></Link>
+      <Link to="/admin/meetings" className="admin-panel admin-card-link" aria-busy={meetings?.meetingsRevision === null}>
+          <div className="admin-row admin-between"><FileText size={24}/><span className="admin-badge">{meetings?.meetingsMode ? 'MySQL' : 'Browser workspace'}</span></div>
+          <h2>Agendas &amp; Minutes</h2>
+          <p className="admin-muted">Manage committee meetings, document links, and archived school year records.</p>
+          {!meetings || meetings.meetingsRevision === null
+            ? <div role="status" aria-label="Loading Agendas &amp; Minutes"><div className="admin-loading"/><span className="sr-only">Reading saved data</span></div>
+            : <><div className="admin-card-footer"><div><strong className="admin-stat">{meetings.meetings.filter(m => m.status !== 'archived').length}</strong><span className="admin-muted"> active meetings</span></div><span className="admin-badge admin-badge-muted">Revision {meetings.meetingsRevision}</span></div>
+              <p className="admin-help">{meetings.meetingsRevision === 0 ? 'Not initialized. Open this section and click Save & Update initial content.' : meetings.meetings.filter(m => m.status !== 'archived').length === 0 ? 'No active meetings. Open this section to add one.' : 'Active meetings shown; archived excluded.'}</p>
+              <p className="admin-help">{meetings.meetingsPublicEnabled ? 'Public delivery enabled' : 'Public delivery disabled'} · configuration</p>
+            </>}
+          <span className="admin-inline-link">Open meetings <ArrowRight size={14}/></span>
+        </Link>
     </div>
     <aside className="admin-dashboard-tip" aria-label="Saving and publishing"><strong>Save &amp; Update. One action.</strong><p className="admin-muted">In MySQL mode, Staff and Announcements save selected changes and update the public website together. Archive, restore, pin and ordering actions take effect immediately. No separate Publish or workspace-save step is needed. Council Membership retains its existing controls.</p><Link to="/admin/setup" className="admin-inline-link">Backups, recovery & meeting migration <ArrowRight size={14}/></Link></aside>
   </section>;
