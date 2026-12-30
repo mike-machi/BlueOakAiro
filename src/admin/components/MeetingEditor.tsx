@@ -1,11 +1,10 @@
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import {
   Plus,
   Pencil,
   ArrowUp,
   ArrowDown,
   FileText,
-  Upload,
   Archive,
   RotateCcw,
 } from "lucide-react";
@@ -25,7 +24,6 @@ import {
   validDate,
   fiscalYear,
   displayDate,
-  validatePdf,
 } from "../data/validation";
 import {
   Field,
@@ -76,6 +74,7 @@ export default function MeetingEditor() {
   const [preview, setPreview] = useState<MeetingRecord | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
   const years = [...new Set(meetings.map((m) => fiscalYear(m.date)))]
     .sort()
     .reverse();
@@ -138,46 +137,7 @@ export default function MeetingEditor() {
       ],
     });
   }
-  function inspectFiles(event: ChangeEvent<HTMLInputElement>) {
-    if (!draft) return;
-    const selected = Array.from(event.target.files || []);
-    const errors: string[] = [];
-    const docs: DocumentRecord[] = [];
-    for (const file of selected) {
-      const validation = validatePdf(file);
-      if (validation) {
-        errors.push(validation);
-        continue;
-      }
-      if (
-        [...draft.documents, ...docs].some(
-          (d) =>
-            d.status !== "archived" &&
-            d.original_filename === file.name &&
-            d.size_bytes === file.size,
-        )
-      ) {
-        errors.push(`${file.name}: already selected in this meeting.`);
-        continue;
-      }
-      docs.push({
-        ...newDocument(),
-        type: "packet",
-        title: file.name.replace(/\.pdf$/i, ""),
-        original_filename: file.name,
-        size_bytes: file.size,
-        sort_order: draft.documents.length + docs.length,
-      });
-    }
-    if (docs.length) patch({ documents: [...draft.documents, ...docs] });
-    setError(errors.join(" "));
-    setNotice(
-      docs.length
-        ? `${docs.length} file name${docs.length === 1 ? "" : "s"} inspected locally. No file contents were read or uploaded.`
-        : "",
-    );
-    event.target.value = "";
-  }
+
   function reorder(index: number, direction: number) {
     if (!draft) return;
     const other = index + direction;
@@ -314,6 +274,7 @@ export default function MeetingEditor() {
       )}
       {draft && (
         <form
+          ref={formRef}
           className="admin-panel admin-stack"
           onSubmit={save}
           aria-label="Meeting editor"
@@ -344,7 +305,7 @@ export default function MeetingEditor() {
             <Field
               label="Actual meeting date *"
               htmlFor="meeting-date"
-              hint={`Fiscal year: ${fiscalYear(draft.date)} (July–June)`}
+              hint={`School year: ${fiscalYear(draft.date)} (July–June)`}
             >
               <Input
                 id="meeting-date"
@@ -367,42 +328,7 @@ export default function MeetingEditor() {
               onChange={(e) => patch({ note: e.target.value })}
             />
           </Field>
-          <section
-            className="admin-file-zone admin-stack"
-            aria-label="PDF workflow preview"
-          >
-            <div className="admin-row">
-              <Upload size={22} />
-              <h3>Select PDFs for workflow review</h3>
-            </div>
-            <p className="admin-muted">
-              Only names, sizes, and file types are inspected. File contents are
-              not read, uploaded, or saved. The proposed limit is 50 MB per
-              file; the actual storage integration is not connected.
-            </p>
-            <Field
-              label="Choose PDFs (local inspection only)"
-              htmlFor="meeting-files"
-            >
-              <Input
-                id="meeting-files"
-                type="file"
-                accept=".pdf,application/pdf"
-                multiple
-                onChange={inspectFiles}
-              />
-            </Field>
-            <div>
-              <Button disabled variant="outline">
-                <Upload size={15} />
-                Upload unavailable
-              </Button>
-              <p className="admin-help">
-                Live upload, replacement versions, progress, retry, and
-                private-file access require separate integration approval.
-              </p>
-            </div>
-          </section>
+
           <div className="admin-row admin-between">
             <h3>
               Attachments (
@@ -616,13 +542,13 @@ export default function MeetingEditor() {
             ))}
           </NativeSelect>
         </Field>
-        <Field label="Fiscal year" htmlFor="year-filter">
+        <Field label="School year" htmlFor="year-filter">
           <NativeSelect
             id="year-filter"
             value={year}
             onChange={(e) => setYear(e.target.value)}
           >
-            <option value="all">All fiscal years</option>
+            <option value="all">All school years</option>
             {years.map((y) => (
               <option key={y} value={y}>
                 {y}
@@ -688,7 +614,7 @@ export default function MeetingEditor() {
                       committees.find((c) => c.id === meeting.committee_id)
                         ?.abbreviation
                     }{" "}
-                    · FY {fiscalYear(meeting.date)}
+                    · {fiscalYear(meeting.date)}
                   </p>
                   <h3>{displayDate(meeting.date)}</h3>
                   {meeting.note && (
@@ -719,6 +645,9 @@ export default function MeetingEditor() {
                     setDraft(structuredClone(meeting));
                     setError("");
                     setNotice("");
+                    requestAnimationFrame(() => {
+                      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
                   }}
                 >
                   <Pencil size={15} />
@@ -743,7 +672,7 @@ export default function MeetingEditor() {
         {preview && (
           <article className="admin-panel admin-stack">
             <p className="admin-eyebrow">
-              {committees.find((c) => c.id === preview.committee_id)?.name} · FY{" "}
+              {committees.find((c) => c.id === preview.committee_id)?.name} ·{" "}
               {fiscalYear(preview.date)}
             </p>
             <h3>
