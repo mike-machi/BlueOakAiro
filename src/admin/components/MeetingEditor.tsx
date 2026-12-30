@@ -13,7 +13,7 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { NativeSelect } from "../../components/ui/native-select";
-import { usePreview } from "../data/PreviewProvider";
+import { useMeetingsEditor, useMeetingsControls } from "../data/MeetingsEditorProvider";
 import type {
   MeetingRecord,
   DocumentRecord,
@@ -33,8 +33,8 @@ import {
   EmptyState,
   PreviewDialog,
   RecordActions,
-  PublishControl,
 } from "./EditorUI";
+import MeetingsPublishControl from "./MeetingsPublishControl";
 const types: DocumentType[] = ["agenda", "minutes", "packet"];
 const typeLabel = (type: DocumentType) => type[0].toUpperCase() + type.slice(1);
 function newDocument(): DocumentRecord {
@@ -54,7 +54,20 @@ function newDocument(): DocumentRecord {
   };
 }
 export default function MeetingEditor() {
-  const { meetings, committees, update } = usePreview();
+  const controls = useMeetingsControls();
+  const { meetings, committees, update } = useMeetingsEditor();
+  // Show loading state while the section is being fetched from the database.
+  if (controls?.meetingsMode && !controls.meetingsReady) {
+    return (
+      <section className="admin-panel admin-stack" aria-label="Loading section drafts">
+        <h2>Loading saved Agendas &amp; Minutes drafts</h2>
+        {controls.meetingsError
+          ? <p role="alert" className="admin-error">{controls.meetingsError}</p>
+          : <div role="status" className="admin-loading" />}
+        <Button variant="outline" disabled={controls.meetingsBusy} onClick={() => void controls.reloadMeetings()}>Retry loading</Button>
+      </section>
+    );
+  }
   const [committee, setCommittee] = useState("all");
   const [year, setYear] = useState("all");
   const [status, setStatus] = useState("active");
@@ -721,7 +734,7 @@ export default function MeetingEditor() {
           ))}
         </div>
       )}
-      <PublishControl />
+      <MeetingsPublishControl editing={!!draft} />
       <PreviewDialog
         open={!!preview}
         onOpenChange={(open) => !open && setPreview(null)}

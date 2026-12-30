@@ -18,6 +18,7 @@ import { Button } from "../../components/ui/button";
 import { PreviewProvider, usePreview } from "../data/PreviewProvider";
 import { getSession, logout } from "../../lib/content-api";
 import { CouncilProvider, useCouncil } from "../data/CouncilProvider";
+import { MeetingsEditorProvider, useMeetingsControls } from "../data/MeetingsEditorProvider";
 import "../admin.css";
 const navigation = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
@@ -62,7 +63,8 @@ class AdminBoundary extends Component<
 function Shell() {
   const { dirty, editorPending, warnings, recovery, databaseBusy } = usePreview();
   const council = useCouncil();
-  const unsaved = dirty || council.dirty || editorPending || council.editorPending;
+  const meetings = useMeetingsControls();
+  const unsaved = dirty || council.dirty || editorPending || council.editorPending || (meetings?.meetingsDirty ?? false);
   const [dark, setDark] = useState(false);
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [isOwner, setIsOwner] = useState(false);
@@ -216,7 +218,9 @@ export default function AdminShell() {
   return (
     <AdminBoundary>
       <PreviewProvider>
-        <CouncilProvider><Shell /></CouncilProvider>
+        <MeetingsEditorProvider>
+          <CouncilProvider><Shell /></CouncilProvider>
+        </MeetingsEditorProvider>
       </PreviewProvider>
     </AdminBoundary>
   );

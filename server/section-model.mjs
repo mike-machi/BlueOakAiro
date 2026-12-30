@@ -1,5 +1,5 @@
 import { ContentError, emptySnapshot, validateSnapshot, publicSnapshot, object, markPublished } from './content-model.mjs';
-export const sectionKeys = Object.freeze({ staff: ['categories', 'staff'], announcements: ['announcements'] });
+export const sectionKeys = Object.freeze({ staff: ['categories', 'staff'], announcements: ['announcements'], meetings: ['committees', 'meetings'] });
 export function keysFor(section) {
   if (!Object.hasOwn(sectionKeys, section)) throw new ContentError(404, 'SECTION_NOT_FOUND', 'Unknown content section.');
   return sectionKeys[section];

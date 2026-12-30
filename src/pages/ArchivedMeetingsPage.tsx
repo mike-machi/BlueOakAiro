@@ -3,10 +3,11 @@ import { useParams, useLocation, Link } from "react-router-dom";
 import { FileText, ArrowLeft, Download } from "lucide-react";
 import PageHeader from "../components/shared/PageHeader";
 import { type ArchivedCommittee } from "../data/archived-meetings";
-import { usePublicContent, PublicContentNotice } from "../lib/PublicContentProvider";
+import { PublicContentNotice } from "../lib/PublicContentProvider";
+import { useSectionPublicContent } from "../lib/use-section-public-content";
 
 export default function ArchivedMeetingsPage() {
-  const content = usePublicContent();
+  const content = useSectionPublicContent('meetings');
   const { committees, archivedYears } = content;
   const { year } = useParams<{ year: string }>();
   const { hash } = useLocation();
@@ -26,6 +27,8 @@ export default function ArchivedMeetingsPage() {
   if (!yearData) {
     return (
       <>
+        <title>Archive Not Found — Blue Oak Charter School</title>
+        <meta name="description" content="The requested meeting archive year could not be found. Browse available archives on the Agendas &amp; Minutes page." />
         <PageHeader
           title="Archive Not Found"
           subtitle="The requested archive year could not be found."
@@ -62,8 +65,11 @@ export default function ArchivedMeetingsPage() {
     !committees.some((committee) => committee.abbrev.toLowerCase() === archived.abbrev.toLowerCase())
   ));
 
+  const archiveTitle = `Agendas & Minutes — ${yearData.year}`;
   return (
     <>
+      <title>{archiveTitle} — Blue Oak Charter School</title>
+      <meta name="description" content={`Archived meeting agendas, minutes, and packets for Blue Oak Charter School governing bodies — fiscal year ${yearData.year}.`} />
       <PageHeader
         title={`Agendas & Minutes — ${yearData.year}`}
         subtitle="Archived meeting documents"

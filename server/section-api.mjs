@@ -4,8 +4,10 @@ export function sectionFlags(env, authorize) {
   return {
     staff_content_enabled: typeof authorize === 'function' && env.STAFF_CONTENT_ENABLED === 'true',
     announcements_content_enabled: typeof authorize === 'function' && env.ANNOUNCEMENTS_CONTENT_ENABLED === 'true',
+    meetings_content_enabled: typeof authorize === 'function' && env.MEETINGS_CONTENT_ENABLED === 'true',
     public_staff_enabled: env.STAFF_CONTENT_ENABLED === 'true' && env.PUBLIC_STAFF_ENABLED === 'true',
     public_announcements_enabled: env.ANNOUNCEMENTS_CONTENT_ENABLED === 'true' && env.PUBLIC_ANNOUNCEMENTS_ENABLED === 'true',
+    public_meetings_enabled: env.MEETINGS_CONTENT_ENABLED === 'true' && env.PUBLIC_MEETINGS_ENABLED === 'true',
   };
 }
 export function createSectionRoutes({ env, getRepo, send, readJson, expected }) {
@@ -13,7 +15,7 @@ export function createSectionRoutes({ env, getRepo, send, readJson, expected }) 
   const publicEnabled = section => enabled(section) && env[`PUBLIC_${section.toUpperCase()}_ENABLED`] === 'true';
   return {
     async publicRoute(req, res, path) {
-      const match = /^\/api\/public\/sections\/(staff|announcements)\/snapshot$/.exec(path);
+      const match = /^\/api\/public\/sections\/(staff|announcements|meetings)\/snapshot$/.exec(path);
       if (!match) return false;
       if (req.method !== 'GET') { send(res, 405, {error:{code:'METHOD_NOT_ALLOWED',message:'Use GET.'}}, {Allow:'GET'}); return true; }
       if (!publicEnabled(match[1])) throw new ContentError(503, 'PUBLIC_SECTION_DISABLED', 'Public delivery for this section is not enabled.');
@@ -22,7 +24,7 @@ export function createSectionRoutes({ env, getRepo, send, readJson, expected }) 
     },
     // Called ONLY after the parent API has authenticated, checked permissions and the write origin.
     async privateRoute(req, res, path, actor) {
-      const match = /^\/api\/admin\/sections\/(staff|announcements)\/snapshot(\/(?:publish|update-live))?$/.exec(path);
+      const match = /^\/api\/admin\/sections\/(staff|announcements|meetings)\/snapshot(\/(?:publish|update-live))?$/.exec(path);
       if (!match) return false;
       const [,section,publish] = match;
       if (!enabled(section)) throw new ContentError(503, 'SECTION_EDITING_DISABLED', 'Editing for this section has not been enabled.');

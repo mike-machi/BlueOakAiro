@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import PageHeader from "../components/shared/PageHeader";
 import { currentFiscalYear, type Committee } from "../data/meeting-documents";
-import { usePublicContent, PublicContentNotice } from "../lib/PublicContentProvider";
+import { PublicContentNotice } from "../lib/PublicContentProvider";
+import { useSectionPublicContent } from "../lib/use-section-public-content";
 
 
 function DocLink({
@@ -111,13 +112,15 @@ function CommitteeSection({ committee, year, bundled }: { committee: Committee; 
 }
 
 export default function AgendasMinutesPage() {
-  const content = usePublicContent();
+  const content = useSectionPublicContent('meetings');
   const { committees, archivedYears, currentFiscalYear: year } = content;
   if (content.state !== "ready") return <PublicContentNotice label="Agendas & Minutes" />;
   const latestArchive = [...archivedYears].sort((a, b) => b.year.localeCompare(a.year))[0];
 
   return (
     <>
+      <title>Agendas &amp; Minutes — Blue Oak Charter School</title>
+      <meta name="description" content="Browse meeting agendas, minutes, and packets for Blue Oak Charter School governing bodies including the Charter Council, Finance Committee, Parent Council, and Facilities Committee." />
       <PageHeader
         title="Agendas & Minutes"
         subtitle={`${year.label} meeting documents for Blue Oak governing bodies`}
