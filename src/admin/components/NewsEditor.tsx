@@ -128,7 +128,7 @@ export default function NewsEditor() {
           <p className="admin-eyebrow">Communications / School updates</p>
           <h1 id="news-heading">News &amp; Announcements</h1>
           <p className="admin-muted">
-            {databaseMode?'Save & Update makes your selected announcement public in one action. Pin, archive and restore actions also update the website immediately.':'Prepare timely school updates in the preview workspace.'}
+            Create and manage school updates. Save &amp; Update publishes your changes.
           </p>
         </div>
         <Button onClick={add} disabled={!!draft || locked}>

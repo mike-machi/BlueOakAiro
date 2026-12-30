@@ -62,10 +62,10 @@ export default function CouncilEditor(){
       <section className="admin-panel admin-stack" aria-label={bulk?'Bulk roster tools':'Current council roster'} aria-busy={c.busy}>
         {bulk?<>
           <div className="admin-row admin-wrap"><Button variant="outline" disabled={locked} onClick={()=>{if(c.dirty)setConfirm('load');else void c.load();}}>Reload council drafts</Button><Button disabled={locked||c.revision===null||!c.dirty} onClick={()=>void c.save()}>Save council drafts</Button><Button variant="outline" disabled={locked||c.revision===null||c.dirty} onClick={()=>setConfirm('publish')}>Publish saved council snapshot</Button><Button variant="ghost" disabled={locked} onClick={()=>{if(c.dirty)setConfirm('live');else void c.loadLive();}}>Return to current roster</Button></div>
-          <p className="admin-help">Bulk preparation is separate from everyday editing. Saving is private; publishing updates all three councils together. Staff, announcements and meetings are unchanged.</p>
+          <p className="admin-help">Changes stay private until you publish. Publishing updates all three councils at once.</p>
           <CouncilImport disabled={formOpen||c.busy||confirm!==null} onPendingChange={setImportPending}/>
         </>:<>
-          <div className="admin-row admin-between admin-wrap"><p className="admin-help">{c.revision===null?'Loading your current roster…':'Changes go live only when you choose Save and update website.'}</p><div className="admin-row admin-wrap"><Button variant="ghost" disabled={locked} onClick={()=>void c.loadLive()}>Refresh roster</Button><Button variant="outline" disabled={locked||c.revision===null} onClick={()=>void c.load()}>Bulk roster tools</Button></div></div>
+          <div className="admin-row admin-between admin-wrap"><p className="admin-help">{c.revision===null?'Loading your current roster…':'Edit a role and save to update the website immediately.'}</p><div className="admin-row admin-wrap"><Button variant="ghost" disabled={locked} onClick={()=>void c.loadLive()}>Refresh roster</Button><Button variant="outline" disabled={locked||c.revision===null} onClick={()=>void c.load()}>Bulk roster tools</Button></div></div>
           {!c.liveEnabled&&<p role="alert" className="admin-error">Public council delivery is not enabled. Live updates are unavailable; no settings have been changed.</p>}
         </>}
         <p className="admin-help">{c.revision===null?'':`Council revision ${c.revision}${c.dirty?' · Unsaved bulk edits':''}.`}</p>

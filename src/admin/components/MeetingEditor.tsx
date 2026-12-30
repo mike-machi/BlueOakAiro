@@ -258,8 +258,7 @@ export default function MeetingEditor() {
           <p className="admin-eyebrow">Governance / Meeting records</p>
           <h1 id="meetings-heading">Agendas &amp; Minutes</h1>
           <p className="admin-muted">
-            Organize actual meetings and their attachments. Monthly placeholder
-            slots are not meeting records.
+            Add meetings, attach documents, and manage archived school year records.
           </p>
         </div>
         <Button onClick={add} disabled={!!draft}>

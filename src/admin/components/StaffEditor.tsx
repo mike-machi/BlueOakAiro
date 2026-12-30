@@ -189,7 +189,7 @@ export default function StaffEditor() {
           <p className="admin-eyebrow">People / Directory</p>
           <h1 id="staff-heading">Faculty &amp; Staff</h1>
           <p className="admin-muted">
-            {databaseMode?'Manage the people behind Blue Oak. Save & Update makes your selected changes public in one action.':'Manage the people behind Blue Oak in the preview workspace.'}
+            Edit profiles, photos, and categories. Save &amp; Update publishes your changes.
           </p>
         </div>
         <div className="admin-inline-actions">

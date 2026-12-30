@@ -61,12 +61,12 @@ export default function DashboardOverview() {
       {areas.map(area => {
         const state = data.sandboxMode ? browserStates[area.key] : states[area.key];
         return <Link key={area.key} to={area.to} className="admin-panel admin-card-link" aria-busy={state.state==='loading'}>
-          <div className="admin-row admin-between"><area.icon size={24}/><span className="admin-badge">{state.state==='ready'?(state.source==='mysql'?'MySQL':'Browser workspace'):state.state==='loading'?'Checking source':state.state==='disabled'?'Editing disabled':'Unavailable'}</span></div>
+          <div className="admin-row admin-between"><area.icon size={24}/><span className="admin-badge">{state.state==='ready'?(state.source==='mysql'?'MySQL':'Browser'):state.state==='loading'?'Checking source':state.state==='disabled'?'Editing disabled':'Unavailable'}</span></div>
           <h2>{area.title}</h2><p className="admin-muted">{area.description}</p>
           {state.state==='loading'?<div role="status" aria-label={`Loading ${area.title}`}><div className="admin-loading"/><span className="sr-only">Reading saved data</span></div>
             :state.state==='error'?<p className="admin-error" role="alert">{state.error} Open this section or refresh status to retry.</p>
-            :state.state==='disabled'?<p className="admin-help">Private MySQL editing is not enabled on this host. No database count is shown.</p>
-            :<><div className="admin-card-footer"><div><strong className="admin-stat">{state.count}</strong><span className="admin-muted"> {area.label}</span></div><span className="admin-badge admin-badge-muted">Revision {state.revision}</span></div><p className="admin-help">{state.revision===0?'Not initialized. Review the bundled starting content in this section.':state.count===0?'No active saved records. Open this section to add one.':'Saved draft records; archived records excluded.'}</p></>}
+            :state.state==='disabled'?<p className="admin-help">Editing is not available on this host.</p>
+            :<><div className="admin-card-footer"><div><strong className="admin-stat">{state.count}</strong><span className="admin-muted"> {area.label}</span></div><span className="admin-badge admin-badge-muted">Revision {state.revision}</span></div><p className="admin-help">{state.revision===0?'Not initialized. Review the bundled starting content in this section.':state.count===0?'No active saved records. Open this section to add one.':'Records shown; archived excluded.'}</p></>}
           {!data.sandboxMode && state.state==='ready' && <p className="admin-help">{state.publicEnabled===true?'Public delivery enabled':state.publicEnabled===false?'Public delivery disabled':'Public delivery status unavailable'} · configuration</p>}
           <span className="admin-inline-link">Open section <ArrowRight size={14}/></span>
         </Link>;
@@ -84,6 +84,6 @@ export default function DashboardOverview() {
           <span className="admin-inline-link">Open meetings <ArrowRight size={14}/></span>
         </Link>
     </div>
-    <aside className="admin-dashboard-tip" aria-label="Saving and publishing"><strong>Save &amp; Update. One action.</strong><p className="admin-muted">Each section manages its own drafts and publishing. Staff, Announcements, and Agendas &amp; Minutes use Save &amp; Update to apply changes to the public website in one step. Council Membership retains its own save and publish controls.</p><Link to="/admin/setup" className="admin-inline-link">Backups &amp; recovery <ArrowRight size={14}/></Link></aside>
+    <aside className="admin-dashboard-tip" aria-label="Saving and publishing"><strong>Save &amp; Update. One action.</strong><p className="admin-muted">Use Save &amp; Update in any section to apply your changes to the public website in one step.</p><Link to="/admin/setup" className="admin-inline-link">Backups &amp; recovery <ArrowRight size={14}/></Link></aside>
   </section>;
 }

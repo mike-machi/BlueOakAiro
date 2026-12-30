@@ -15,14 +15,14 @@ export default function SetupPage() {
       <div>
         <p className="admin-eyebrow">Recovery & backups</p>
         <h1 id="setup-heading">Backups & recovery</h1>
-        <p className="admin-muted">Section draft exports, preserved browser data, and legacy workspace tools. Everyday editing happens in Faculty &amp; Staff, Announcements, Agendas &amp; Minutes, and Council Membership.</p>
+        <p className="admin-muted">Download section backups, recover browser drafts, and check database status.</p>
       </div>
       <Button asChild variant="outline"><Link to="/admin"><ArrowLeft size={16} aria-hidden="true" />Back to dashboard</Link></Button>
     </header>
     {!data.sandboxMode && <SavedSectionBackups />}
     <section className="admin-panel admin-stack" aria-labelledby="backup-heading">
       <h2 id="backup-heading">{data.sandboxMode?'Browser migration backup':'Legacy workspace copy'}</h2>
-      <p>{data.sandboxMode?'Saved sandbox work stays in this browser. Save drafts and use Download migration backup in the header before clearing browser data or changing devices.':'This export contains only the currently loaded legacy workspace and preserved browser recovery data. It is not the current isolated Staff, Announcements or Council database snapshot. Use the section downloads above for saved MySQL drafts.'}</p>
+      <p>{data.sandboxMode?'Saved sandbox work stays in this browser. Save drafts and use Download migration backup in the header before clearing browser data or changing devices.':'This export contains legacy workspace and browser recovery data. For current content, use the section downloads above.'}</p>
       {!data.sandboxMode&&<Button variant="outline" onClick={data.exportPreview}><Download size={16}/>Download legacy workspace copy</Button>}
       <p className="admin-help">Photo and document references are included; actual files must be backed up separately. Keep downloaded files outside this browser. No download changes the database or publishes content.</p>
     </section>
